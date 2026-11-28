@@ -183,11 +183,17 @@ export function ExploreGame({ db, room, roomCode, myId, players, isHost, scores,
     <div className="round-top"><span className="eyebrow">รอบที่ {r.number}</span><span className="cat-tag">✅ {t.ok} • 💥 {t.bad}</span></div>
 
     <div className="gcols flow"><div className="gmain">
-    <ExploreStage mode={res ? (room.result?.winner === 'good' ? 'win' : 'lose') : r.phase} stage={r.stage} hist={hist} />
+    <ExploreStage mode={res ? (room.result?.winner === 'good' ? 'win' : 'lose') : r.phase} stage={r.stage} hist={hist} slim />
     {!res && r.phase !== 'hunt' && <Steps items={['หัวหน้าเลือกคณะ', 'ทุกคนโหวต', 'คณะส่งการ์ด']} at={stepAt} />}
 
     {!res && LM && r.phase !== 'mission' && <div className={'event ' + (LM.ok ? 'ok' : 'fail')}><Art name={LM.ok ? 'flag' : 'bomb'} size={46} /><span><b>ด่าน{STAGES[LM.stage].name}: {LM.ok ? 'ผ่านไปได้!' : 'พัง!'}</b><br />พบการ์ดก่อวินาศ <b>{LM.fails}</b> ใบ • คณะ: {LM.team.map(nameOf).join(', ')}</span></div>}
-    {!res && LV && r.phase === 'pick' && !LV.approved && <div className="event fail"><Art name="cross" size={46} /><span><b>คณะของ {nameOf(LV.leader)} ถูกค้าน</b> ({LV.yes}/{LV.total} เห็นด้วย)<span className="ev-votes">{Object.entries(LV.votes || {}).map(([id, v]) => <span key={id} className={v ? 'y' : 'n'}><Avatar id={id} av={av} size={22} />{v ? '👍' : '👎'}</span>)}</span></span></div>}
+    {!res && LV && r.phase === 'pick' && !LV.approved && (() => {
+      const vv = LV.votes || {}; const ids = [...order.filter(id => id in vv), ...Object.keys(vv).filter(id => !order.includes(id))];
+      const yes = ids.filter(id => vv[id] === true), no = ids.filter(id => vv[id] !== true), skip = order.filter(id => !(id in vv));
+      const grp = (cls, head, list) => <div className={'ev-grp ' + cls}><small>{head} <b>{list.length}</b></small><div>{list.length ? list.map(id => <span key={id} className="ev-p"><Avatar id={id} av={av} size={22} />{nameOf(id)}</span>) : <i>— ไม่มี —</i>}</div></div>;
+      return <div className="event fail"><Art name="cross" size={46} /><span><b>คณะของ {nameOf(LV.leader)} ถูกค้าน</b> ({LV.yes}/{LV.total} เห็นด้วย)<br /><small>คณะที่เสนอ: {(LV.team || []).map(nameOf).join(', ')}</small>
+        <span className="ev-split">{grp('y', '👍 ให้ไป', yes)}{grp('n', '👎 ไม่ให้ไป', no)}{skip.length > 0 && grp('s', '⏳ ไม่ได้โหวต (นับเป็นไม่ให้ไป)', skip)}</span></span></div>;
+    })()}
 
     {/* เลือกคณะ */}
     {!res && r.phase === 'pick' && <>

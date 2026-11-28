@@ -174,6 +174,9 @@
 .event{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;margin:10px 0;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.55;animation:vfade .4s}
 .event.ok{background:#14231b;border:1px solid #7ee0a055;color:#c9f2d6}.event.fail{background:#2a1519;border:1px solid #ff8f8f55;color:#ffd0d0}
 .event b{color:#fff}.ev-votes{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ev-votes>span{display:inline-flex;align-items:center;gap:2px;font-size:13px}.ev-votes>span.n{opacity:.95}
+.ev-split{display:grid;gap:6px;margin-top:8px}.ev-grp{padding:6px 8px;border-radius:10px}.ev-grp>small{display:block;font-size:12px;margin-bottom:4px}.ev-grp>div{display:flex;flex-wrap:wrap;gap:4px 10px}.ev-grp i{opacity:.6;font-size:12px}
+.ev-grp.y{background:#7ee0a01a;border:1px solid #7ee0a044}.ev-grp.y>small{color:#9ff0bd}.ev-grp.n{background:#ff8f8f1a;border:1px solid #ff8f8f44}.ev-grp.n>small{color:#ffb0b0}.ev-grp.s{background:#ffffff0d;border:1px dashed #ffffff33}.ev-grp.s>small{color:#ccc}
+.ev-p{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#fff}
 .choice:disabled{opacity:.45}
 
 /* ---------- แวร์วูฟ ---------- */

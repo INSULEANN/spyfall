@@ -1,6 +1,7 @@
 /* ฉากเคลื่อนไหวประกอบเกม */
 .stage{position:relative;margin:4px 0 12px;border-radius:20px;overflow:hidden;aspect-ratio:400/190;border:1px solid #ffffff1a;box-shadow:0 10px 28px #0008;background:#14121f;animation:stIn .5s ease-out}
 .stage svg{display:block;width:100%;height:100%}
+.stage.slim{aspect-ratio:400/106;margin:2px 0 8px;border-radius:14px;box-shadow:0 6px 16px #0006}
 @keyframes stIn{from{opacity:0;transform:translateY(6px)}}
 .st-cap{position:absolute;left:10px;top:8px;max-width:calc(100% - 20px);padding:3px 11px;border-radius:20px;background:#000b;color:#fff;font-weight:800;font-size:12.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-cap.good{background:#1d4a33dd}.st-cap.bad{background:#5a1f2add}
@@ -68,6 +69,7 @@
 .st-wave{transform-origin:0 100%;animation:stWave 1s ease-in-out infinite alternate}@keyframes stWave{to{transform:rotate(-10deg)}}
 .st-thumb{animation:stThumb 2.4s ease-out infinite;opacity:0}.st-thumb.b{animation-delay:.5s}.st-thumb.c{animation-delay:1s}
 @keyframes stThumb{0%{opacity:0;transform:translateY(16px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.stage.slim .st-thumb{animation-name:stThumbS}@keyframes stThumbS{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .st-march{animation:stMarch 4s ease-in-out infinite}@keyframes stMarch{0%{transform:translateX(-12px)}100%{transform:translateX(28px)}}
 .st-step{animation:stBob .45s ease-in-out infinite}.st-step.s1{animation-delay:-.15s}.st-step.s2{animation-delay:-.3s}
 .st-swing{transform-origin:50% 0;animation:stSwing 1s ease-in-out infinite alternate}@keyframes stSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
