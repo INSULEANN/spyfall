@@ -35,9 +35,9 @@ const Folk = ({ x, y, c = '#c9a46a', s = 1, cls = '', skin = '#ffd2a8' }) => <g 
 // วางหน้าผู้เล่นเป็นครึ่งวงรอบโต๊ะ
 const arc = (n, cx = 200, cy = 136, rx = 150, ry = 30) => Array.from({ length: n }, (_, i) => { const a = Math.PI * (n === 1 ? 0.5 : 1 - i / (n - 1)) ; return { x: cx + Math.cos(a) * rx, y: cy - Math.sin(a) * ry }; });
 
-export function Stage({ kind, mode, cap, tone, children, vb, cls }) {
-  return <div className={`stage st-${kind} m-${mode}` + (cls ? ' ' + cls : '')} aria-hidden="true">
-    <svg viewBox={vb || '0 0 400 190'} preserveAspectRatio="xMidYMid slice">{children}</svg>
+export function Stage({ kind, mode, cap, tone, children }) {
+  return <div className={`stage st-${kind} m-${mode}`} aria-hidden="true">
+    <svg viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice">{children}</svg>
     {cap && <span className={'st-cap ' + (tone || '')}>{cap}</span>}
   </div>;
 }
@@ -151,24 +151,22 @@ export function CurseStage({ mode }) {
 const Explorer = ({ x, y, c = '#c9a46a', cls = '', lantern }) => <g transform={`translate(${x} ${y}) scale(1.35)`}><g className={cls}>
   <path d="M-8 0 Q-8 -14 0 -14 Q8 -14 8 0 Z" fill={c} /><circle cy="-20" r="6.5" fill="#ffd2a8" /><path d="M-11 -24 h22 v-2 h-22 z M-6 -26 q6 -9 12 0 z" fill="#8a6a3a" />
   {lantern && <g className="st-swing"><path d="M8 -10 v6" stroke="#5a4a2a" strokeWidth="1.5" /><rect x="5" y="-4" width="7" height="9" rx="2" fill="#ffcf5a" /><circle cx="8.5" cy="0" r="9" fill="#ffcf5a" opacity=".2" /></g>}</g></g>;
-// slim = แถบเตี้ยในเกม (ตัดฟ้าด้านบนออก ไม่มีคำบรรยายเพราะการ์ดด้านล่างบอกอยู่แล้ว)
-export function ExploreStage({ mode, stage = 0, hist = [], slim }) {
+export function ExploreStage({ mode, stage = 0, hist = [] }) {
   const xs = [52, 124, 196, 268, 340]; const at = xs[Math.min(4, stage)];
   const cap = { pick: '🚩 หัวหน้าคณะเลือกคนไปด่านนี้', approve: '🗳️ ทุกคนโหวต เห็นด้วย / ค้าน', mission: '🔦 คณะออกสำรวจ… ส่งการ์ดลับ', hunt: '🔍 โจรตามหาผู้ถือตะเกียง', win: '💰 นักสำรวจได้สมบัติ!', lose: '💥 โจรชนะ วิหารพัง!' }[mode];
-  const tp = slim ? 'translate(352 102) scale(.6)' : 'translate(352 64)';
-  return <Stage kind="explore" mode={mode} cap={slim ? null : cap} tone={mode === 'win' ? 'good' : mode === 'lose' ? 'bad' : ''} vb={slim ? '0 84 400 106' : null} cls={slim ? 'slim' : ''}>
+  return <Stage kind="explore" mode={mode} cap={cap} tone={mode === 'win' ? 'good' : mode === 'lose' ? 'bad' : ''}>
     <Sky id={'ex-' + mode} kind={mode === 'hunt' || mode === 'lose' ? 'night' : 'jungle'} />
     <g fill="#0f2a1a" opacity=".8">{[[10, 120], [70, 108], [150, 116], [230, 104], [300, 114], [370, 106]].map(([x, h], i) => <path key={i} d={`M${x} 150 Q${x + 8} ${h} ${x + 28} ${h - 12} Q${x + 48} ${h} ${x + 56} 150 Z`} />)}</g>
-    <g transform={tp} fill="#6b5a3a"><path d="M-30 86 V20 L0 -10 L30 20 V86 Z" /><rect x="-10" y="40" width="20" height="46" fill="#2b1d10" /><path d="M-36 22 L0 -16 L36 22" stroke="#4a3d2a" strokeWidth="5" fill="none" /></g>
+    <g transform="translate(352 64)" fill="#6b5a3a"><path d="M-30 86 V20 L0 -10 L30 20 V86 Z" /><rect x="-10" y="40" width="20" height="46" fill="#2b1d10" /><path d="M-36 22 L0 -16 L36 22" stroke="#4a3d2a" strokeWidth="5" fill="none" /></g>
     <Ground c="#2c4a1a" />
     <path d={`M20 166 ${xs.map(x => `L${x} ${x % 2 ? 162 : 168}`).join(' ')} L390 164`} stroke="#c9a46a" strokeWidth="5" fill="none" strokeDasharray="2 8" strokeLinecap="round" opacity=".8" />
     {xs.map((x, i) => { const h = hist.find(v => v.stage === i); return <g key={i} transform={`translate(${x} 166)`}><g className={i === stage && !h && mode !== 'win' && mode !== 'lose' ? 'st-pulse' : ''}><circle r="8" fill={h ? (h.ok ? '#5fd38d' : '#ff5f6d') : i === stage ? '#ffcf5a' : '#3a4a2a'} stroke="#fff" strokeWidth="1.5" /><text y="1" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="900" fill="#1a1a1a" fontFamily="sans-serif">{h ? (h.ok ? '✓' : '✕') : i + 1}</text></g></g>; })}
     {mode === 'pick' && <><Explorer x={at} y={150} c="#ffb03a" /><g transform={`translate(${at + 10} 112)`}><g className="st-wave"><rect x="0" y="0" width="2.5" height="26" fill="#6b4220" /><path d="M2.5 0 h16 l-5 5 l5 5 h-16 z" fill="#ff5f6d" /></g></g>{[-26, 24].map((d, i) => <Explorer key={i} x={at + d} y={150} c={i ? '#6fb7ff' : '#9fd36a'} cls="st-think" />)}</>}
-    {mode === 'approve' && <>{[-30, 0, 30].map((d, i) => <Explorer key={i} x={at + d} y={150} c={['#9fd36a', '#ffb03a', '#6fb7ff'][i]} />)}{[['👍', -30, 'a'], ['👎', 4, 'b'], ['👍', 32, 'c']].map(([e, d, k]) => <text key={k} x={at + d} y={slim ? 114 : 110} textAnchor="middle" fontSize="16" className={'st-thumb ' + k}>{e}</text>)}</>}
+    {mode === 'approve' && <>{[-30, 0, 30].map((d, i) => <Explorer key={i} x={at + d} y={150} c={['#9fd36a', '#ffb03a', '#6fb7ff'][i]} />)}{[['👍', -30, 'a'], ['👎', 4, 'b'], ['👍', 32, 'c']].map(([e, d, k]) => <text key={k} x={at + d} y="110" textAnchor="middle" fontSize="16" className={'st-thumb ' + k}>{e}</text>)}</>}
     {mode === 'mission' && <g className="st-march">{[0, 24, 48].map((d, i) => <Explorer key={i} x={at - 40 + d} y={150} c={['#ffb03a', '#9fd36a', '#6fb7ff'][i]} cls={'st-step s' + i} lantern={i === 2} />)}</g>}
     {mode === 'hunt' && <><g className="st-search"><path d="M0 0 L-40 150 L40 150 Z" fill="#fff4c9" opacity=".16" /></g>{[-40, -10, 20, 50].map((d, i) => <Explorer key={i} x={200 + d} y={150} c={['#9fd36a', '#ffb03a', '#6fb7ff', '#c9a46a'][i]} cls="st-think" />)}</>}
     {mode === 'win' && <g transform="translate(352 140)"><circle r="40" fill="#ffd34d" opacity=".2" className="st-pulse" /><rect x="-16" y="-12" width="32" height="20" rx="3" fill="#8a5530" /><path d="M-16 -12 Q0 -26 16 -12 Z" fill="#a0643c" className="st-lid" /><g className="st-coins" fill="#ffd34d"><circle cx="-6" cy="-18" r="3" /><circle cx="4" cy="-22" r="3" /><circle cx="10" cy="-16" r="2.5" /></g></g>}
-    {mode === 'lose' && <g transform={tp}>{[[-20, 0], [6, -10], [20, 6], [-6, 14]].map(([x, y], i) => <rect key={i} x={x} y={y} width="12" height="10" fill="#6b5a3a" className={'st-fall f' + i} />)}</g>}
+    {mode === 'lose' && <g transform="translate(352 64)">{[[-20, 0], [6, -10], [20, 6], [-6, 14]].map(([x, y], i) => <rect key={i} x={x} y={y} width="12" height="10" fill="#6b5a3a" className={'st-fall f' + i} />)}</g>}
   </Stage>;
 }
 

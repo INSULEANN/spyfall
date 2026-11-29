@@ -177,6 +177,7 @@
 .ev-split{display:grid;gap:6px;margin-top:8px}.ev-grp{padding:6px 8px;border-radius:10px}.ev-grp>small{display:block;font-size:12px;margin-bottom:4px}.ev-grp>div{display:flex;flex-wrap:wrap;gap:4px 10px}.ev-grp i{opacity:.6;font-size:12px}
 .ev-grp.y{background:#7ee0a01a;border:1px solid #7ee0a044}.ev-grp.y>small{color:#9ff0bd}.ev-grp.n{background:#ff8f8f1a;border:1px solid #ff8f8f44}.ev-grp.n>small{color:#ffb0b0}.ev-grp.s{background:#ffffff0d;border:1px dashed #ffffff33}.ev-grp.s>small{color:#ccc}
 .ev-p{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#fff}
+.event.ev-wide{grid-template-columns:1fr}.ev-wide .ev-split{gap:5px}.ev-wide .ev-grp{display:flex;align-items:center;gap:8px;padding:5px 8px}.ev-wide .ev-grp>small{margin:0;white-space:nowrap;flex:none}
 .choice:disabled{opacity:.45}
 
 /* ---------- แวร์วูฟ ---------- */
