@@ -90,14 +90,20 @@ function goTo(cur, next) {
   const rd = cur.round; rd.hunter = null; rd.hunterNext = null;
   if (next === 'night') { rd.phase = 'night'; rd.day = (rd.day || 1) + 1; rd.night = null; rd.mute = null; }
   else { rd.phase = 'day'; rd.votes = null; }
-  rd.until = phaseUntil(rd, rd.phase); rd.pending = null;
+  rd.until = phaseUntil(rd, rd.phase); rd.pending = null; rd.final = null;
   return cur;
+}
+// หมดเวลาคุยกลางวัน → ยังไม่สรุปทันที เปิดช่วง "โหวตตัดสิน" FINAL_MS ให้ทุกคน (ป๊อปอัปกลางจอเตือน) แล้วค่อยสรุป
+export const FINAL_MS = 25000;
+export function startFinal(cur, now = wNow()) {
+  const rd = cur.round; if (rd.phase !== 'day' || rd.final) return;
+  rd.final = true; rd.until = now + FINAL_MS; return cur;
 }
 // หมดเวลาของช่วง → สรุปเลยโดยไม่รอ (คนที่ยังไม่เลือก/ไม่โหวตถูกข้าม) • ถ้ากำลังนับถอยหลังอยู่แล้ว ปล่อยให้นับจบเอง
 export function wolfTimeUp(cur, now = wNow()) {
   const rd = cur.round; if (!rd?.until || now < rd.until - 400 || rd.pending) return;
   if (rd.phase === 'night') return resolveNight(cur, true);
-  if (rd.phase === 'day') return resolveDay(cur, true);
+  if (rd.phase === 'day') return rd.final ? resolveDay(cur, true) : startFinal(cur, now);
 }
 
 export function nightAct(cur, me, kind, target, now = Date.now()) {
@@ -274,6 +280,9 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
   const until = !res && (r.phase === 'night' || r.phase === 'day') && r.until ? r.until : null;
   const tLeft = until ? Math.max(0, Math.ceil((until - srvNow) / 1000)) : 0;
   useEffect(() => { if (!until) return; const t = setTimeout(() => tx(cur => wolfTimeUp(cur, sNow())), Math.max(0, until - sNow()) + 200); return () => clearTimeout(t); }, [until]);
+  // ช่วงโหวตตัดสิน (หมดเวลาคุยแล้ว) → ป๊อปอัปกลางจอ + เสียงเตือนทุกเครื่อง
+  const final = !res && r.phase === 'day' && !!r.final;
+  useEffect(() => { if (final) sfx(sound, 'yourTurn'); }, [final, r.day]);
   const lastBeep = useRef(0);
   useEffect(() => { if (pend && pendLeft > 0 && pendLeft !== lastBeep.current) sfx(sound, 'count'); lastBeep.current = pend ? pendLeft : 0; }, [pendLeft, !!pend]);
   // เสียงตามเหตุการณ์ในหมู่บ้าน (ทุกเครื่องได้ยินพร้อมกัน) — เทียบกับสถานะก่อนหน้า
@@ -309,11 +318,20 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
   const loveTxt = ids => ids?.length ? ` • 💔 ${deadNames(ids)} ตรอมใจตายตามคู่รัก` : '';
   const stack = list => list.length ? <Voters ids={list} av={av} size={20} /> : null;
 
+  const voteUI = <>
+      <PlayerGrid ids={liveIds.filter(id => id !== myId)} av={av} nameOf={nameOf} selected={votes[myId]} onPick={meAlive ? vote : undefined}
+        badge={id => stack(Object.keys(votes).filter(v => votes[v] === id)) || <span className="ptile-note">ยังไม่มีเสียง</span>} />
+      {meAlive && <button className={'skip-vote' + (votes[myId] === 'skip' ? ' sel' : '')} onClick={() => vote('skip')}><span>🤷 ไม่ประหารใครวันนี้{votes[myId] === 'skip' ? ' ✓' : ''}</span>{stack(Object.keys(votes).filter(v => votes[v] === 'skip'))}</button>}
+      <WhoDone ids={liveIds} done={id => id in votes} av={av} nameOf={nameOf} label="🗳️ โหวตแล้ว" /></>;
+
   return <div className="explore-game wolf-game">
+    <ActionSheet open={final && meAlive && !pend} k={'final' + r.day} icon="⚖️" title="หมดเวลาคุย! โหวตประหารเลย"
+      sub={votes[myId] ? `คุณโหวต ${votes[myId] === 'skip' ? 'ไม่ประหาร' : nameOf(votes[myId])} • เปลี่ยนใจได้จนหมดเวลา` : 'ยังไม่ได้โหวต — หมดเวลาแล้วสรุปทันที ใครไม่โหวตไม่นับ'}
+      secs={tLeft} total={FINAL_MS / 1000}>{voteUI}</ActionSheet>
     {pend && <div className={'wcount ' + pend.ph} role="status" aria-live="assertive"><span className="wcount-ico">{pend.ph === 'night' ? '🌅' : '⚖️'}</span>
       <div><b>{pend.ph === 'night' ? 'กำลังจะเช้า…' : 'กำลังสรุปโหวต…'}</b><small>{pend.ph === 'night' ? 'ใครยังเปลี่ยนใจได้ รีบเลย' : 'ยังเปลี่ยนโหวตได้จนกว่าจะหมดเวลา'}</small></div>
       <span key={pendLeft} className="wcount-n">{pendLeft}</span></div>}
-    <div className="round-top"><span className="eyebrow">รอบที่ {r.number} • วันที่ {r.day}</span>{until && !pend && <span className={'wtimer' + (tLeft <= 10 ? ' low' : '')} title="เหลือเวลาช่วงนี้ หมดแล้วสรุปทันที">⏱️ {Math.floor(tLeft / 60)}:{String(tLeft % 60).padStart(2, '0')}</span>}<span className="cat-tag">{r.phase === 'night' ? '🌙 กลางคืน' : r.phase === 'hunter' ? '🏹 นายพราน' : res ? '🏁 จบเกม' : '☀️ กลางวัน'}</span></div>
+    <div className="round-top"><span className="eyebrow">รอบที่ {r.number} • วันที่ {r.day}</span>{until && !pend && <span className={'wtimer' + (tLeft <= 10 ? ' low' : '')} title={final ? 'เวลาโหวตตัดสิน หมดแล้วสรุปทันที' : 'เหลือเวลาคุย หมดแล้วเปิดโหวตตัดสิน'}>{final ? '🗳️' : '⏱️'}{' '}{Math.floor(tLeft / 60)}:{String(tLeft % 60).padStart(2, '0')}</span>}<span className="cat-tag">{r.phase === 'night' ? '🌙 กลางคืน' : r.phase === 'hunter' ? '🏹 นายพราน' : res ? '🏁 จบเกม' : '☀️ กลางวัน'}</span></div>
     <div className="gcols flow"><div className="gmain">
     {!res && <Steps items={['🌙 กลางคืน', '☀️ ประกาศ', '⚖️ โหวตประหาร']} at={r.phase === 'night' ? 0 : r.phase === 'hunter' ? 1 : 2} />}
     <WolfFx items={fxItems} av={av} nameOf={nameOf} />
@@ -362,12 +380,10 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
         {r.dawn?.dead?.length && r.reveal ? <>บทบาท: <b>{r.dawn.dead.map(roleTxt).join(', ')}</b> • </> : ''}{r.dawn?.love?.length ? <>💔 <b>{deadNames(r.dawn.love)}</b> ตรอมใจตายตามคู่รัก • </> : ''}{r.shot?.target && r.dawn ? <>นายพรานยิง <b>{deadNames([r.shot.target])}</b>{loveTxt(r.shot.love)} • </> : ''}คุยกันให้พอ แล้วโหวตประหารคนที่สงสัย</Phase>
       {mute && <div className={'wmute' + (mute === myId ? ' me' : '')}><span className="wmute-ico">🤐</span><span>{mute === myId ? <><b>คุณถูกคนจุ๊ใบ้!</b> วันนี้พูดไม่ได้ ไมค์ปิดอัตโนมัติ — ใช้อีโมจิกับโหวตได้</> : <><b>{nameOf(mute)}</b> ถูกคนจุ๊ใบ้ — วันนี้พูดไม่ได้ (ไม่มีใครรู้ว่าใครเป็นคนจุ๊)</>}</span></div>}
       <SecH icon="⚖️">โหวตประหาร <small>{meAlive ? (votes[myId] ? `คุณโหวต ${votes[myId] === 'skip' ? 'ไม่ประหาร' : nameOf(votes[myId])}` : 'แตะรูป • เปลี่ยนใจได้') : 'คนตายโหวตไม่ได้'}</small></SecH>
-      <PlayerGrid ids={liveIds.filter(id => id !== myId)} av={av} nameOf={nameOf} selected={votes[myId]} onPick={meAlive ? vote : undefined}
-        badge={id => stack(Object.keys(votes).filter(v => votes[v] === id)) || <span className="ptile-note">ยังไม่มีเสียง</span>} />
-      {meAlive && <button className={'skip-vote' + (votes[myId] === 'skip' ? ' sel' : '')} onClick={() => vote('skip')}><span>🤷 ไม่ประหารใครวันนี้{votes[myId] === 'skip' ? ' ✓' : ''}</span>{stack(Object.keys(votes).filter(v => votes[v] === 'skip'))}</button>}
-      <WhoDone ids={liveIds} done={id => id in votes} av={av} nameOf={nameOf} label="🗳️ โหวตแล้ว" />
-      <p className="hint">เสียงมากที่สุดถูกประหาร • เสมอ หรือ “ไม่ประหาร” ชนะ = ไม่มีใครตาย • สรุปเมื่อคนที่ยังมีชีวิตโหวตครบ</p>
-      {isHost && <HostBar><button className="secondary" onClick={() => { if (confirm('สรุปโหวตเลย? คนที่ยังไม่โหวตไม่นับ')) tx(cur => queueEnd(cur, 'day', false, true, sNow())); }}>สรุปโหวตเลย (ไม่รอ)</button></HostBar>}
+      {final && <div className="event fail"><Art name="gavel" size={40} /><span><b>⏰ หมดเวลาคุยแล้ว — โหวตตัดสินเลย!</b> เหลือ {tLeft} วิ แล้วสรุปทันที (ใครไม่โหวตไม่นับ)</span></div>}
+      {voteUI}
+      <p className="hint">เสียงมากที่สุดถูกประหาร • เสมอ หรือ “ไม่ประหาร” ชนะ = ไม่มีใครตาย • สรุปเมื่อคนที่ยังมีชีวิตโหวตครบ • หมดเวลาคุยแล้วมีอีก {FINAL_MS / 1000} วิ ให้โหวตตัดสิน</p>
+      {isHost && <HostBar>{!r.final && <button className="secondary" onClick={() => tx(cur => startFinal(cur, sNow()))}>⏰ หมดเวลาคุย → เปิดโหวตตัดสิน</button>}<button className="secondary" onClick={() => { if (confirm('สรุปโหวตเลย? คนที่ยังไม่โหวตไม่นับ')) tx(cur => queueEnd(cur, 'day', false, true, sNow())); }}>สรุปโหวตเลย (ไม่รอ)</button></HostBar>}
     </>}
 
     {/* ---------- จบเกม ---------- */}
