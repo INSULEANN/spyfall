@@ -22,7 +22,7 @@ import { SPY_PACKS } from './spyWords.js';
 import { HEAD_PACKS } from './headWords.js';
 import VoicePanel from './voice.jsx';
 import { ExploreGame, makeExploreRound, teamSizes, traitorCount, needFails, EXPLORE_MIN, EXPLORE_SCORE, MAX_REJECT } from './explore.jsx';
-import { WolfGame, makeWolfRound, wolfPlan, WOLF_MIN, WOLF_SCORE, WOLF_NIGHT_SECS, WOLF_DAY_SECS, secTxt, setWolfSkew } from './werewolf.jsx';
+import { WolfGame, makeWolfRound, wolfPlan, W_ROLES, WOLF_MIN, WOLF_SCORE, WOLF_NIGHT_SECS, WOLF_DAY_SECS, secTxt, setWolfSkew } from './werewolf.jsx';
 import { CakeGame, makeCakeRound, hourAt, accCount, CAKE_MIN, CAKE_SCORE, HOURS } from './cake.jsx';
 import { BoomGame, BoomLobby, makeBoomRound, BOOM_MIN, BOOM_MAX, BOOM_SCORE } from './boom.jsx';
 import { CurseGame, CurseLobby, makeCurseRound, CURSE_MIN, CURSE_MAX, CURSE_SCORE } from './curse.jsx';
@@ -43,7 +43,7 @@ import { QzGame, QzLobby, makeQzRound, QZ_MIN, QZ_MAX, QZ_SCORE } from './quiz.j
 import { YdGame, YdLobby, makeYdRound, YD_MIN, YD_MAX, YD_SCORE } from './yadong.jsx';
 import { GbGame, GbLobby, makeGbRound, GB_MIN, GB_MAX, GB_SCORE, GB_WIN } from './gold.jsx';
 import { SnakeGame, SnakeLobby, makeSnakeRound, SN_MIN, SN_MAX, SN_SCORE } from './snake.jsx';
-import { PicGame, PicLobby, makePicRound, PIC_MIN, PIC_MAX, PIC_SCORE } from './pics.jsx';
+import { PicGame, PicLobby, makePicRound, PIC_MIN, PIC_MAX, PIC_SCORE, HAND_MIN, HAND_MAX, picHand } from './pics.jsx';
 import { SpyStage, HeadStage, LobbyStage } from './stages.jsx';
 import { CakeStage } from './cakestage.jsx';
 import { preloadCards } from './cards.jsx';
@@ -51,7 +51,7 @@ import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.06';
+const APP_VERSION = '2.15';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -113,10 +113,10 @@ const GAMES = {
     pills:['🧭 ทีมลับ','🗳️ โหวตคณะ','💣 ก่อวินาศ'],
     how:[['รับฝ่ายลับ','ราว 1 ใน 3 เป็นโจรขุดสมบัติที่รู้จักกันเอง และมีผู้ถือตะเกียง 1 คนที่รู้ว่าใครเป็นโจร'],['เสนอและโหวตคณะ','หัวหน้าคณะเลือกคนไปด่านนี้ ทุกคนโหวต ถ้าเห็นด้วยไม่เกินครึ่ง หัวหน้าคนถัดไปเสนอใหม่'],['สำรวจหรือก่อวินาศ','คณะส่งการ์ดลับ มีก่อวินาศแม้ใบเดียวด่านก็พัง พัง 3 ด่านโจรชนะ ผ่าน 3 ด่านโจรยังพลิกได้ถ้าชี้ตัวผู้ถือตะเกียงถูก']] },
   werewolf: { id:'werewolf', type:'wolf', name:'แวร์วูฟ', emoji:'🐺', packs:[], item:'บทบาท', unit:'บทบาท', roles:true, min:WOLF_MIN, h1:['แวร์วูฟ','ใครคือหมาป่า'], art:'🐺', float:'เมื่อคืนเธออยู่ไหน?',
-    blurb:'กลางคืนหมาป่าแอบกัดชาวบ้าน กลางวันทุกคนถกเถียงแล้วโหวตประหาร มีหมอดู หมอยา นายพราน ระบบเป็นผู้ดำเนินเกมให้',
-    lead:'หมู่บ้านนี้มีหมาป่าปลอมตัวอยู่…กลางคืนหมาป่าเลือกเหยื่อ หมอดูส่อง หมอยาปกป้อง กลางวันทุกคนต้องช่วยกันโหวตหาตัวหมาป่า',
-    pills:['🐺 หมาป่า','🔮 หมอดู','💉 หมอยา'],
-    how:[['กลางคืน','ทุกคนดูจอตัวเอง หมาป่าตกลงกันเลือกเหยื่อ หมอดูส่อง 1 คน หมอยาปกป้อง 1 คน ชาวบ้านรอเช้า'],['กลางวัน','ระบบประกาศว่าใครตาย ทุกคนคุยกันแล้วโหวตประหาร เสียงมากสุดถูกประหาร เสมอ = ไม่มีใครตาย'],['จบเกม','จับหมาป่าได้หมด ชาวบ้านชนะ ถ้าหมาป่ามีจำนวนเท่ากับชาวบ้านที่เหลือ หมาป่าชนะ']] },
+    blurb:'กลางคืนหมาป่าแอบกัดชาวบ้าน กลางวันทุกคนถกเถียงแล้วโหวตประหาร มีหมอดู แพทย์ นายพราน ระบบเป็นผู้ดำเนินเกมให้',
+    lead:'หมู่บ้านนี้มีหมาป่าปลอมตัวอยู่…กลางคืนหมาป่าเลือกเหยื่อ หมอดูส่อง แพทย์ปกป้อง กลางวันทุกคนต้องช่วยกันโหวตหาตัวหมาป่า',
+    pills:['🐺 หมาป่า','🔮 หมอดู','💉 แพทย์'],
+    how:[['กลางคืน','ทุกคนดูจอตัวเอง หมาป่าตกลงกันเลือกเหยื่อ หมอดูส่อง 1 คน แพทย์ปกป้อง 1 คน ชาวบ้านรอเช้า'],['กลางวัน','ระบบประกาศว่าใครตาย ทุกคนคุยกันแล้วโหวตประหาร เสียงมากสุดถูกประหาร เสมอ = ไม่มีใครตาย'],['จบเกม','จับหมาป่าได้หมด ชาวบ้านชนะ ถ้าหมาป่ามีจำนวนเท่ากับชาวบ้านที่เหลือ หมาป่าชนะ']] },
   cake: { id:'cake', type:'cake', name:'เค้กหายไปไหน', emoji:'🍰', packs:[], item:'เค้ก', unit:'ชิ้น', roles:true, min:CAKE_MIN, h1:['เค้กหายไปไหน','ใครแอบกิน'], art:'🍰', float:'ตีสามเธอตื่นมาทำไม?',
     blurb:'รูมเมททอยเต๋าตื่นกลางดึก ตี 1–6 ดูว่าเค้กในตู้เย็นยังอยู่ไหม แล้วตอนเช้าโหวตจับจอมแอบกินและลูกสมุน',
     lead:'กลางดึกทุกคนตื่นตามเลขเต๋า เห็นแค่คนที่ตื่นเวลาเดียวกัน…ใครเห็นเค้กยังอยู่ ใครเห็นขโมยถือเค้กคามือ? ตอนเช้าช่วยกันปะติดปะต่อเวลาแล้วจับขโมย',
@@ -304,7 +304,7 @@ function App() {
   const [game,setGameState]=useState(()=>{const h=location.hash.slice(1);return GAMES[h]&&!GAMES[h].soon?h:null});
   const [showCat,setShowCat]=useState(true);
   const [exOpts,setExOpts]=useState({mole:false});
-  const [wfOpts,setWfOpts]=useState({hunter:true,reveal:true,cupid:true,fool:true,shush:true,nightSec:60,daySec:180});
+  const [wfOpts,setWfOpts]=useState({hunter:true,reveal:true,cupid:true,fool:true,shush:true,medium:true,barista:true,showRoles:true,nightSec:60,daySec:180});
   const [csOpts,setCsOpts]=useState({ritual:true});
   function setGame(g){setGameState(g);try{history.replaceState(null,'',g?'#'+g:location.pathname+location.search)}catch{}}
   useEffect(()=>{const f=()=>{const h=location.hash.slice(1);setGameState(GAMES[h]&&!GAMES[h].soon?h:null)};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
@@ -434,7 +434,7 @@ function App() {
     if(G.max&&players.length>G.max){msg(`เกมนี้เล่นได้สูงสุด ${G.max} คน`);return}
     if(G.type==='deal'){const rd=makeDealRound(ids,{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
-    if(G.type==='pic'){const pt=room.picTurn||{};const rd=makePicRound(ids,(pt.n||0)+1,Date.now()+skew,hist,pt.seat||null);   // คนบอกคำเวียนตามที่นั่ง (จำไว้ในห้อง เพราะกลับห้องรอแล้ว round ถูกล้าง)
+    if(G.type==='pic'){const pt=room.picTurn||{};const rd=makePicRound(ids,(pt.n||0)+1,Date.now()+skew,hist,pt.seat||null,room.settings?.picHand);   // คนบอกคำเวียนตามที่นั่ง (จำไว้ในห้อง เพราะกลับห้องรอแล้ว round ถูกล้าง)
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),picTurn:{n:rd.number,seat:rd.seat},badHist:nextHist([rd.conspirator]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='snake'){const rd=makeSnakeRound(ids,room.settings?.snake||{},(room.round?.number||0)+1,Date.now()+skew,hist);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist(ids.filter(id=>rd.roles[id]==='killer')),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
@@ -573,10 +573,18 @@ function App() {
   // เค้กหายไปไหน กลางคืน: คุยได้เฉพาะคนที่ตื่นตีเดียวกัน
   const cakeNight=wr?.kind==='cake'&&room?.status==='playing'&&wr.phase==='night';const ch=cakeNight?hourAt(wr,srvNow):0;const myWake=cakeNight&&ch>=1&&ch<=HOURS&&wr.dice?.[myId]===ch;
   const curseNight=wr?.kind==='curse'&&room?.status==='playing'&&wr.phase==='night';const darkOf=id=>!!wr?.alive?.[id]&&(wr?.fate?.[id]||[]).some(c=>c.t==='dark'&&!c.open);const iAmDark=curseNight&&darkOf(myId);
-  const wolfMuted=wr?.kind==='wolf'&&room?.status==='playing'&&wr.phase==='day'&&wr.mute===myId&&!!wr.alive?.[myId];
+  const wolfMuted=wr?.kind==='wolf'&&room?.status==='playing'&&wr.phase==='day'&&(wr.mute===myId||wr.coffeeMute===myId)&&!!wr.alive?.[myId];
   // เกมจับคนร้าย: คนที่ตาย/ถูกโหวตออกแล้วพูดไม่ได้ (ไมค์ปิด) แต่ยังได้ยินทุกคน — กันใบ้คนที่ยังเล่นอยู่
   const deadMuted=!!wr&&['wolf','curse','snake','uc'].includes(wr.kind)&&room?.status==='playing'&&!!wr.alive&&!!room?.players?.[myId]&&!wr.alive[myId];
-  const voiceGate=deadMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'💀 คุณตายแล้ว — ไมค์ปิด ฟังได้อย่างเดียว ห้ามใบ้นะ'}:wolfMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'🤐 คุณถูกคนจุ๊ใบ้ — วันนี้ไมค์ปิด แต่ยังได้ยินทุกคน'}:cakeNight?{canTalk:myWake,hear:myWake?Object.keys(wr.dice||{}).filter(id=>id!==myId&&wr.dice[id]===ch):[],label:myWake?`⏰ ตี ${ch} — คุยได้เฉพาะคนที่ตื่นตอนนี้`:'🌙 กลางคืน — ไมค์ปิด คุณหลับอยู่'}:wolfNight?{canTalk:iAmWolf,hear:iAmWolf?Object.keys(wr.roles||{}).filter(id=>id!==myId&&wr.roles[id]==='wolf'&&wr.alive?.[id]):[],label:iAmWolf?'🌙 กลางคืน — ได้ยินกันเฉพาะหมาป่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิดอัตโนมัติ ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:snakeNight?{canTalk:iAmSnake,hear:iAmSnake?Object.keys(wr.roles||{}).filter(id=>id!==myId&&wr.roles[id]==='killer'&&wr.alive?.[id]):[],label:iAmSnake?'🌙 กลางคืน — ได้ยินกันเฉพาะนักลอบฆ่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:curseNight?{canTalk:iAmDark,hear:iAmDark?Object.keys(wr.fate||{}).filter(id=>id!==myId&&darkOf(id)):[],label:iAmDark?'🌑 คืนเดือนดับ — ได้ยินกันเฉพาะผีปอป (คนอื่นไม่ได้ยินคุณ)':'🌑 คืนเดือนดับ — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:null;
+  // ผู้เชื่อมจิต (แวร์วูฟ): กลางคืนผู้เชื่อมจิตที่ยังมีชีวิตได้ยิน/คุยกับคนตายทางเสียง • คนตายพูดได้ แต่คนเป็นคนอื่นไม่ได้ยิน
+  const medNight=wolfNight&&Object.keys(wr.roles||{}).some(id=>wr.roles[id]==='medium'&&wr.alive?.[id]&&room?.players?.[id]);
+  const iAmMedium=medNight&&wr.roles?.[myId]==='medium'&&!!wr.alive?.[myId];
+  const deadIds=wr?.alive?Object.keys(wr.alive).filter(id=>!wr.alive[id]&&id!==myId):[];
+  // บาริสต้าที่ตาค้าง: ได้ยินหมาป่าคุยกัน (หมาป่าไม่ได้ยินบาริสต้า)
+  const iAmBarista=wolfNight&&wr.coffee?.by===myId&&wr.coffee.night===wr.day&&!!wr.alive?.[myId];
+  const voiceGate=iAmBarista?{canTalk:false,hear:Object.keys(wr.roles||{}).filter(id=>wr.roles[id]==='wolf'&&wr.alive?.[id]),label:'☕ ตาค้าง — แอบได้ยินหมาป่าคุยกัน (มันไม่ได้ยินคุณ)'}:iAmMedium?{canTalk:true,hear:deadIds,label:deadIds.length?'🕯️ เข้าทรง — ได้ยินกันเฉพาะวิญญาณคนตาย (คนเป็นไม่ได้ยินคุณ)':'🕯️ เข้าทรง — ยังไม่มีวิญญาณ… ไมค์เปิดไว้ แต่ยังไม่มีใครได้ยินคุณ'}
+    :deadMuted&&medNight?{canTalk:true,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'🕯️ กลางคืน — พูดได้! ผู้เชื่อมจิตได้ยินคุณ (คนเป็นคนอื่นไม่ได้ยิน)'}
+    :deadMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'💀 คุณตายแล้ว — ไมค์ปิด ฟังได้อย่างเดียว ห้ามใบ้นะ'}:wolfMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'🤐 วันนี้คุณพูดไม่ได้ — ไมค์ปิด แต่ยังได้ยินทุกคน'}:cakeNight?{canTalk:myWake,hear:myWake?Object.keys(wr.dice||{}).filter(id=>id!==myId&&wr.dice[id]===ch):[],label:myWake?`⏰ ตี ${ch} — คุยได้เฉพาะคนที่ตื่นตอนนี้`:'🌙 กลางคืน — ไมค์ปิด คุณหลับอยู่'}:wolfNight?{canTalk:iAmWolf,hear:iAmWolf?Object.keys(wr.roles||{}).filter(id=>id!==myId&&wr.roles[id]==='wolf'&&wr.alive?.[id]):[],label:iAmWolf?'🌙 กลางคืน — ได้ยินกันเฉพาะหมาป่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิดอัตโนมัติ ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:snakeNight?{canTalk:iAmSnake,hear:iAmSnake?Object.keys(wr.roles||{}).filter(id=>id!==myId&&wr.roles[id]==='killer'&&wr.alive?.[id]):[],label:iAmSnake?'🌙 กลางคืน — ได้ยินกันเฉพาะนักลอบฆ่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:curseNight?{canTalk:iAmDark,hear:iAmDark?Object.keys(wr.fate||{}).filter(id=>id!==myId&&darkOf(id)):[],label:iAmDark?'🌑 คืนเดือนดับ — ได้ยินกันเฉพาะผีปอป (คนอื่นไม่ได้ยินคุณ)':'🌑 คืนเดือนดับ — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:null;
   const nameOf=id=>players.find(p=>p.id===id)?.name||'ผู้เล่นที่ออกไปแล้ว';
   const readyCount=players.filter(p=>room?.ready?.[p.id]).length;
   const allReady=room?.status==='voting'&&players.length>0&&readyCount===players.length;
@@ -715,15 +723,18 @@ function App() {
       {G.type==='explore'&&room.status!=='lobby'&&room.round?.kind==='explore'&&<ExploreGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby}/>}
       {G.type==='wolf'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=WOLF_MIN;const P=wolfPlan(n,wfOpts);return <><span className="eyebrow">พร้อมยัง?</span><h2>หมู่บ้านนี้…มีหมาป่าปนอยู่</h2>
         <p className="hint">เล่นได้ {WOLF_MIN}–12 คน • ระบบเป็นผู้ดำเนินเกม ทุกคนดูจอตัวเอง แล้วคุยกันทางเสียง</p>
-        {ok&&<div className="score-rules"><b>🎭 บทบาทในวงนี้ ({n} คน)</b><span>🐺 หมาป่า {P.k} • 🔮 หมอดู 1 • 💉 หมอยา 1{P.hunter?' • 🏹 นายพราน 1':''}{P.cupid?' • 💘 กามเทพ 1':''}{P.fool?' • 🤪 คนบ้า 1':''}{P.shush?' • 🤫 คนจุ๊ 1':''} • 👨‍🌾 ชาวบ้าน {P.villagers}</span></div>}
+        {ok&&<div className="score-rules"><b>🎭 บทบาทในวงนี้ ({n} คน)</b><span>🐺 หมาป่า {P.k} • 🔮 หมอดู 1 • 💉 แพทย์ 1{P.random?'':P.opt.map(r=>` • ${W_ROLES[r].icon} ${W_ROLES[r].name} 1`).join('')}{P.villagers?` • 👨‍🌾 ชาวบ้าน ${P.villagers}`:''}</span>{P.random&&<span>🎲 บทเสริมเลือกมา {P.opt.length} บท แต่มีที่ว่าง {P.slots} ที่ — ทุกเกมจะ<b>สุ่ม {P.slots} บท</b>จาก: {P.opt.map(r=>`${W_ROLES[r].icon} ${W_ROLES[r].name}`).join(', ')}</span>}</div>}
         <div className="score-rules"><b>⚙️ ตั้งค่า</b>
           <label className="cat-toggle"><input type="checkbox" className="tick" checked={wfOpts.hunter} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,hunter:e.target.checked}))}/> 🏹 มีนายพราน (6 คนขึ้นไป) — ตายแล้วยิงพาไปด้วย 1 คน</label>
           <label className="cat-toggle"><input type="checkbox" className="tick" checked={!!wfOpts.cupid} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,cupid:e.target.checked}))}/> 💘 มีกามเทพ — คืนแรกจับคู่รัก 2 คน ถ้าคนหนึ่งตาย อีกคนตายตาม</label>
           <label className="cat-toggle"><input type="checkbox" className="tick" checked={!!wfOpts.fool} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,fool:e.target.checked}))}/> 🤪 มีคนบ้า — ฝ่ายตัวเอง ชนะทันทีถ้าถูกโหวตประหาร</label>
           <label className="cat-toggle"><input type="checkbox" className="tick" checked={!!wfOpts.shush} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,shush:e.target.checked}))}/> 🤫 มีคนจุ๊ — ฝ่ายชาวบ้าน กลางคืนเลือกให้ 1 คนเป็นใบ้ตลอดกลางวันพรุ่งนี้</label>
+          <label className="cat-toggle"><input type="checkbox" className="tick" checked={!!wfOpts.medium} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,medium:e.target.checked}))}/> 🕯️ มีผู้เชื่อมจิต — ฝ่ายชาวบ้าน กลางคืนคุยกับวิญญาณคนที่ตายแล้วได้ (เสียง + แชท)</label>
+          <label className="cat-toggle"><input type="checkbox" className="tick" checked={!!wfOpts.barista} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,barista:e.target.checked}))}/> ☕ มีบาริสต้า — ดื่มกาแฟได้ 1 ครั้ง คืนนั้นตาค้างแอบดูทุกอย่าง แต่เช้ามาโดนจับได้ และพูดไม่ได้ 1 วัน</label>
           <div className="wtime-set"><label>🌙 กลางคืน <select value={wfOpts.nightSec} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,nightSec:+e.target.value}))}>{WOLF_NIGHT_SECS.map(s=><option key={s} value={s}>{secTxt(s)}</option>)}</select></label>
             <label>☀️ กลางวัน <select value={wfOpts.daySec} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,daySec:+e.target.value}))}>{WOLF_DAY_SECS.map(s=><option key={s} value={s}>{secTxt(s)}</option>)}</select></label>
             <small>หมดเวลา = สรุปทันที (กลางคืน: คนที่ยังไม่เลือกถูกข้าม • กลางวัน: คนที่ยังไม่โหวตไม่นับ)</small></div>
+          <label className="cat-toggle"><input type="checkbox" className="tick" checked={wfOpts.showRoles!==false} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,showRoles:e.target.checked}))}/> 🎭 บอกบทบาทที่มีในเกม — ระหว่างเล่นทุกคนเห็นว่ามีบทอะไรกี่คน (ไม่บอกว่าใครเป็นอะไร)</label>
           <label className="cat-toggle"><input type="checkbox" className="tick" checked={wfOpts.reveal} disabled={!isHost} onChange={e=>setWfOpts(o=>({...o,reveal:e.target.checked}))}/> ⚰️ เปิดบทบาทคนที่ตาย</label></div>
         <div className="score-rules"><b>🏅 คะแนน</b><span>ชาวบ้านชนะ: ฝ่ายชาวบ้านคนละ +{WOLF_SCORE.village} (รวมคนที่ตายไปแล้ว)</span><span>หมาป่าชนะ: หมาป่าคนละ +{WOLF_SCORE.wolf}</span><span>คนบ้าถูกประหาร: คนบ้าคนเดียว +{WOLF_SCORE.fool} • คู่รักรอดทั้งคู่: โบนัสคนละ +{WOLF_SCORE.love}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
@@ -757,7 +768,10 @@ function App() {
       {G.type==='pic'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=PIC_MIN&&n<=PIC_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ภาพไหนมีพิรุธ?</h2>
         <p className="hint">เล่นได้ {PIC_MIN}–{PIC_MAX} คน • เปิดห้องเสียงไว้อธิบายภาพ • รอบละประมาณ 5–8 นาที</p>
         {n>PIC_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {PIC_MAX} คน — ตอนนี้มี {n} คน</div>}
-        <PicLobby players={players}/>
+        {(()=>{const h=picHand(room.settings?.picHand);return <div className="tm-set"><b>🃏 ภาพในมือคนละ <span style={{fontSize:'1.2em'}}>{h}</span> ใบ {isHost?'':'(หัวหน้าห้องตั้ง)'}</b>
+          <input type="range" min={HAND_MIN} max={HAND_MAX} step="1" value={h} disabled={!isHost} onChange={e=>update(ref(db,`rooms/${roomCode}/settings`),{picHand:+e.target.value}).catch(()=>{})} className="wc-range" aria-label="จำนวนภาพในมือ" style={{'--p':Math.round((h-HAND_MIN)/(HAND_MAX-HAND_MIN)*100)+'%'}}/>
+          <small className="hint">น้อย = เลือกยาก ต้องด้นสด • มาก = มีตัวเลือกเยอะ หาภาพเข้าคำง่าย ({HAND_MIN}–{HAND_MAX} ใบ)</small></div>})()}
+        <PicLobby players={players} hand={room.settings?.picHand}/>
         <div className="score-rules"><b>🏅 คะแนน</b><span>จับคนไม่รู้คำได้: คนโหวตถูก +{PIC_SCORE.caught} • คนบอกคำ +{PIC_SCORE.informant}</span><span>คนไม่รู้คำรอด: +{PIC_SCORE.escape} • คนที่โหวตถูก +{PIC_SCORE.near}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🖼️ แจกภาพ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}

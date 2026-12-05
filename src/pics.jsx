@@ -12,7 +12,8 @@ import { PIC_N } from './picsMeta.js';
 import { PicSvg } from './picart.jsx';
 import { CODE_WORDS } from './codeWords.js';
 
-export const PIC_MIN = 4, PIC_MAX = 8, HAND = 10;
+export const PIC_MIN = 4, PIC_MAX = 8, HAND = 10, HAND_MIN = 4, HAND_MAX = 20; // จำนวนภาพในมือ หัวหน้าห้องปรับได้ (8 คน × 20 = 160 ≤ 200 ใบ)
+export const picHand = v => Math.min(HAND_MAX, Math.max(HAND_MIN, Math.round(+v || HAND)));
 export const PIC_SCORE = { caught: 2, informant: 2, escape: 4, near: 1 };
 const WORD_MS = 90000, PLAY_MS = 45000, TALK_MS = 40000, VOTE_MS = 75000;
 const norm = s => String(s || '').trim().replace(/\s+/g, ' ').slice(0, 30);
@@ -20,12 +21,12 @@ const say = (r, text) => { r.log = [...(r.log || []), { text, t: Date.now() }].s
 export const picFix = r => { r.hands = r.hands || {}; r.played = r.played || {}; r.votes = r.votes || {}; r.log = r.log || []; r.gone = r.gone || {}; return r; };
 
 // คนบอกคำเวียนตามลำดับที่นั่ง (seat) ตามเลขรอบ • คนไม่รู้คำสุ่มแบบถ่วงไม่ให้ซ้ำคนเดิมบ่อย
-export function makePicRound(ids, number = 1, t0 = Date.now(), hist = [], seat = null) {
+export function makePicRound(ids, number = 1, t0 = Date.now(), hist = [], seat = null, hand = HAND) {
   const seats = (seat && seat.length ? seat.filter(id => ids.includes(id)) : []).concat(ids.filter(id => !(seat || []).includes(id)));
   const informant = seats[(number - 1) % seats.length];
   const [conspirator] = pickBad(ids.filter(id => id !== informant), 1, hist);
   const deck = shuffle(Array.from({ length: PIC_N }, (_, i) => i + 1)); const hands = {};
-  ids.forEach(id => { hands[id] = deck.splice(0, HAND); });
+  ids.forEach(id => { hands[id] = deck.splice(0, picHand(hand)); });
   const k = seats.indexOf(informant); const order = [...seats.slice(k), ...seats.slice(0, k)];
   return { number, kind: 'pic', seat: seats, informant, conspirator, word: null, order, hands, played: {}, phase: 'word', turn: 0, talk: 0, at: t0 + 2500, votes: {}, log: [], gone: {}, startedAt: t0 };
 }
@@ -212,10 +213,10 @@ export function PicGame({ db, room, roomCode, myId, players, isHost, scores, sou
   </div>;
 }
 
-export function PicLobby({ players }) {
+export function PicLobby({ players, hand = HAND }) {
   const n = players.length;
   return <div className="pic-lobby">
     <div className="pic-hand demo">{[24, 47, 64, 98, 7].map(k => <PicCard key={k} n={k} small />)}</div>
-    <p className="hint">แต่ละรอบ คนบอกคำจะเวียนไปทีละคน • ทุกคนได้ภาพ {HAND} ใบ ลงคนละ 2 ใบ • {n >= PIC_MIN ? `วงนี้ ${n} คน เล่นได้ ${n} รอบให้ทุกคนได้บอกคำ` : `ต้องมีอย่างน้อย ${PIC_MIN} คน`}</p>
+    <p className="hint">แต่ละรอบ คนบอกคำจะเวียนไปทีละคน • ทุกคนได้ภาพ {picHand(hand)} ใบ ลงคนละ 2 ใบ • {n >= PIC_MIN ? `วงนี้ ${n} คน เล่นได้ ${n} รอบให้ทุกคนได้บอกคำ` : `ต้องมีอย่างน้อย ${PIC_MIN} คน`}</p>
   </div>;
 }

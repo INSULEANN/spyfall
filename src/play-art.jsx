@@ -132,6 +132,16 @@ const DRAW = {
     <path d="M48 74 Q60 86 72 74 Q60 78 48 74 Z" fill="#8a2a3a" /><path d="M53 75.5 h14" stroke={W} strokeWidth="2" />
     <path d="M40 52 Q30 38 20 24 Q42 26 60 46 Z" fill={RED} /><path d="M80 52 Q90 38 100 24 Q78 26 60 46 Z" fill="#7a4ac8" /><path d="M40 52 Q60 42 80 52 L80 56 Q60 48 40 56 Z" fill={GOLD} />
     <circle cx="20" cy="24" r="5" fill={GOLD} /><circle cx="100" cy="24" r="5" fill={GOLD} /></g>,
+  barista: () => <g><path d="M28 112 Q30 84 56 82 Q80 84 82 112 Z" fill="#6b4a3a" /><path d="M42 86 H70 V112 H42 Z" fill="#f4ecd8" /><path d="M48 86 Q56 96 64 86" stroke="#6b4a3a" strokeWidth="3" fill="none" />
+    <circle cx="56" cy="62" r="18" fill={SKIN} /><path d="M38 58 Q38 40 56 40 Q74 40 74 58 Q66 48 56 48 Q46 48 38 58 Z" fill="#3a2a22" />
+    <circle cx="49" cy="62" r="5" fill={W} stroke={INK} strokeWidth="2" /><circle cx="63" cy="62" r="5" fill={W} stroke={INK} strokeWidth="2" /><circle cx="49" cy="62" r="2" fill={INK} /><circle cx="63" cy="62" r="2" fill={INK} />
+    <path d="M44 55 l9 2 M68 55 l-9 2" stroke={INK} strokeWidth="1.6" /><path d="M51 72 q5 2 10 0" stroke="#b5654a" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    <path d="M82 76 H104 L101 100 Q100 104 96 104 H90 Q86 104 85 100 Z" fill={W} /><path d="M104 82 q8 0 8 7 q0 7 -9 7" stroke={W} strokeWidth="3.5" fill="none" /><ellipse cx="93" cy="77" rx="11" ry="3" fill="#7a4a2a" />
+    <path d="M88 70 q-4 -6 0 -12 q4 -6 0 -12 M97 70 q-4 -6 0 -12 q4 -6 0 -12" stroke={W} strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".7" /></g>,
+  medium: () => <g><path d="M26 112 Q28 80 60 78 Q92 80 94 112 Z" fill="#5b3a8c" /><path d="M36 70 Q36 30 60 28 Q84 30 84 70 Q72 60 60 60 Q48 60 36 70 Z" fill="#43286b" />
+    <circle cx="60" cy="66" r="17" fill={SKIN} /><path d="M50 64 q3 -3 6 0 M64 64 q3 -3 6 0" stroke={INK} strokeWidth="2.5" fill="none" strokeLinecap="round" /><path d="M54 74 q6 3 12 0" stroke="#b5654a" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    <circle cx="60" cy="50" r="3" fill={GOLD} /><rect x="20" y="78" width="10" height="24" rx="2" fill="#f4ecd8" /><path d="M25 78 v-5" stroke={INK} strokeWidth="1.5" /><path d="M25 62 Q19 70 25 74 Q31 70 25 62 Z" fill={GOLD} /><circle cx="25" cy="70" r="7" fill={GOLD} opacity=".25" />
+    <path d="M88 20 Q76 20 76 34 V50 l4 -4 l4 4 l4 -4 l4 4 l4 -4 V34 Q100 20 88 20 Z" fill={W} opacity=".85" /><circle cx="84" cy="33" r="2" fill={INK} /><circle cx="92" cy="33" r="2" fill={INK} /><ellipse cx="88" cy="40" rx="2.5" ry="3" fill={INK} /></g>,
   tombstone: () => <g><ellipse cx="60" cy="100" rx="40" ry="8" fill="#3f7a3d" /><path d="M36 100 V50 Q36 26 60 26 Q84 26 84 50 V100 Z" fill="#9aa0b4" /><path d="M42 98 V52 Q42 32 60 32" stroke="#c4c9d8" strokeWidth="3" fill="none" />
     <text x="60" y="66" textAnchor="middle" fontSize="15" fontWeight="900" fill="#5a6078" fontFamily="sans-serif">RIP</text><path d="M60 74 v14 M54 80 h12" stroke="#5a6078" strokeWidth="3" /></g>,
   shield: () => <g><path d="M60 18 L94 30 V58 Q94 88 60 104 Q26 88 26 58 V30 Z" fill={BLUE} /><path d="M60 26 L86 36 V58 Q86 82 60 95 Z" fill="#9fd0ff" opacity=".5" /><path d="M60 44 v32 M44 60 h32" stroke={W} strokeWidth="9" strokeLinecap="round" /></g>,

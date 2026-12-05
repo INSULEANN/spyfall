@@ -1,15 +1,16 @@
 // อนิเมชันเหตุการณ์ในแวร์วูฟ ใช้ตัวละครของผู้เล่นจริง — เด้งกลางจอพร้อมกันทุกเครื่อง แตะเพื่อข้าม
 //   bite  : หมาป่าวิ่งมากัดคอ → ล้มลง (4.7 วิ)
-//   save  : หมาป่าพุ่งมา แต่หมอยาวิ่งมาฉีดยาช่วยไว้ (4.8 วิ) — ไม่บอกว่าใครถูกกัด (กันข้อมูลรั่ว) ใช้ตัวปริศนาแทน
+//   save  : หมาป่าพุ่งมา แต่แพทย์วิ่งมาฉีดยาช่วยไว้ (4.8 วิ) — ไม่บอกว่าใครถูกกัด (กันข้อมูลรั่ว) ใช้ตัวปริศนาแทน
 //   vote  : ค้อนตุลาการทุบ → ถูกประหาร (3.9 วิ)
 //   shot  : นายพรานยิงธนู → ล้มลง (3.5 วิ)
 //   heart : หัวใจแตก ตรอมใจตายตามคู่รัก (3 วิ)
+//   peek  : บาริสต้าโผล่หลังพุ่มไม้แอบฟังหมาป่าซุบซิบ → หมาป่าหันมาเจอ จับได้! (5.4 วิ) — เห็นเฉพาะคนที่รู้ตัวบาริสต้า
 //   calm  : เช้านี้ไม่มีใครตาย / ไม่มีใครถูกประหาร (2.4 วิ)
 import React, { useEffect, useRef, useState } from 'react';
 import { Char } from './char.jsx';
 import './wolffx.css';
 
-export const FX_MS = { bite: 4700, save: 4800, vote: 3900, shot: 3500, heart: 3000, calm: 2400 };
+export const FX_MS = { bite: 4700, save: 4800, vote: 3900, shot: 3500, heart: 3000, calm: 2400, peek: 5400 };
 const OL = '#2a2340';
 
 const Wolf = () => <svg viewBox="0 0 124 84" className="wfx-wolf-svg" aria-hidden="true">
@@ -123,6 +124,17 @@ const Bow = () => <svg viewBox="0 0 40 110" className="wfx-bow" aria-hidden="tru
   <path className="wfx-string" d="M8 4 L8 106" stroke="#efe6d2" strokeWidth="1.6" />
 </svg>;
 
+const Bush = () => <svg viewBox="0 0 180 96" className="wfx-bush" aria-hidden="true">
+  <ellipse cx="40" cy="64" rx="40" ry="32" fill="#1f4a32" /><ellipse cx="140" cy="66" rx="40" ry="30" fill="#1f4a32" /><ellipse cx="90" cy="54" rx="52" ry="42" fill="#28603f" />
+  <ellipse cx="62" cy="40" rx="18" ry="10" fill="#3a7a52" opacity=".7" /><ellipse cx="118" cy="46" rx="14" ry="8" fill="#3a7a52" opacity=".6" />
+  <rect x="0" y="86" width="180" height="10" fill="#22402f" />
+</svg>;
+const Cup = () => <svg viewBox="0 0 44 48" className="wfx-cup" aria-hidden="true">
+  <path className="wfx-steam" d="M14 14 q-4 -5 0 -10 M24 14 q-4 -5 0 -10" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+  <path d="M6 18 H32 L29 42 Q28 46 24 46 H14 Q10 46 9 42 Z" fill="#fff" stroke={OL} strokeWidth="2.2" strokeLinejoin="round" /><path d="M32 23 q9 0 9 7 q0 7 -10 7" stroke={OL} strokeWidth="2.6" fill="none" />
+  <rect x="8" y="27" width="22" height="7" fill="#8a5a3a" />
+</svg>;
+
 function Scene({ ev, av, nameOf }) {
   const name = ev.who ? nameOf(ev.who) : '';
   // กัด: คืนมืด → ตาเรืองแสงในพุ่มไม้ → เหยื่อสะดุ้ง → หมาป่าวิ่งฝุ่นตลบ → กระโจน (กล้องดันเข้า) → งับ! แฟลช+รอยข่วน → ล้ม → วิญญาณลอย → หมาป่าหนี
@@ -140,7 +152,7 @@ function Scene({ ev, av, nameOf }) {
     <div className="wfx-doc"><Char look={{ hair: 0, hc: 0, eyes: 2, mouth: 0 }} color={0} full size={92} /><NurseCap /><Syringe /></div>
     <b className="wfx-pop poke">ฉึก! 💉</b>
     <span className="wfx-sparkle">✨</span>
-    <p className="wfx-cap">💉 หมาป่ามาจู่โจม แต่<b>หมอยาช่วยไว้ทัน!</b> เมื่อคืนไม่มีใครตาย</p>
+    <p className="wfx-cap">💉 หมาป่ามาจู่โจม แต่<b>แพทย์ช่วยไว้ทัน!</b> เมื่อคืนไม่มีใครตาย</p>
   </div>;
   // โหวต: ฝูงชนโห่ → เหยื่อเหงื่อตก → ค้อนยักษ์ง้างแล้วเหวี่ยงโค้งลงมา → โป๊ก! จอสั่น ฝุ่นกระจาย ตัวแบน → ดาวหมุนรอบหัว → ล้ม → วิญญาณ
   if (ev.kind === 'vote') return <div className="wfx-scene vote"><div className="wfx-cam"><div className="wfx-shk">
@@ -162,6 +174,18 @@ function Scene({ ev, av, nameOf }) {
     <b className="wfx-pop thwack">ฉึก!</b>
   </div></div><i className="wfx-flash" />
     <p className="wfx-cap">🏹 นายพรานยิงพา <b>{name}</b> ไปด้วย{ev.role ? ` (${ev.role})` : ''}</p></div>;
+  // แอบฟัง: หมาป่า 2 ตัวซุบซิบ → บาริสต้าค่อย ๆ โผล่หลังพุ่มไม้ถือกาแฟ → หมาป่าตัวหลังหันขวับ ❗ → จับได้! บาริสต้าสะดุ้ง → ป้ายชื่อเด้ง
+  if (ev.kind === 'peek') return <div className="wfx-scene peek"><div className="wfx-cam"><div className="wfx-shk">
+    <NightBack />
+    <div className="wfx-wolfp w1"><Wolf /></div><div className="wfx-wolfp w2"><Wolf /><b className="wfx-excl">❗</b></div>
+    <b className="wfx-whis a">ซุบซิบ…</b><b className="wfx-whis b">คืนนี้กัดใครดี?</b>
+    <Actor who={ev.who} av={av} cls="spy"><Cup /><Sweat /></Actor>
+    <Bush />
+    <b className="wfx-eyespop">👀</b>
+    <b className="wfx-pop caught">จับได้!</b>
+    <b className="wfx-tag">☕ {name}</b>
+  </div></div><i className="wfx-vignette" />
+    <p className="wfx-cap">☕ <b>{name}</b> คือบาริสต้า! เมื่อคืนดื่มกาแฟตาค้าง <b>แอบดูหมาป่าอยู่</b></p></div>;
   if (ev.kind === 'heart') return <div className="wfx-scene heart">
     <Actor who={ev.who} av={av} cls="victim" />
     <span className="wfx-hrt l">💔</span>

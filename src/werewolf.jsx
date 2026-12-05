@@ -21,28 +21,33 @@ const phaseUntil = (rd, ph) => { const sec = ph === 'night' ? rd.nightSec : rd.d
 export const WOLF_SCORE = { village: 1, wolf: 2, fool: 3, love: 1 }; // แต้มต่อคนของฝ่ายที่ชนะ • love = โบนัสคู่รักที่รอดทั้งคู่
 export const wolfCount = n => (n <= 6 ? 1 : n <= 9 ? 2 : 3);
 // จำนวนบทบาทในวง (บทเสริมใช้ที่นั่งของชาวบ้านธรรมดา ถ้าไม่พอก็ไม่มี)
-export function wolfPlan(n, o = {}) {
-  const k = wolfCount(n); let left = n - k - 2;
-  const hunter = !!o.hunter && n >= 6 && left >= 1; if (hunter) left--;
-  const shush = !!o.shush && left >= 1; if (shush) left--;
-  const cupid = !!o.cupid && left >= 1; if (cupid) left--;
-  const fool = !!o.fool && left >= 1; if (fool) left--;
-  return { k, hunter, cupid, fool, shush, villagers: Math.max(0, left) };
+// บทเสริมที่ติ๊กไว้ ถ้าที่นั่งชาวบ้านไม่พอใส่ครบ → สุ่มว่าจะมีบทไหน (pick=true ตอนแจกจริง • ห้องรอเรียกแบบไม่สุ่มเพื่อแสดงว่า "สุ่ม x จาก y")
+export const WOLF_EXTRA = ['hunter', 'shush', 'cupid', 'fool', 'medium', 'barista'];
+export function wolfPlan(n, o = {}, pick = false) {
+  const k = wolfCount(n); const slots = Math.max(0, n - k - 2);
+  const opt = WOLF_EXTRA.filter(r => !!o[r] && (r !== 'hunter' || n >= 6));
+  const random = opt.length > slots;
+  const chosen = random ? (pick ? shuffle(opt).slice(0, slots) : []) : opt;
+  const P = { k, opt, slots, random, villagers: slots - (random ? slots : opt.length) };
+  WOLF_EXTRA.forEach(r => P[r] = chosen.includes(r));
+  return P;
 }
 export const W_ROLES = {
   wolf: { icon: '🐺', name: 'มนุษย์หมาป่า', side: 'wolf', desc: 'กลางคืนตกลงกับเพื่อนหมาป่าเลือกกัดชาวบ้าน 1 คน กลางวันทำตัวเนียนเป็นชาวบ้าน' },
   seer: { icon: '🔮', name: 'หมอดู', side: 'village', desc: 'กลางคืนเลือกดู 1 คนว่าเป็นหมาป่าหรือไม่' },
-  doctor: { icon: '💉', name: 'หมอยา', side: 'village', desc: 'กลางคืนเลือกปกป้อง 1 คน (ปกป้องตัวเองได้ แต่ห้ามคนเดิม 2 คืนติด)' },
+  doctor: { icon: '💉', name: 'แพทย์', side: 'village', desc: 'กลางคืนเลือกปกป้อง 1 คน (ปกป้องตัวเองได้ แต่ห้ามคนเดิม 2 คืนติด)' },
   hunter: { icon: '🏹', name: 'นายพราน', side: 'village', desc: 'ถ้าคุณตาย ไม่ว่ากลางวันหรือกลางคืน ยิงพาใครไปด้วยได้ 1 คน' },
   cupid: { icon: '💘', name: 'กามเทพ', side: 'village', desc: 'คืนแรกยิงศรรักจับคู่ 2 คน (รวมตัวเองได้) — ถ้าคู่รักคนหนึ่งตาย อีกคนตรอมใจตายตาม' },
   fool: { icon: '🤪', name: 'คนบ้า', side: 'fool', desc: 'คุณอยู่ฝ่ายตัวเอง! ชนะทันทีถ้าถูกชาวบ้านโหวตประหารตอนกลางวัน — ทำตัวให้น่าสงสัยเข้าไว้ (ถูกหมาป่ากัดตาย = แพ้)' },
   shush: { icon: '🤫', name: 'คนจุ๊', side: 'village', desc: 'กลางคืนเลือก 1 คนให้เป็นใบ้ตลอดกลางวันพรุ่งนี้ (ไมค์ปิด พูดไม่ได้ แต่ยังโหวตได้) • ห้ามคนเดิม 2 คืนติด • ไม่มีใครรู้ว่าคุณคือคนจุ๊' },
+  medium: { icon: '🕯️', name: 'ผู้เชื่อมจิต', side: 'village', desc: 'กลางคืนคุยกับวิญญาณคนที่ตายแล้วได้ ทั้งในห้องเสียงและพิมพ์แชท — วิญญาณเห็นบทบาททุกคน จะบอกตรง ๆ หรือใบ้ก็แล้วแต่เขา • ไม่มีใครรู้ว่าคุณคือผู้เชื่อมจิต' },
+  barista: { icon: '☕', name: 'บาริสต้า', side: 'village', desc: 'กลางวันดื่มกาแฟได้ 1 ครั้งต่อเกม → คืนนั้นตาค้าง เห็นว่าหมาป่าเล็งใคร หมอดูส่องใคร แพทย์เฝ้าใคร และได้ยินหมาป่าคุยกัน • แต่เช้ามาหมาป่าและคนที่มีบทกลางคืนจะรู้ว่าคุณคือบาริสต้า และวันนั้นคุณพูดไม่ได้ (ง่วงหลับคาโต๊ะ)' },
   villager: { icon: '👨‍🌾', name: 'ชาวบ้าน', side: 'village', desc: 'ไม่มีพลังพิเศษ ใช้สมองจับหมาป่าให้ได้ตอนกลางวัน' },
 };
 export const wSide = r => W_ROLES[r]?.side || 'village';
 
 export function makeWolfRound(ids, opts = {}, number = 1) {
-  const P = wolfPlan(ids.length, opts); const k = P.k; const wolves = pickBad(ids, k, opts.hist); const roles = {}; let i = k;
+  const P = wolfPlan(ids.length, opts, true); const k = P.k; const wolves = pickBad(ids, k, opts.hist); const roles = {}; let i = k;
   const deck = [...wolves, ...shuffle(ids.filter(id => !wolves.includes(id)))];
   wolves.forEach(id => roles[id] = 'wolf');
   roles[deck[i++]] = 'seer'; roles[deck[i++]] = 'doctor';
@@ -50,10 +55,12 @@ export function makeWolfRound(ids, opts = {}, number = 1) {
   if (P.cupid) roles[deck[i++]] = 'cupid';
   if (P.fool) roles[deck[i++]] = 'fool';
   if (P.shush) roles[deck[i++]] = 'shush';
+  if (P.medium) roles[deck[i++]] = 'medium';
+  if (P.barista) roles[deck[i++]] = 'barista';
   deck.slice(i).forEach(id => roles[id] = 'villager');
   const alive = {}; ids.forEach(id => alive[id] = true);
   const nightSec = +opts.nightSec || 0, daySec = +opts.daySec || 0;
-  return { number, kind: 'wolf', roles, alive, reveal: opts.reveal !== false, phase: 'night', day: 1, order: shuffle(ids), startedAt: Date.now(), nightSec, daySec, until: nightSec ? wNow() + nightSec * 1000 : null };
+  return { number, kind: 'wolf', roles, alive, reveal: opts.reveal !== false, showRoles: opts.showRoles !== false, phase: 'night', day: 1, order: shuffle(ids), startedAt: Date.now(), nightSec, daySec, until: nightSec ? wNow() + nightSec * 1000 : null };
 }
 
 // ---------- ตรรกะเกม (ทำงานบนข้อมูลห้องทั้งก้อนภายใน transaction) ----------
@@ -88,7 +95,7 @@ function afterDeaths(cur, dead, next) {
 }
 function goTo(cur, next) {
   const rd = cur.round; rd.hunter = null; rd.hunterNext = null;
-  if (next === 'night') { rd.phase = 'night'; rd.day = (rd.day || 1) + 1; rd.night = null; rd.mute = null; }
+  if (next === 'night') { rd.phase = 'night'; rd.day = (rd.day || 1) + 1; rd.night = null; rd.mute = null; rd.coffeeMute = null; }
   else { rd.phase = 'day'; rd.votes = null; }
   rd.until = phaseUntil(rd, rd.phase); rd.pending = null; rd.final = null;
   return cur;
@@ -124,7 +131,7 @@ export function cupidPick(cur, me, a, b, now = Date.now()) {
   return queueEnd(cur, 'night', nightReady(cur), false, now);
 }
 // force = host สรุปคืนนี้โดยไม่รอ (หมาป่าเสียงไม่ตรงกัน → เอาเป้าที่ได้มากที่สุด เสมอ = ไม่มีใครถูกกัด)
-// ทุกบทบาทกลางคืนทำครบแล้วหรือยัง (หมาป่าเลือกเหยื่อตรงกัน + หมอดู/หมอยา/กามเทพเลือกแล้ว)
+// ทุกบทบาทกลางคืนทำครบแล้วหรือยัง (หมาป่าเลือกเหยื่อตรงกัน + หมอดู/แพทย์/กามเทพเลือกแล้ว)
 function nightReady(cur) {
   const rd = cur.round; const n = rd.night || {}; const wv = n.wolf || {};
   const tgt = hasRole(cur, 'wolf').map(id => wv[id]); const agreed = tgt.length > 0 && tgt.every(t => t && t === tgt[0]);
@@ -164,12 +171,28 @@ export function resolveNight(cur, force) {
   const saved = !!victim && n.doc === victim; const dead = victim && !saved ? [victim] : [];
   dead.forEach(id => rd.alive[id] = false);
   // บันทึกละเอียดไว้เล่นย้อนตอนจบเกม (ระหว่างเกมแสดงแค่คนตาย)
-  log(rd, { t: 'night', day: rd.day, dead, bite: victim || null, doc: n.doc || null, seer: n.seer || null, seerWolf: n.seer ? rd.roles[n.seer] === 'wolf' : null, saved, shush: n.shush || null });
+  const bar = rd.coffee?.night === rd.day && (rd.alive[rd.coffee.by] || dead.includes(rd.coffee.by)) && here(cur, rd.coffee.by) ? rd.coffee.by : null;   // บาริสต้าที่ตาค้างคืนนี้ (ยังมีชีวิตตอนหัวค่ำ)
+  log(rd, { t: 'night', day: rd.day, barista: bar, dead, bite: victim || null, doc: n.doc || null, seer: n.seer || null, seerWolf: n.seer ? rd.roles[n.seer] === 'wolf' : null, saved, shush: n.shush || null });
   const all = heartbreak(cur, dead); const love = all.filter(id => !dead.includes(id));
   rd.dawn = { day: rd.day, dead, saved, love: love.length ? love : null };
   rd.mute = n.shush && rd.alive[n.shush] ? n.shush : null;   // ใบ้ตลอดกลางวันนี้ (ไม่บอกว่าใครเป็นคนจุ๊)
+  if (bar) { rd.baristaSeen = { by: bar, day: rd.day }; rd.coffeeMute = rd.alive[bar] ? bar : null; }   // เช้า: หมาป่า+บทกลางคืนรู้ตัวบาริสต้า • บาริสต้าง่วง พูดไม่ได้ทั้งวัน
   return afterDeaths(cur, all, 'day');
 }
+// ผู้เชื่อมจิต: กลางคืน ผู้เชื่อมจิต (ยังมีชีวิต) กับวิญญาณคนตายพิมพ์คุยกัน • เห็นกันแค่ผู้เชื่อมจิตกับคนตาย
+export function seanceSay(cur, me, text) {
+  const rd = cur.round; if (rd.phase !== 'night' || !here(cur, me)) return;
+  const t = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 140); if (!t) return;
+  if (!hasRole(cur, 'medium').length) return;
+  if (isAlive(cur, me) ? rd.roles[me] !== 'medium' : !(me in (rd.alive || {}))) return;
+  rd.seance = [...(rd.seance || []), { by: me, text: t, day: rd.day }].slice(-80); return cur;
+}
+// บาริสต้า: กลางวันดื่มกาแฟ (ครั้งเดียวต่อเกม) → คืนถัดไปตาค้าง
+export function drinkCoffee(cur, me) {
+  const rd = cur.round; if (rd.phase !== 'day' || rd.roles[me] !== 'barista' || !isAlive(cur, me) || rd.coffee) return;
+  rd.coffee = { by: me, night: (rd.day || 1) + 1 }; return cur;
+}
+export const BAR_KNOW = ['wolf', 'seer', 'doctor', 'shush', 'medium', 'cupid'];   // บทที่รู้ตัวบาริสต้าตอนเช้า
 export function dayVote(cur, me, target, now = Date.now()) {
   const rd = cur.round; if (rd.phase !== 'day' || !isAlive(cur, me)) return;
   if (target !== 'skip' && (!isAlive(cur, target) || target === me)) return;
@@ -200,7 +223,7 @@ export function hunterShoot(cur, me, target) {
 }
 
 // ---------- หน้าจอ ----------
-const W_ART = { wolf: 'wolf', seer: 'crystal', doctor: 'potion', hunter: 'bow', villager: 'villager', cupid: 'cupid', fool: 'fool', shush: 'ninja' };
+const W_ART = { wolf: 'wolf', seer: 'crystal', doctor: 'potion', hunter: 'bow', medium: 'medium', barista: 'barista', villager: 'villager', cupid: 'cupid', fool: 'fool', shush: 'ninja' };
 const SIDE_LABEL = { wolf: '🐺 ฝ่ายหมาป่า', village: '🏡 ฝ่ายชาวบ้าน', fool: '🤪 ฝ่ายตัวเอง' };
 const WIN_TXT = { village: 'ชาวบ้านชนะ! หมาป่าหมดหมู่บ้าน 🏡', wolf: 'หมาป่าชนะ! ยึดหมู่บ้านได้แล้ว 🐺', fool: 'คนบ้าชนะ! หลอกให้ทุกคนประหารสำเร็จ 🤪' };
 const tk = id => `{${id}}`;
@@ -210,7 +233,7 @@ export function wolfScenes(r, res) {
   const ofRole = k => Object.keys(roles).filter(id => roles[id] === k);
   const S = [{ kicker: '🎭 เริ่มเกม', title: 'บทบาทที่ระบบแจก', tone: 'night', lines: [
     { ico: '🐺', text: `หมาป่า: ${ofRole('wolf').map(tk).join(' ')}`, cls: 'bad' },
-    ...['seer', 'doctor', 'hunter', 'cupid', 'fool', 'shush'].flatMap(k => ofRole(k).map(id => ({ ico: W_ROLES[k].icon, text: `${W_ROLES[k].name}: ${tk(id)}`, cls: k === 'fool' ? 'warn' : '' }))),
+    ...['seer', 'doctor', 'hunter', 'cupid', 'fool', 'shush', 'medium', 'barista'].flatMap(k => ofRole(k).map(id => ({ ico: W_ROLES[k].icon, text: `${W_ROLES[k].name}: ${tk(id)}`, cls: k === 'fool' ? 'warn' : '' }))),
   ] }];
   let sc = null; const open = (kind, kicker, title) => { sc = { kind, kicker, title, tone: kind === 'night' ? 'night' : 'day', lines: [] }; S.push(sc); };
   (r.log || []).forEach(e => {
@@ -218,12 +241,13 @@ export function wolfScenes(r, res) {
     if (e.t === 'night') {
       if (!(sc && sc.kind === 'night' && e.day === 1 && S.length === 2)) open('night', `🌙 คืนที่ ${e.day}`, null);
       const dead = e.dead || [];
-      sc.title = dead.length ? `${dead.map(tk).join(' ')} ถูกกัด` : e.saved ? 'หมอยาช่วยไว้ทัน!' : 'คืนที่เงียบสงบ';
+      sc.title = dead.length ? `${dead.map(tk).join(' ')} ถูกกัด` : e.saved ? 'แพทย์ช่วยไว้ทัน!' : 'คืนที่เงียบสงบ';
       if (e.bite !== undefined) sc.lines.push(e.bite ? { ico: '🐺', text: `หมาป่าย่องไปหา ${tk(e.bite)}`, cls: 'bad' } : { ico: '🐺', text: 'หมาป่าตกลงกันไม่ได้ คืนนี้ไม่ได้กัดใคร', cls: 'dim' });
-      if (e.doc) sc.lines.push({ ico: '💉', text: `หมอยาเฝ้าบ้าน ${tk(e.doc)}`, cls: e.doc === e.bite ? 'good' : '' });
+      if (e.doc) sc.lines.push({ ico: '💉', text: `แพทย์เฝ้าบ้าน ${tk(e.doc)}`, cls: e.doc === e.bite ? 'good' : '' });
+      if (e.barista) sc.lines.push({ ico: '☕', text: `บาริสต้า ${tk(e.barista)} ดื่มกาแฟ ตาค้างแอบดูทั้งคืน` });
       if (e.shush) sc.lines.push({ ico: '🤫', text: `คนจุ๊สั่งให้ ${tk(e.shush)} เป็นใบ้ตอนกลางวัน` });
       if (e.seer) sc.lines.push({ ico: '🔮', text: `หมอดูส่อง ${tk(e.seer)} → ${e.seerWolf ? 'เจอหมาป่า!' : 'ไม่ใช่หมาป่า'}`, cls: e.seerWolf ? 'good' : '' });
-      if (e.saved) sc.lines.push({ ico: '🙏', text: `${tk(e.bite)} รอดตาย เพราะหมอยาเฝ้าไว้พอดี`, cls: 'good' });
+      if (e.saved) sc.lines.push({ ico: '🙏', text: `${tk(e.bite)} รอดตาย เพราะแพทย์เฝ้าไว้พอดี`, cls: 'good' });
       dead.forEach(id => sc.lines.push({ ico: '💀', text: `${tk(id)} ถูกกัดตาย — เป็น ${rn(id)}`, cls: 'bad' }));
       return;
     }
@@ -249,6 +273,15 @@ export function wolfScenes(r, res) {
   }
   return S.map(s => ({ ...s, stage: <WolfStage mode={s.kind === 'end' ? (res.winner === 'wolf' ? 'wolfWin' : res.winner === 'fool' ? 'foolWin' : 'villageWin') : s.fool ? 'foolWin' : s.hunter ? 'hunter' : s.kind === 'day' ? 'day' : 'night'} dead={s.kind === 'day' ? s.lines.filter(l => l.ico === '🔨' || l.ico === '💔' || l.ico === '🏹').length : 0} /> }));
 }
+function Seance({ msgs, myId, av, nameOf, isMedium, send }) {
+  const [t, setT] = useState(''); const box = useRef(null);
+  useEffect(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight; }, [msgs.length]);
+  const go = e => { e.preventDefault(); if (!t.trim()) return; send(t); setT(''); };
+  return <div className="seance"><div className="seance-h">🕯️ <b>ห้องเข้าทรง</b><small>{isMedium ? 'เห็นแค่คุณกับวิญญาณคนตาย' : 'คุยกับผู้เชื่อมจิตได้ — คนเป็นคนอื่นไม่เห็น'}</small></div>
+    <div className="seance-log" ref={box}>{msgs.length ? msgs.map((m, i) => <div key={i} className={'seance-m' + (m.by === myId ? ' me' : '')}><Avatar id={m.by} av={av} size={22} /><span><b>{nameOf(m.by)}</b><small> คืนที่ {m.day}</small><br />{m.text}</span></div>)
+      : <div className="seance-empty">{isMedium ? 'จุดเทียนแล้ว… ลองถามวิญญาณดูสิ' : 'ยังเงียบอยู่… ทักผู้เชื่อมจิตก่อนได้เลย'}</div>}</div>
+    <form className="seance-in" onSubmit={go}><input value={t} maxLength={140} onChange={e => setT(e.target.value)} placeholder={isMedium ? 'ถามวิญญาณ…' : 'กระซิบบอกผู้เชื่อมจิต…'} /><button className="primary" disabled={!t.trim()}>ส่ง</button></form></div>;
+}
 export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, sound, av, nameOf, onBack, srvNow = Date.now() }) {
   const r = room.round; const res = room.status === 'result' && room.result;
   const card = useRoleCard(r.number);
@@ -260,8 +293,12 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
   const n = r.night || {}; const votes = r.votes || {};
   const wolves = Object.keys(r.roles || {}).filter(id => r.roles[id] === 'wolf');
   const hasShush = Object.values(r.roles || {}).includes('shush');
-  const mute = r.phase === 'day' && r.mute && alive[r.mute] ? r.mute : null;
-  const seeAll = !meAlive || res; // คนตายดูเกมได้ทั้งหมด (ห้ามบอกคนที่ยังเล่น!)
+  const mutes = r.phase === 'day' ? [...new Set([r.mute, r.coffeeMute].filter(id => id && alive[id]))] : [];
+  const iAwake = !res && r.phase === 'night' && meAlive && r.coffee?.by === myId && r.coffee.night === r.day;
+  const barKnown = !res && r.baristaSeen && BAR_KNOW.includes(myRole) && r.baristaSeen.by !== myId ? r.baristaSeen : null;
+  // คนตายดูเกมได้ทั้งหมด (ห้ามบอกคนที่ยังเล่น!) • ยกเว้นตอนผู้เชื่อมจิตยังมีชีวิต: คนตายคุยกับผู้เชื่อมจิตได้ → ซ่อนบทบาท/การกระทำกลางคืน จะได้บอกคำตอบตรง ๆ ไม่ได้
+  const ghostHide = !res && order.some(id => alive[id] && r.roles?.[id] === 'medium');
+  const seeAll = res || (!meAlive && !ghostHide);
   // โหมดเนียน: ซ่อนบทบาทแล้ว → หมาป่าเห็นจอแบบชาวบ้าน และทุกคนไม่เห็นบทบาทตัวเอง/เพื่อนในรายชื่อ (จอเหมือนกันทุกบรรทัด)
   const vRole = card.disguise && myRole === 'wolf' ? 'villager' : myRole;
   const showRoleOf = id => seeAll || (r.reveal && !alive[id]) || (!card.disguise && (id === myId || (myRole === 'wolf' && r.roles[id] === 'wolf')));
@@ -311,11 +348,18 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
   if (r.dawn) { const d = r.dawn; const ev = (d.dead || []).map(id => ({ kind: 'bite', who: id, role: rTxt(id) }));
     if (d.saved) ev.push({ kind: 'save' }); if (!ev.length) ev.push({ kind: 'calm', day: true, text: '☀️ เช้านี้ไม่มีใครตาย 🙏' });
     (d.love || []).forEach(id => ev.push({ kind: 'heart', who: id, role: rTxt(id) })); fxItems.push({ key: r.number + 'dawn' + d.day, events: ev }); }
+  // บาริสต้าถูกจับได้ตอนเช้า: เด้งฉากแอบดูเฉพาะคนที่รู้ (หมาป่า + บทกลางคืน + ตัวบาริสต้าเอง + คนตายที่ดูได้หมด)
+  const bs = r.baristaSeen; if (bs && r.phase !== 'night' && bs.day === r.day && (barKnown || bs.by === myId || seeAll)) fxItems.push({ key: r.number + 'peek' + bs.day, events: [{ kind: 'peek', who: bs.by }] });
   if (r.lastVote) { const v = r.lastVote; const ev = v.out ? [{ kind: 'vote', who: v.out, role: rTxt(v.out) }] : [{ kind: 'calm', text: '🕊️ วันนี้ไม่มีใครถูกประหาร' }];
     (v.love || []).forEach(id => ev.push({ kind: 'heart', who: id, role: rTxt(id) })); fxItems.push({ key: r.number + 'vote' + v.day, events: ev }); }
   if (r.shot?.target) fxItems.push({ key: r.number + 'shot' + r.day + r.shot.target, events: [{ kind: 'shot', who: r.shot.target, role: rTxt(r.shot.target) }, ...(r.shot.love || []).map(id => ({ kind: 'heart', who: id, role: rTxt(id) }))] });
   const deadNames = ids => (ids || []).map(id => `${nameOf(id)}${r.reveal ? ` (${roleTxt(id)})` : ''}`).join(', ');
   const loveTxt = ids => ids?.length ? ` • 💔 ${deadNames(ids)} ตรอมใจตายตามคู่รัก` : '';
+  // ผู้เชื่อมจิต ↔ วิญญาณ: ห้องแชทกลางคืน (คนอื่นที่ยังมีชีวิตไม่เห็น)
+  const medAlive = liveIds.some(id => r.roles?.[id] === 'medium');
+  const inSeance = !res && medAlive && (meAlive ? myRole === 'medium' : myId in alive);
+  const seance = inSeance && r.phase === 'night' ? <Seance msgs={(r.seance || [])} myId={myId} av={av} nameOf={nameOf} isMedium={meAlive}
+    send={t => { sfx(sound, 'click'); return tx(cur => seanceSay(cur, myId, t)); }} /> : null;
   const stack = list => list.length ? <Voters ids={list} av={av} size={20} /> : null;
 
   const voteUI = <>
@@ -346,12 +390,14 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
 
     {/* ---------- กลางคืน ---------- */}
     {!res && r.phase === 'night' && <>
-      {!meAlive ? <Phase art="tombstone" tone="night" kicker={`🌙 คืนที่ ${r.day}`} title="คุณตายแล้ว 👻">ดูเกมต่อได้และเห็นบทบาททุกคน แต่<b>ห้ามพูดหรือใบ้</b>คนที่ยังเล่นอยู่</Phase>
+      {!meAlive ? <Phase art="tombstone" tone="night" kicker={`🌙 คืนที่ ${r.day}`} title="คุณตายแล้ว 👻">{ghostHide ? 'เกมนี้มีผู้เชื่อมจิต คนตายเลยไม่เห็นบทบาทใครจนจบเกม • ' : 'ดูเกมต่อได้และเห็นบทบาททุกคน แต่'}<b>ห้ามพูดหรือใบ้</b>คนที่ยังเล่นอยู่{medAlive && <> • ยกเว้น<b>ผู้เชื่อมจิต 🕯️</b> — กลางคืนไมค์คุณจะเปิด คุยกับผู้เชื่อมจิตทางเสียงได้ (คนเป็นคนอื่นไม่ได้ยิน) หรือพิมพ์ในกล่องด้านล่าง</>}</Phase>
         : vRole === 'wolf' ? <Phase art="wolf" tone="me" kicker={`🌙 คืนที่ ${r.day} — หมาป่าออกล่า`} title="เลือกเหยื่อคืนนี้">หมาป่าทุกตัวต้องเลือก<b>คนเดียวกัน</b> (เปลี่ยนใจได้){wolves.length > 1 && <> • คุยกับเพื่อนหมาป่าได้ในห้องเสียง</>}</Phase>
         : myRole === 'seer' ? <Phase art="crystal" tone={n.seer ? 'good' : 'me'} kicker={`🌙 คืนที่ ${r.day} — หมอดู`} title={n.seer ? `คืนนี้ส่อง ${nameOf(n.seer)} แล้ว` : 'ส่องลูกแก้วดู 1 คน'}>{n.seer ? 'ผลจะขึ้นในการ์ดบทบาทตอนเช้า' : 'เลือกแล้วเปลี่ยนไม่ได้ • รู้ว่าเขาเป็นหมาป่าหรือไม่'}</Phase>
-        : myRole === 'doctor' ? <Phase art="potion" tone={n.doc ? 'good' : 'me'} kicker={`🌙 คืนที่ ${r.day} — หมอยา`} title={n.doc ? `คืนนี้ปกป้อง ${nameOf(n.doc)}` : 'เลือกปกป้อง 1 คน'}>{n.doc ? 'ถ้าหมาป่ากัดคนนี้ เขาจะรอด' : <>ปกป้องตัวเองได้{r.lastDoc ? <> • คืนก่อนปกป้อง <b>{nameOf(r.lastDoc)}</b> คืนนี้ห้ามซ้ำ</> : ''}</>}</Phase>
+        : myRole === 'doctor' ? <Phase art="potion" tone={n.doc ? 'good' : 'me'} kicker={`🌙 คืนที่ ${r.day} — แพทย์`} title={n.doc ? `คืนนี้ปกป้อง ${nameOf(n.doc)}` : 'เลือกปกป้อง 1 คน'}>{n.doc ? 'ถ้าหมาป่ากัดคนนี้ เขาจะรอด' : <>ปกป้องตัวเองได้{r.lastDoc ? <> • คืนก่อนปกป้อง <b>{nameOf(r.lastDoc)}</b> คืนนี้ห้ามซ้ำ</> : ''}</>}</Phase>
         : myRole === 'cupid' && r.day === 1 ? <Phase art="cupid" tone={lovers.length ? 'good' : 'me'} kicker="🌙 คืนแรก — กามเทพ" title={lovers.length ? `จับคู่ ${nameOf(lovers[0])} 💘 ${nameOf(lovers[1])} แล้ว` : 'ยิงศรรักให้ 2 คน'}>{lovers.length ? 'คู่รักรู้ตัวแล้ว • ถ้าคนหนึ่งตาย อีกคนตรอมใจตายตาม' : <>เลือก 2 คน (รวมตัวเองได้) • เลือกแล้วเปลี่ยนไม่ได้ • คู่รักจะรู้ว่าคู่ของตัวเองคือใคร</>}</Phase>
         : myRole === 'shush' ? <Phase art="ninja" tone={n.shush ? 'good' : 'me'} kicker={`🌙 คืนที่ ${r.day} — คนจุ๊`} title={n.shush ? `พรุ่งนี้ ${nameOf(n.shush)} จะเป็นใบ้` : 'เลือก 1 คนให้เป็นใบ้พรุ่งนี้'}>{n.shush ? 'ทั้งวันพรุ่งนี้เขาพูดไม่ได้ (ไมค์ปิด) แต่ยังโหวตได้ • ไม่มีใครรู้ว่าใครสั่ง' : <>เลือกแล้วเปลี่ยนไม่ได้ • ใบ้ตัวเองไม่ได้{r.lastShush ? <> • คืนก่อนใบ้ <b>{nameOf(r.lastShush)}</b> คืนนี้ห้ามซ้ำ</> : ''}</>}</Phase>
+        : iAwake ? <Phase art="barista" tone="me" kicker={`🌙 คืนที่ ${r.day} — บาริสต้า`} title="ตาค้าง… แอบดูทั้งคืน ☕">ได้ยินหมาป่าคุยกันในห้องเสียง (มันไม่ได้ยินคุณ) • ดูความเคลื่อนไหวด้านล่าง • เช้ามาหมาป่าจะรู้ว่าเป็นคุณ</Phase>
+        : myRole === 'medium' ? <Phase art="medium" tone="me" kicker={`🌙 คืนที่ ${r.day} — ผู้เชื่อมจิต`} title="เข้าทรง… คุยกับวิญญาณ 🕯️">{order.some(id => !alive[id]) ? 'ห้องเสียงจะได้ยินเฉพาะวิญญาณคนตาย (คนเป็นไม่ได้ยินคุณ) • พิมพ์ในกล่องด้านล่างก็ได้ คุยได้จนเช้า' : 'ยังไม่มีใครตาย — รอวิญญาณดวงแรกก่อน'}</Phase>
         : <Phase art="night" tone="night" kicker={`🌙 คืนที่ ${r.day}`} title="หลับตาฝันดี… 😴">คุณไม่มีอะไรต้องทำคืนนี้ ทำหน้าเฉย ๆ ไว้ อย่าให้ใครรู้ว่าคุณว่าง</Phase>}
       {meAlive && vRole === 'wolf' && (n.wolf?.[myId] ? <PlayerGrid ids={liveIds.filter(id => r.roles[id] !== 'wolf')} av={av} nameOf={nameOf} myId={myId} selected={n.wolf?.[myId]} onPick={t => act('wolf', t)} badge={id => stack(wolves.filter(x => n.wolf?.[x] === id)) || <span className="ptile-note">กัดคนนี้</span>} />
         : <ActionSheet open k={'wolf' + r.day} icon="🐺" title="เลือกเหยื่อคืนนี้" sub={wolves.length > 1 ? 'หมาป่าทุกตัวต้องเลือกคนเดียวกัน • เลือกแล้วเปลี่ยนใจได้' : 'แตะรูปคนที่จะกัด • เลือกแล้วเปลี่ยนใจได้'}><PlayerGrid ids={liveIds.filter(id => r.roles[id] !== 'wolf')} av={av} nameOf={nameOf} myId={myId} selected={n.wolf?.[myId]} onPick={t => act('wolf', t)} badge={id => stack(wolves.filter(x => n.wolf?.[x] === id)) || <span className="ptile-note">กัดคนนี้</span>} /></ActionSheet>)}
@@ -361,7 +407,9 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
         <button className="primary wide" disabled={pair.length !== 2} onClick={sendLove}>💘 {pair.length === 2 ? `ยิงศร: ${nameOf(pair[0])} ❤ ${nameOf(pair[1])}` : `เลือกอีก ${2 - pair.length} คน`}</button></ActionSheet>
       <ActionSheet open={meAlive && myRole === 'doctor' && !n.doc} k={'doc' + r.day} icon="💉" title="เลือกปกป้อง 1 คน" sub={r.lastDoc ? `ปกป้องตัวเองได้ • คืนก่อนปกป้อง ${nameOf(r.lastDoc)} คืนนี้ห้ามซ้ำ` : 'ปกป้องตัวเองได้'}><PlayerGrid ids={liveIds} av={av} nameOf={nameOf} myId={myId} onPick={t => act('doc', t)} off={id => id === r.lastDoc} badge={id => id === r.lastDoc ? <span className="ptile-note">คืนก่อนแล้ว</span> : <span className="tag good">💉 ปกป้อง</span>} /></ActionSheet>
       <ActionSheet open={meAlive && myRole === 'shush' && !n.shush} k={'shush' + r.day} icon="🤫" title="เลือก 1 คนให้เป็นใบ้พรุ่งนี้" sub={`ทั้งวันพรุ่งนี้เขาพูดไม่ได้ (ไมค์ปิด) แต่ยังโหวตได้ • เลือกแล้วเปลี่ยนไม่ได้${r.lastShush ? ` • คืนก่อนใบ้ ${nameOf(r.lastShush)} คืนนี้ห้ามซ้ำ` : ''}`}><PlayerGrid ids={liveIds.filter(id => id !== myId)} av={av} nameOf={nameOf} onPick={t => act('shush', t)} off={id => id === r.lastShush} badge={id => id === r.lastShush ? <span className="ptile-note">คืนก่อนแล้ว</span> : <span className="tag">🤐 ใบ้</span>} /></ActionSheet>
-      {seeAll && <div className="tip"><Art name="crystal" size={42} /><span>👻 มุมคนตาย — หมาป่าเล็ง: <b>{Object.entries(n.wolf || {}).map(([w, t]) => `${nameOf(w)}→${nameOf(t)}`).join(', ') || '-'}</b> • หมอดู: <b>{n.seer ? nameOf(n.seer) : '-'}</b> • หมอยา: <b>{n.doc ? nameOf(n.doc) : '-'}</b>{hasShush && <> • คนจุ๊: <b>{n.shush ? nameOf(n.shush) : '-'}</b></>}{lovers.length === 2 && <> • คู่รัก: <b>{nameOf(lovers[0])} 💘 {nameOf(lovers[1])}</b></>}</span></div>}
+      {seance}
+      {iAwake && <div className="tip"><Art name="barista" size={42} /><span>☕ แอบดู — หมาป่าเล็ง: <b>{Object.entries(n.wolf || {}).map(([w, t]) => `${nameOf(w)}→${nameOf(t)}`).join(', ') || 'ยังไม่เลือก'}</b>{Object.values(r.roles || {}).includes('seer') && <> • หมอดูส่อง: <b>{n.seer ? nameOf(n.seer) : '-'}</b></>}{Object.values(r.roles || {}).includes('doctor') && <> • แพทย์เฝ้า: <b>{n.doc ? nameOf(n.doc) : '-'}</b></>}{hasShush && <> • คนจุ๊ใบ้: <b>{n.shush ? nameOf(n.shush) : '-'}</b></>}</span></div>}
+      {seeAll && <div className="tip"><Art name="crystal" size={42} /><span>👻 มุมคนตาย — หมาป่าเล็ง: <b>{Object.entries(n.wolf || {}).map(([w, t]) => `${nameOf(w)}→${nameOf(t)}`).join(', ') || '-'}</b> • หมอดู: <b>{n.seer ? nameOf(n.seer) : '-'}</b> • แพทย์: <b>{n.doc ? nameOf(n.doc) : '-'}</b>{hasShush && <> • คนจุ๊: <b>{n.shush ? nameOf(n.shush) : '-'}</b></>}{r.coffee?.night === r.day && <> • ☕ บาริสต้าตาค้าง: <b>{nameOf(r.coffee.by)}</b></>}{lovers.length === 2 && <> • คู่รัก: <b>{nameOf(lovers[0])} 💘 {nameOf(lovers[1])}</b></>}</span></div>}
       {isHost && <HostBar><button className="secondary" onClick={() => { if (confirm('จบคืนนี้เลยโดยไม่รอ? (คนที่หลุดหรือยังไม่เลือกจะถูกข้าม)')) tx(cur => queueEnd(cur, 'night', false, true, sNow())); }}>จบคืนนี้เลย (ไม่รอ)</button></HostBar>}
     </>}
 
@@ -378,7 +426,9 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
     {!res && r.phase === 'day' && <>
       <Phase art={r.dawn?.dead?.length ? 'tombstone' : 'shield'} tone={r.dawn?.dead?.length ? 'bad' : 'day'} kicker={`☀️ เช้าวันที่ ${r.day}`} title={r.dawn ? (r.dawn.dead?.length ? `${r.dawn.dead.map(nameOf).join(', ')} ถูกหมาป่ากัดตาย 🩸` : 'เมื่อคืนไม่มีใครตาย 🙏') : 'กลางวัน'}>
         {r.dawn?.dead?.length && r.reveal ? <>บทบาท: <b>{r.dawn.dead.map(roleTxt).join(', ')}</b> • </> : ''}{r.dawn?.love?.length ? <>💔 <b>{deadNames(r.dawn.love)}</b> ตรอมใจตายตามคู่รัก • </> : ''}{r.shot?.target && r.dawn ? <>นายพรานยิง <b>{deadNames([r.shot.target])}</b>{loveTxt(r.shot.love)} • </> : ''}คุยกันให้พอ แล้วโหวตประหารคนที่สงสัย</Phase>
-      {mute && <div className={'wmute' + (mute === myId ? ' me' : '')}><span className="wmute-ico">🤐</span><span>{mute === myId ? <><b>คุณถูกคนจุ๊ใบ้!</b> วันนี้พูดไม่ได้ ไมค์ปิดอัตโนมัติ — ใช้อีโมจิกับโหวตได้</> : <><b>{nameOf(mute)}</b> ถูกคนจุ๊ใบ้ — วันนี้พูดไม่ได้ (ไม่มีใครรู้ว่าใครเป็นคนจุ๊)</>}</span></div>}
+      {mutes.map(id => <div key={id} className={'wmute' + (id === myId ? ' me' : '')}><span className="wmute-ico">{id === myId && r.coffeeMute === myId && r.mute !== myId ? '😴' : '🤐'}</span><span>{id === myId ? (r.mute === myId ? <><b>คุณถูกคนจุ๊ใบ้!</b> วันนี้พูดไม่ได้ ไมค์ปิดอัตโนมัติ — ใช้อีโมจิกับโหวตได้</> : <><b>เมื่อคืนตาค้างทั้งคืน ง่วงจนพูดไม่ออก!</b> วันนี้ไมค์ปิด — ใช้อีโมจิกับโหวตได้</>) : <><b>{nameOf(id)}</b> พูดไม่ได้วันนี้ 🤐 (ไม่บอกสาเหตุ)</>}</span></div>)}
+      {meAlive && myRole === 'barista' && !r.coffee && <button className="skip-vote" onClick={() => { if (confirm('ดื่มกาแฟเลย? คืนนี้คุณจะตาค้างแอบดูทุกอย่าง แต่เช้ามาหมาป่าจะรู้ว่าคุณคือบาริสต้า และพรุ่งนี้คุณจะพูดไม่ได้ (ใช้ได้ครั้งเดียวต่อเกม)')) { sfx(sound, 'confirm'); tx(cur => drinkCoffee(cur, myId)); } }}><span>☕ ดื่มกาแฟ — คืนนี้ตาค้าง แอบดูทุกอย่าง (ครั้งเดียวต่อเกม)</span></button>}
+      {meAlive && myRole === 'barista' && r.coffee?.night === r.day + 1 && <div className="info-line">☕ ดื่มกาแฟแล้ว — คืนนี้คุณจะตาค้าง แอบดูทุกอย่าง</div>}
       <SecH icon="⚖️">โหวตประหาร <small>{meAlive ? (votes[myId] ? `คุณโหวต ${votes[myId] === 'skip' ? 'ไม่ประหาร' : nameOf(votes[myId])}` : 'แตะรูป • เปลี่ยนใจได้') : 'คนตายโหวตไม่ได้'}</small></SecH>
       {final && <div className="event fail"><Art name="gavel" size={40} /><span><b>⏰ หมดเวลาคุยแล้ว — โหวตตัดสินเลย!</b> เหลือ {tLeft} วิ แล้วสรุปทันที (ใครไม่โหวตไม่นับ)</span></div>}
       {voteUI}
@@ -405,9 +455,12 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
       {myLove && <div className="info-line">💞 คู่รักของคุณ: <Avatar id={myLove} av={av} size={22} /> <b>{nameOf(myLove)}</b> (ไม่รู้บทบาทของกันและกัน)</div>}
       {myRole === 'cupid' && lovers.length === 2 && <div className="info-line">💘 คู่ที่คุณจับ: <b>{nameOf(lovers[0])} ❤ {nameOf(lovers[1])}</b></div>}
       {myRole === 'wolf' && <div className="info-line">เพื่อนหมาป่า: {wolves.filter(id => id !== myId).length ? <><Voters ids={wolves.filter(id => id !== myId)} av={av} /> <b>{wolves.filter(id => id !== myId).map(nameOf).join(', ')}</b></> : '— ไม่มี —'}</div>}
+      {barKnown && <div className="info-line">☕ บาริสต้าคือ <Avatar id={barKnown.by} av={av} size={22} /> <b>{nameOf(barKnown.by)}</b> — ตาค้างแอบดูคืนที่ {barKnown.day}</div>}
       {myRole === 'seer' && (r.seerLog || []).length > 0 && <div className="seer-log">{r.seerLog.map((s, i) => <span key={i} className={s.wolf ? 'bad' : 'good'}>คืนที่ {s.day}: <Avatar id={s.target} av={av} size={22} /> <b>{nameOf(s.target)}</b> {s.wolf ? '🐺 เป็นหมาป่า!' : '🙂 ไม่ใช่หมาป่า'}</span>)}</div>}
     </RoleCard>}
 
+    {!res && r.showRoles && (() => { const c = {}; Object.values(r.roles || {}).forEach(k => c[k] = (c[k] || 0) + 1);
+      return <div className="score-rules"><b>🎭 บทบาทในเกมนี้</b><span>{Object.keys(W_ROLES).filter(k => c[k]).map(k => `${W_ROLES[k].icon} ${W_ROLES[k].name} ${c[k]}`).join(' • ')}</span></div>; })()}
     {!res && <><SecH icon="🏘️">ชาวบ้าน <small>ยังอยู่ {liveIds.length} • ตาย {order.length - liveIds.length}</small></SecH>
       <PlayerGrid ids={order} av={av} nameOf={nameOf} myId={myId} small dead={id => !alive[id]} note={id => showRoleOf(id) ? roleTxt(id) : alive[id] ? 'ยังมีชีวิต' : 'ตายแล้ว'} /></>}
 
