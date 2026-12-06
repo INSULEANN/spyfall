@@ -1039,5 +1039,48 @@ const PokerScene = () => <FeltTable id="poker" lamp="#14203f" cone="#9cc4ff" lab
     <Spark x={300} y={112} s={1.1} /><Spark x={96} y={118} s={.8} c="#9cc4ff" /><Spark x={316} y={70} c="#9cc4ff" /><Spark x={92} y={66} />
   </>} />;
 
-const SCENES = { pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
+
+// ---------- 🐉 นิทานลูกเต๋า: ปราสาทบนผา มังกรบิน ลูกเต๋า d20 เรืองแสง ----------
+function RpgScene() {
+  return <S id="rpg" label="ปราสาทบนหน้าผายามค่ำ มังกรบินผ่านดวงจันทร์ ลูกเต๋ายี่สิบหน้าเรืองแสงทองลอยอยู่หน้าหนังสือนิทานที่เปิดอยู่">
+    <defs>
+      <linearGradient id="rp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#120a2a" /><stop offset=".6" stopColor="#3a1f5c" /><stop offset="1" stopColor="#7a3d5c" /></linearGradient>
+      <radialGradient id="rp-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffd36b" stopOpacity=".75" /><stop offset="1" stopColor="#ffd36b" stopOpacity="0" /></radialGradient>
+      <linearGradient id="rp-page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6e7c4" /><stop offset="1" stopColor="#d9bf8c" /></linearGradient>
+      <linearGradient id="rp-die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe08a" /><stop offset="1" stopColor="#c98a1a" /></linearGradient>
+    </defs>
+    <rect width="400" height="260" fill="url(#rp-sky)" />
+    <g fill="#fff" opacity=".7">{[[30, 30], [80, 70], [140, 24], [210, 52], [330, 30], [370, 80], [260, 18], [110, 110]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1 : 1.6} />)}</g>
+    <circle cx="300" cy="62" r="34" fill="#f7eccf" opacity=".9" />
+    {/* มังกรบินผ่านดวงจันทร์ */}
+    <g fill="#140b24" transform="translate(262 52) scale(.9)">
+      <path d="M0 14 Q18 4 34 10 Q46 2 58 6 L52 12 Q62 14 70 22 Q56 20 46 18 Q38 26 24 22 Q10 26 0 14Z" />
+      <path d="M26 12 Q30 -14 52 -22 Q44 -6 46 8Z" /><path d="M20 14 Q8 -6 -12 -10 Q0 4 6 16Z" />
+      <path d="M0 14 Q-14 18 -26 12 Q-16 22 -2 20Z" />
+    </g>
+    {/* ผาและปราสาท */}
+    <path d="M0 200 Q40 150 70 158 L92 120 L118 160 Q150 150 170 190 L170 260 H0Z" fill="#1c1030" />
+    <g fill="#24143c"><rect x="76" y="96" width="14" height="40" /><path d="M74 96 L83 78 L92 96Z" /><rect x="96" y="108" width="22" height="34" /><path d="M94 108 L107 88 L120 108Z" /></g>
+    <g fill="#ffcf6a" opacity=".85"><rect x="81" y="108" width="4" height="7" rx="2" /><rect x="104" y="118" width="5" height="7" rx="2" /></g>
+    <path d="M230 260 Q260 200 320 210 Q370 190 400 214 V260Z" fill="#170d28" />
+    {/* หนังสือนิทาน */}
+    <g transform="translate(200 214)">
+      <path d="M-120 18 Q-60 -6 0 10 Q60 -6 120 18 L120 32 Q60 10 0 26 Q-60 10 -120 32Z" fill="#5a2a1a" />
+      <path d="M-112 14 Q-56 -8 0 6 V24 Q-56 8 -112 28Z" fill="url(#rp-page)" />
+      <path d="M112 14 Q56 -8 0 6 V24 Q56 8 112 28Z" fill="url(#rp-page)" />
+      <g stroke="#a08458" strokeWidth="2" strokeLinecap="round" opacity=".7"><path d="M-90 12 Q-56 0 -20 8" /><path d="M-92 18 Q-56 6 -22 14" /><path d="M20 8 Q56 0 90 12" /><path d="M22 14 Q56 6 92 18" /></g>
+    </g>
+    {/* ลูกเต๋า d20 เรืองแสง */}
+    <circle cx="200" cy="150" r="70" fill="url(#rp-glow)" />
+    <g transform="translate(200 150)">
+      <polygon points="0,-40 35,-20 35,20 0,40 -35,20 -35,-20" fill="url(#rp-die)" stroke="#fff3c4" strokeWidth="2.5" />
+      <polygon points="0,-24 21,13 -21,13" fill="#ffe9a8" stroke="#8a5a0a" strokeWidth="1.5" />
+      <path d="M0,-40 0,-24 M35,-20 21,13 M35,20 21,13 M0,40 21,13 M0,40 -21,13 M-35,20 -21,13 M-35,-20 -21,13 M-35,-20 0,-24 M35,-20 0,-24" stroke="#8a5a0a" strokeWidth="1.3" opacity=".6" />
+      <text x="0" y="8" textAnchor="middle" fontSize="17" fontWeight="900" fill="#5a3300">20</text>
+    </g>
+    <g fill="#ffe08a">{[[150, 110], [252, 118], [168, 186], [238, 180], [200, 92]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 5}l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z`} opacity={0.5 + (i % 3) * 0.2} />)}</g>
+  </S>;
+}
+
+const SCENES = { rpg: RpgScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
 export function SceneArt({ id }) { const C = SCENES[id] || SpyfallScene; return <C />; }

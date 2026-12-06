@@ -24,6 +24,7 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
 - Game modules, one file each:
   - pure logic functions plus a React screen and an optional `...Lobby`
   - `quiz.jsx` (type `qz`, ศึกควิซไวไฟ): question banks live in `src/quiz/<cat>.js` (300 each, lazy-loaded; first choice = correct answer); validate with `node scripts/checkquiz.mjs`
+  - `rpg.jsx` (type `rpg`, นิทานลูกเต๋า): AI-GM adventure. Rules in `src/rpg/engine.js` (pure; code owns dice/HP/enemies), data in `src/rpg/data.js`, AI prompts in `src/rpg/ai.js`. AI calls go to the Cloudflare Worker in `../rpg-gm-worker` (`VITE_RPG_API`, localhost:8787 in dev); one client runs each AI job, locked by `round.job`. Art: generated WebP in `public/rpg/` (the user asked for generated art for this game). Balance fuzz: `rpgfuzz.mjs` approach — 3000 random games, check no stuck games.
   - games: `werewolf.jsx`, `explore.jsx`, `cake.jsx`, `boom.jsx`, `curse.jsx`, `tam.jsx`, `deal.jsx`, `checkpoint.jsx`, `clue.jsx`, `undercover.jsx` (SPY, type `uc`), `insider.jsx` (type `ins`), `dig.jsx`, `snake.jsx`, and `pics.jsx` (type `pic`; disabled with `soon:true` because it has no art yet)
 - `src/ui.jsx`: shared UI pieces:
   - `Avatar`, `Figure`, `PlayerGrid`, `WhoDone`, `Phase`, `Outcome`, `Leaderboard`

@@ -33,6 +33,7 @@ import { CheckpointGame, CheckpointLobby, makeCpRound, lapsFor, CP_MIN, CP_MAX, 
 import { ClueTurns, CallVote } from './spyturns.jsx';
 import { UcGame, UcLobby, makeUcRound, UC_MIN, UC_MAX, UC_SCORE } from './undercover.jsx';
 import { InsGame, InsLobby, makeInsRound, INS_MIN, INS_MAX, INS_SCORE } from './insider.jsx';
+import { RpgGame, RpgLobby, makeRpgRound, RPG_MIN, RPG_MAX } from './rpg.jsx';
 import { KwGame, KwLobby, makeKwRound, KW_MIN, KW_MAX, KW_SCORE } from './kwai.jsx';
 import { WcGame, WcLobby, makeWcRound, WC_MIN, WC_MAX, WC_SCORE, WC_LANGS } from './wordchain.jsx';
 import { PdGame, PdLobby, makePdRound, PD_MIN, PD_MAX } from './pokdeng.jsx';
@@ -51,7 +52,7 @@ import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.20';
+const APP_VERSION = '2.21';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -157,6 +158,11 @@ const GAMES = {
     lead:'ช่วยกันถาม Master ให้ทายคำลับออก…แต่คนที่ถามเก่งเกินไป อาจรู้คำมาตั้งแต่แรก',
     pills:['👑 Master','🙂 Commons','🤫 Insider'],
     how:[['รับบทลับ','👑 Master รู้คำ (ทุกคนรู้ว่าใครเป็น Master) • 🤫 Insider แอบรู้คำ • 🙂 Commons ไม่รู้คำ'],['ถามทีละคน','ไล่ถาม Master ทีละคน Master ตอบด้วยปากแค่ ใช่ / ไม่ใช่ / ไม่รู้ • ถามเสร็จกดข้ามไปคนต่อไป • มั่นใจแล้วกด “โหวตจบเกม” ครบทุกคนไปทาย'],['ทายคำ แล้วจับ Insider','Commons พิมพ์คำตอบ (ไม่บอกว่าใครส่ง) แล้วทุกคนรวม Master โหวตหา Insider • Commons ชนะเมื่อทายถูกและจับได้ • Insider ชนะเมื่อทายถูกแต่ไม่โดนจับ • ทายผิด = แพ้หมด']] },
+  rpg: { id:'rpg', type:'rpg', name:'นิทานลูกเต๋า', emoji:'🐉', packs:[], item:'เรื่อง', unit:'เรื่อง', roles:false, min:RPG_MIN, max:RPG_MAX, h1:['นิทานลูกเต๋า','ผจญภัยกับ AI เล่าเรื่อง'], art:'🐉', float:'ทอยได้ 20!',
+    blurb:'ผจญภัยแฟนตาซีเป็นทีม มี AI เป็นผู้เล่าเรื่อง (GM) พิมพ์อะไรก็ได้ว่าจะทำอะไร ทอยลูกเต๋า d20 ลุ้นผล ฝ่าดงมอนสเตอร์ไปปราบบอสให้ได้ใน 3 ฉาก',
+    lead:'เลือกอาชีพ นักรบ โจร นักเวท นักบวช แล้วออกผจญภัยในเรื่องที่ AI เล่าสด ๆ ไม่ซ้ำกันสักรอบ ทุกการกระทำตัดสินด้วยลูกเต๋า AI โกงไม่ได้!',
+    pills:['🤖 AI เล่าเรื่อง','🎲 ทอย d20','⚔️ ร่วมมือกันสู้บอส'],
+    how:[['เลือกอาชีพ','นักรบถึก โจรว่องไว นักเวทเวทแรง นักบวชรักษาเพื่อน แต่ละอาชีพมีสกิลพิเศษ 1 อัน (ใช้แล้วรอ 2 รอบ)'],['บอกว่าจะทำอะไร','ทุกรอบทุกคนเลือกพร้อมกัน กดปุ่มลัด (โจมตี/สกิล/ป้องกัน/ใช้ของ/สำรวจ/คุย) หรือพิมพ์เองอะไรก็ได้ เช่น “แอบย่องไปขโมยกุญแจ”'],['ทอยเต๋า แล้วฟัง GM เล่า','เกมทอย d20 + ค่าสถานะ เทียบความยาก แล้ว AI เล่าผลให้ฟัง ศัตรูจะสวนกลับทุกรอบ HP หมด = สลบ เพื่อนช่วยปลุกได้'],['3 ฉาก ปราบบอส','ฉาก 1–2 สำรวจ เจอ NPC และมอนสเตอร์ ระหว่างฉากได้พักฟื้น ฉาก 3 เจอบอส ปราบได้ = ชนะทั้งทีม ล้มหมด = แพ้']] },
   kwai: { id:'kwai', type:'kw', name:'คำไว', emoji:'⚡', packs:[], item:'คำ', unit:'คำ', roles:false, min:KW_MIN, max:KW_MAX, h1:['คำไว','พิมพ์ไม่ทัน ตกรอบ!'], art:'⚡', float:'ผลไม้… มะม่วง!',
     blurb:'สุ่มหมวดมา 1 หมวด ผลัดกันพิมพ์คำในหมวดให้ทันเวลา ห้ามซ้ำ ใครคิดไม่ออกหรือพิมพ์ไม่ทันตกรอบทันที เหลือคนสุดท้ายชนะ!',
     lead:'ผลไม้… มะม่วง ทุเรียน มังคุด… เดี๋ยวนะ เหลืออะไรอีก?! ผลัดกันพิมพ์คำในหมวดเดียวกันจนกว่าจะมีคนตัน พิมพ์ผิดนิดหน่อยไม่เป็นไร ระบบจะขึ้นคำที่ใกล้เคียงให้แตะเลือก',
@@ -234,6 +240,7 @@ const COPY = {
   dig:{stamp:'ห้ามขุดมั่ว!',floatSub:'ต่อทางเดินฝ่าป่าช้าไปหาสมบัติ',joinH:'รวมแก๊งล่าสมบัติป่าช้า',howH:'กติกาขุดสมบัติป่าช้า'},
   kwai:{stamp:'ห้ามตัน!',floatSub:'พิมพ์คำในหมวดให้ทันเวลา',joinH:'รวมแก๊งมาแข่งพิมพ์',howH:'กติกาคำไว'},
   wordchain:{stamp:'ห้ามตัน!',floatSub:'ต่อด้วยตัวท้ายให้ทันเวลา',joinH:'รวมแก๊งมาต่อคำ',howH:'กติกาต่อตัวท้าย'},
+  rpg:{stamp:'ทอยเต๋าเลย!',floatSub:'AI เล่าเรื่อง เต๋าตัดสิน',joinH:'รวมปาร์ตี้ ออกผจญภัย',howH:'กติกา นิทานลูกเต๋า'},
   insider:{stamp:'อย่ารู้มากเกินไป!',floatSub:'ถามได้ ตอบแค่ ใช่ / ไม่ใช่',joinH:'รวมแก๊ง หาคนรู้มาก',howH:'กติกา Insider'},
   clue:{stamp:'ห้ามใบ้เกิน!',floatSub:'คำเดียว โยงให้ได้หลายใบ',joinH:'รวมแก๊ง แบ่งทีมแดง–ฟ้า',howH:'กติกาแก๊งใบ้คำ'},
   checkpoint:{stamp:'หยุดตรวจ!',floatSub:'หมูปิ้งล้วน ๆ ครับจ่า',joinH:'รวมแก๊งซิ่งผ่านด่าน',howH:'กติกาหน้าด่าน'},
@@ -455,6 +462,8 @@ function App() {
     if(G.type==='kw'){const rd=makeKwRound(ids,room.settings?.kw||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='wc'){const rd=makeWcRound(ids,room.settings?.wc||{},(room.round?.number||0)+1,Date.now()+skew);
+      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
+    if(G.type==='rpg'){const rd=makeRpgRound(ids,room.settings?.rpg||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='ins'){const rd=makeInsRound(ids,room.settings?.ins||{},(room.round?.number||0)+1,Date.now()+skew,hist,room.round?.kind==='ins'?room.round.master:null);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([rd.insider]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
@@ -780,6 +789,13 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🖼️ แจกภาพ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='pic'&&room.status!=='lobby'&&room.round?.kind==='pic'&&<PicGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
+      {G.type==='rpg'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=RPG_MIN&&n<=RPG_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ออกผจญภัยกัน!</h2>
+        <p className="hint">เล่นได้ {RPG_MIN}–{RPG_MAX} คน • ใช้เวลาประมาณ 30–45 นาที • AI เป็นผู้เล่าเรื่อง • เปิดห้องเสียงไว้วางแผนกันสนุกกว่า</p>
+        {n>RPG_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {RPG_MAX} คน — ตอนนี้มี {n} คน</div>}
+        <RpgLobby db={db} roomCode={roomCode} room={room} isHost={isHost} sound={sound}/>
+        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
+        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🐉 เริ่มผจญภัย ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
+      {G.type==='rpg'&&room.status!=='lobby'&&room.round?.kind==='rpg'&&<RpgGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='ins'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=INS_MIN&&n<=INS_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครรู้มากเกินไป?</h2>
         <p className="hint">เล่นได้ {INS_MIN}–{INS_MAX} คน • 👑 Master 1 • 🤫 Insider 1 • ที่เหลือ 🙂 Commons • เปิดห้องเสียงไว้ถามตอบกัน</p>
         {n>INS_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {INS_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -910,8 +926,8 @@ function App() {
       {G.type==='pk'&&room.status!=='lobby'&&room.round?.kind==='pk'&&<PkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {room.status==='lobby'&&<TimingSet gid={G.id} db={db} roomCode={roomCode} room={room} isHost={isHost}/>}
       </section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
-      {room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
-      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
+      {room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','rpg','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
+      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','rpg','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
     </main>}
     <footer><span>🎲 {BRAND} • เวอร์ชัน {APP_VERSION}</span><span>ทำมาให้แก๊งเพื่อนจับโป๊ะกัน 🇹🇭</span></footer>
   </div>

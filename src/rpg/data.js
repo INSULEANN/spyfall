@@ -1,0 +1,104 @@
+// นิทานลูกเต๋า — ข้อมูลเกม (อาชีพ มอนสเตอร์ ของ ร่าง GM เรื่องเริ่มต้น)
+// กติกาง่าย: d20 + ค่าสถานะ (−1..+3) เทียบความยาก (DC) / AC ของศัตรู
+
+export const STATS = { STR: 'พลัง', DEX: 'ว่องไว', INT: 'ปัญญา', CHA: 'เสน่ห์' };
+export const STAT_EN = { STR: 'strength', DEX: 'agility', INT: 'wits/magic', CHA: 'charm' };
+
+// skill: ใช้ได้แล้วติดคูลดาวน์ cd รอบ
+export const CLASSES = {
+  warrior: { n: 'นักรบ', img: 'warrior', STR: 3, DEX: 1, INT: -1, CHA: 0, hp: 16, ac: 15, atk: 'STR',
+    skill: { n: 'ฟันกวาด', d: 'ฟันศัตรูได้ 2 ตัวในทีเดียว', cd: 2 }, blurb: 'ถึกที่สุด ยืนแถวหน้าให้เพื่อน' },
+  rogue: { n: 'โจร', img: 'rogue', STR: 0, DEX: 3, INT: 1, CHA: 1, hp: 11, ac: 13, atk: 'DEX',
+    skill: { n: 'ลอบแทง', d: 'แทงจุดตาย ดาเมจ ×2', cd: 2 }, blurb: 'ว่องไว แอบย่อง ปลดกับดักเก่ง' },
+  mage: { n: 'นักเวท', img: 'mage', STR: -1, DEX: 1, INT: 3, CHA: 0, hp: 9, ac: 11, atk: 'INT',
+    skill: { n: 'ลูกไฟ', d: 'ไฟลุก 2d6 ใส่เป้าหลัก + กระเด็นโดนอีกตัว', cd: 2 }, blurb: 'ตัวบาง แต่เวทแรงที่สุด' },
+  cleric: { n: 'นักบวช', img: 'cleric', STR: 1, DEX: 0, INT: 1, CHA: 2, hp: 12, ac: 13, atk: 'STR',
+    skill: { n: 'แสงรักษา', d: 'ฟื้น HP เพื่อนที่เจ็บที่สุด 1d8+3 (ปลุกคนสลบได้)', cd: 2 }, blurb: 'คอยรักษา พูดเก่ง' },
+};
+export const CLASS_IDS = Object.keys(CLASSES);
+
+// ของในกระเป๋า (AI แจกได้แค่จากรายการนี้)
+export const ITEMS = {
+  potion: { n: 'ยาฟื้นพลัง', e: '🧪', d: 'ฟื้น HP 2d4+2 (ใช้กับเพื่อนที่สลบได้)' },
+  bomb: { n: 'ระเบิดเพลิง', e: '💣', d: 'ปาโดนแน่นอน 2d6 ใส่ศัตรู 1 ตัว' },
+  charm: { n: 'ตะกรุดกันภัย', e: '📿', d: 'AC +2 ถาวร (ใช้แล้วติดตัว)' },
+};
+
+// มอนสเตอร์: hp, ac, atk (โบนัสโจมตี), dmg [จำนวนลูก, หน้า, บวก]
+export const MONSTERS = {
+  wolf: { n: 'หมาป่าเงา', hp: 7, ac: 11, atk: 3, dmg: [1, 6, 0], d: 'shadow wolf, fast, hunts in packs' },
+  wisp: { n: 'ผีโขมด', hp: 5, ac: 13, atk: 4, dmg: [1, 4, 1], d: 'floating ghost fire that lures travellers' },
+  bandit: { n: 'โจรป่า', hp: 8, ac: 12, atk: 3, dmg: [1, 6, 1], d: 'jungle bandit with a machete' },
+  bat: { n: 'ค้างคาวยักษ์', hp: 5, ac: 12, atk: 3, dmg: [1, 4, 0], d: 'giant cave bat' },
+  golem: { n: 'หุ่นดินเหนียว', hp: 12, ac: 10, atk: 2, dmg: [1, 8, 0], d: 'slow clay guardian statue' },
+  cobra: { n: 'งูเห่ายักษ์', hp: 6, ac: 12, atk: 4, dmg: [1, 4, 2], d: 'giant venomous cobra' },
+  krasue: { n: 'ผีกระสือ', hp: 10, ac: 12, atk: 4, dmg: [1, 6, 1], d: 'floating ghost head with glowing entrails (Thai folklore)' },
+  skeleton: { n: 'ทหารโครงกระดูก', hp: 9, ac: 13, atk: 3, dmg: [1, 6, 0], d: 'ancient skeleton soldier with a rusty spear' },
+  pirate: { n: 'โจรสลัดผี', hp: 9, ac: 12, atk: 3, dmg: [1, 6, 1], d: 'drowned ghost pirate' },
+  crab: { n: 'ปูยักษ์', hp: 11, ac: 14, atk: 2, dmg: [1, 8, 0], d: 'giant armored crab' },
+  mole: { n: 'ตุ่นหินยักษ์', hp: 10, ac: 12, atk: 3, dmg: [1, 6, 0], d: 'giant rock-eating mole' },
+  windsprite: { n: 'ภูตลมหัวขโมย', hp: 7, ac: 13, atk: 4, dmg: [1, 6, 0], d: 'mischievous wind spirit thief' },
+  fishman: { n: 'มนุษย์ปลาถือตรีศูล', hp: 9, ac: 13, atk: 3, dmg: [1, 6, 1], d: 'scaly fish-man warrior with a trident' },
+  lantern: { n: 'ผีโคมลอย', hp: 6, ac: 13, atk: 4, dmg: [1, 6, 0], d: 'haunted paper lantern ghost with a long tongue' },
+  puppet: { n: 'หุ่นกระบอกผีสิง', hp: 8, ac: 12, atk: 3, dmg: [1, 6, 1], d: 'creepy wooden carnival puppet moving on its own' },
+  // บอส
+  b_tree: { n: 'รุกขเทวดาคลั่ง', hp: 40, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'maddened ancient tree guardian spirit' },
+  b_witch: { n: 'แม่มดทะเลคลั่ง', hp: 36, ac: 13, atk: 5, dmg: [2, 6, 0], boss: true, d: 'sea-witch who commands storms and drowned sailors' },
+  b_worm: { n: 'หนอนหินยักษ์', hp: 45, ac: 13, atk: 4, dmg: [2, 6, 1], boss: true, d: 'colossal rock worm from the deep' },
+  b_naga: { n: 'พญานาคราชใต้สมุทร', hp: 42, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'colossal multi-headed ancient sea naga king guarding a sunken city' },
+  b_ringmaster: { n: 'นายโรงผีแห่งงานวัด', hp: 36, ac: 13, atk: 5, dmg: [2, 6, 1], boss: true, d: 'sinister ghost ringmaster who traps visitors in an endless haunted temple fair' },
+  b_sky: { n: 'ราชันย์โจรเมฆา', hp: 38, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'sky pirate king riding a storm cloud' },
+};
+
+// ร่าง GM: สไตล์การเล่า (ส่งให้ AI เป็นภาษาอังกฤษ)
+export const PERSONAS = {
+  fun: { n: 'คุณตานักเล่านิทาน', img: 'gm_fun', s: 'a playful, witty grandpa storyteller who loves funny NPCs and light jokes, but keeps danger real' },
+  dark: { n: 'ผู้คุมเกมสายดาร์ก', img: 'gm_dark', s: 'a grim dark-fantasy GM; the world is harsh, choices have consequences, tense atmospheric descriptions' },
+  horror: { n: 'ผู้เล่าเรื่องสยอง', img: 'gm_horror', s: 'a horror GM who builds dread slowly with sounds, smells and things half-seen' },
+  auntie: { n: 'ป้าแม่ค้าปากจัด', img: 'gm_auntie', s: 'a loud, sassy Thai market auntie who narrates like gossip, teases the players lovingly, uses market slang and food metaphors, very funny' },
+  fox: { n: 'นางพญาจิ้งจอกเก้าหาง', img: 'gm_fox', s: 'a sly elegant fox-spirit queen who loves riddles, tricky NPCs, moral dilemmas and plot twists; speaks poetically and teases' },
+  epic: { n: 'กวีผจญภัย', img: 'gm_epic', s: 'an epic heroic bard GM; big set pieces, dramatic cinematic moments, heroic speeches' },
+};
+
+// เรื่องเริ่มต้น: pool = มอนสเตอร์ที่ GM เรียกได้ในฉาก 1–2, boss = บอสฉาก 3
+export const SEEDS = {
+  temple: { n: 'วัดร้างกลางป่าหิมพานต์', img: 's_temple', pool: ['wolf', 'wisp', 'cobra', 'krasue', 'golem', 'bandit'], boss: 'b_tree',
+    s: 'An abandoned temple deep in a mythical Thai-style forest (Himmapan). Villagers say the guardian tree spirit went mad and the forest attacks travellers. Goal: reach the inner shrine, find out why, and end the curse.' },
+  sky: { n: 'ตลาดน้ำเมืองลอยฟ้า', img: 's_sky', pool: ['windsprite', 'bandit', 'bat', 'wisp'], boss: 'b_sky',
+    s: 'A floating-market city in the sky. During the lantern festival the crystal that keeps the islands afloat was stolen; islands are slowly sinking. The party is hired to chase the thieves across boats and islands.' },
+  mine: { n: 'เหมืองคนแคระที่เงียบเกินไป', img: 's_mine', pool: ['bat', 'mole', 'skeleton', 'golem', 'cobra'], boss: 'b_worm',
+    s: 'A dwarf mining town has gone silent. The party arrives with supplies and finds the tunnels empty, tools dropped, and something huge digging below.' },
+  ship: { n: 'เรือสินค้ากลางพายุ', img: 's_ship', pool: ['pirate', 'crab', 'skeleton', 'wisp'], boss: 'b_witch',
+    s: 'A merchant ship caught in a magical storm. One passenger is secretly a sea-witch; each night drowned sailors climb aboard. Survive and find the witch before the ship sinks.' },
+
+  sunken: { n: 'เมืองโบราณใต้สมุทร', img: 's_sunken', pool: ['fishman', 'crab', 'wisp', 'pirate'], boss: 'b_naga',
+    s: 'A magic pearl lets the party breathe underwater to explore a sunken ancient city. The sea-folk say the naga king guarding the city has stolen the moon reflection, and the tides have gone wrong. Recover it.' },
+  fair: { n: 'งานวัดผีสิงตอนตีสาม', img: 's_fair', pool: ['lantern', 'puppet', 'krasue', 'skeleton', 'wisp'], boss: 'b_ringmaster',
+    s: 'The party wakes at 3 a.m. inside a village temple fair that should be closed. Rides spin by themselves, stalls sell strange things for "a memory", and the exits loop back. Find the ghost ringmaster and break the loop before sunrise.' },
+};
+
+// จุดหักมุมสุ่มต่อเกม — ให้ GM สอดแทรก ทำให้แต่ละรอบไม่ซ้ำ
+export const TWISTS = [
+  'One friendly NPC the party meets early is secretly helping the villain.',
+  'A talking animal companion wants to join the party and has a hidden secret.',
+  'The villain was once a hero who had a tragic reason; mercy might be possible in the story (but the boss must still be defeated by dice).',
+  'A rival adventuring party is racing to the same goal.',
+  'Strange weather (eclipse, red moon or sudden fog) grows stronger each scene.',
+  'A cursed item keeps appearing in the bag of one character and whispers advice.',
+  'A lost child or spirit needs to be escorted to safety along the way.',
+  'The map the party was given is wrong on purpose; someone wanted them lost.',
+];
+export const SCENES = 3;              // ฉาก 1–2 ทั่วไป, ฉาก 3 บอส
+export const ACT_MS = 90000;          // เวลาเลือกแอ็กชันต่อรอบ
+export const CREATE_MS = 60000;       // เวลาเลือกอาชีพ
+export const MIN = 1, MAX = 6;
+
+export const QUICK = [
+  { k: 'attack', e: '⚔️', n: 'โจมตี' },
+  { k: 'skill', e: '✨', n: 'สกิล' },
+  { k: 'defend', e: '🛡️', n: 'ป้องกัน' },
+  { k: 'item', e: '🎒', n: 'ใช้ของ' },
+  { k: 'explore', e: '🔍', n: 'สำรวจ' },
+  { k: 'talk', e: '💬', n: 'คุย' },
+];
+export const art = img => `/rpg/${img}.webp`;
