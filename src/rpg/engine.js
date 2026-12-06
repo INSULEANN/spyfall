@@ -28,7 +28,7 @@ export function makeRpgRound(ids, set = {}, number = 1, t0 = Date.now(), rng = M
   const persona = 'fun'; // คนเล่าคนเดียว (คุณตา) — เตรียมใช้เสียงพากย์เสียงเดียว
   const seed = SEEDS[set.seed] ? set.seed : pickRand(Object.keys(SEEDS), rng);
   const picks = {}; ids.forEach((id, i) => { picks[id] = CLASS_IDS[i % CLASS_IDS.length]; });
-  const actMs = Math.max(30, Math.min(300, +set.act || ACT_MS / 1000)) * 1000;
+  const actMs = +set.act === -1 ? 0 : Math.max(30, Math.min(300, +set.act || ACT_MS / 1000)) * 1000; // 0 = ไม่จำกัดเวลา
   const twist = Math.floor(rng() * TWISTS.length);
   return { kind: 'rpg', number, phase: 'create', at: t0, until: t0 + CREATE_MS, persona, seed, twist, actMs, ids,
     picks, ready: {}, chars: {}, enemies: {}, eseq: 0, scene: 1, sceneRounds: 0, waves: 0, turn: 0,
@@ -73,7 +73,7 @@ function toResolve(r, now) { r.phase = 'resolve'; r.at = now; r.until = 0; r.job
 export function rpgTick(cur, now) {
   const r = cur.round && fixR(cur.round); if (!r) return; if (!r || r.kind !== 'rpg' || cur.status !== 'playing') return; fixR(r);
   if (r.phase === 'create' && now >= r.until) { startIntro(r, now); return cur; }
-  if (r.phase === 'act' && now >= r.until) { toResolve(r, now); return cur; }
+  if (r.phase === 'act' && r.until && now >= r.until) { toResolve(r, now); return cur; }
 }
 export function rpgForce(cur, now) {
   const r = cur.round && fixR(cur.round); if (!r) return; if (cur.status !== 'playing' || r?.kind !== 'rpg') return; fixR(r);
@@ -210,6 +210,7 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
   const narration = clean(gm?.narration).slice(0, 1400) || '...';
   const npc = (Array.isArray(gm?.npc) ? gm.npc : []).slice(0, 3).map(x => ({ name: String(x?.name || '').slice(0, 40), line: clean(x?.line).slice(0, 300) })).filter(x => x.line);
   const entry = { k: 'gm', text: narration, npc, by: meta?.provider || null, model: meta?.model || null, t: now };
+  if (typeof meta?.voice === 'string' && /^[a-z0-9]{8,40}$/.test(meta.voice)) entry.voice = meta.voice; // เสียงพากย์ (worker /tts/{id})
   if (typeof meta?.pic === 'string' && /^[a-z0-9]{1,16}$/.test(meta.pic)) entry.pic = meta.pic; // ภาพสด (rpgpic/{ห้อง}/{key})
   if (r.phase === 'ending') {
     push(r, entry); r.phase = 'done'; r.at = now; r.job = null; cur.status = 'result';
@@ -262,7 +263,7 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
     if (r.scene === SCENES) spawnBoss(r, now);
   }
   r.options = (Array.isArray(gm?.options) ? gm.options : []).slice(0, 4).map(o => String(o).slice(0, 60));
-  r.phase = 'act'; r.at = now; r.until = now + r.actMs; r.acts = {}; r.job = null;
+  r.phase = 'act'; r.at = now; r.until = r.actMs ? now + r.actMs : 0; r.acts = {}; r.job = null;
   return cur;
 }
 function addEnemy(r, m, boss) {

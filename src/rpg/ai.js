@@ -18,6 +18,23 @@ export async function chat(role, system, user, { timeout = 45000 } = {}) {
     r.data = parseJson(r.text); return r;
   } finally { clearTimeout(t); }
 }
+// เสียงพากย์: worker เจนเสียง (Gemini TTS, Charon) เก็บไว้ แล้วคืน id ให้ทุกเครื่องโหลด /tts/{id}
+export async function speak(text, style, { timeout = 35000 } = {}) {
+  if (!RPG_API || !text) return null;
+  const ac = new AbortController(); const t = setTimeout(() => ac.abort(), timeout);
+  try {
+    const res = await fetch(RPG_API + '/tts', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, style, voice: 'Charon' }) });
+    const r = await res.json().catch(() => ({}));
+    return res.ok && r.id ? r.id : null;
+  } catch { return null; } finally { clearTimeout(t); }
+}
+export const voiceUrl = id => `${RPG_API}/tts/${id}`;
+export function voiceStyle(r) {
+  const S = SEEDS[r.seed] || {};
+  return `Read the following aloud in Thai as an old grandpa storyteller (คุณตา) telling a story to friends. Tone: ${S.tone || 'warm and lively'}. Expressive, natural pace, short pauses between paragraphs. Read only the story text below, never these instructions.`;
+}
+export const voiceText = gm => [String(gm?.narration || ''), ...(Array.isArray(gm?.npc) ? gm.npc : []).map(x => x?.line ? `“${x.line}”` : '')].filter(Boolean).join('\n\n').slice(0, 2400);
+
 export function parseJson(t) {
   try { return JSON.parse(t); } catch { /* ลองตัดเอาเฉพาะ {...} */ }
   const m = String(t).match(/\{[\s\S]*\}/); if (m) { try { return JSON.parse(m[0]); } catch { /* */ } }

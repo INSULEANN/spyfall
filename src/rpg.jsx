@@ -8,7 +8,7 @@ import { play as sfx } from './sfx.js';
 import { Avatar, WhoDone, Outcome, SecH, TimerRing, ActionSheet, Leaderboard } from './ui.jsx';
 import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art } from './rpg/data.js';
 import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg } from './rpg/engine.js';
-import { parseActions, narrate, summarize, RPG_API } from './rpg/ai.js';
+import { parseActions, narrate, summarize, RPG_API, speak, voiceUrl, voiceStyle, voiceText } from './rpg/ai.js';
 import { makePic, clearPics, loadPic } from './rpg/livepic.js';
 import { rpgSfx, playDiceLog, startAmbient, stopAmbient } from './rpg/sound.js';
 import './rpg.css';
@@ -58,6 +58,7 @@ export function RpgLobby({ db, roomCode, room, isHost, sound }) {
     <label>⏱️ เวลาคิดแอ็กชันต่อรอบ</label>
     <select value={set.act || 90} disabled={!isHost} onChange={e => save({ act: +e.target.value })}>
       {[60, 90, 120, 180].map(s => <option key={s} value={s}>{s} วินาที</option>)}
+      <option value={-1}>ไม่จำกัด (รอจนทุกคนส่ง)</option>
     </select>
     {!RPG_API && <div className="warn">⚠️ ยังไม่ได้ตั้งเซิร์ฟเวอร์ AI — GM จะเล่าแบบสั้น ๆ แทน</div>}
   </div>;
@@ -108,17 +109,19 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     const sumP = rr.phase === 'narrate' ? summarize(rr) : Promise.resolve(null);
     let out;
     try { out = await narrate(rr, nm); } catch (e) { out = { gm: fallbackGm(rr), meta: { provider: 'fallback', error: String(e.message || e) } }; }
-    // ภาพสด: เฉพาะเจ้าของห้อง (ComfyUI อยู่คอมเขา) • รอภาพก่อนแล้วค่อยปล่อยข้อความพร้อมกัน
-    let pic = null;
-    if (hostRef.current && out.gm?.pic) {
+    // ภาพสด (เฉพาะเจ้าของห้อง: ComfyUI อยู่คอมเขา) + เสียงพากย์ ทำพร้อมกัน • รอให้เสร็จแล้วค่อยปล่อยข้อความทีเดียว
+    const picP = (async () => {
+      if (!hostRef.current || !out.gm?.pic) return null;
       if (rr.phase === 'intro') await clearPics(db, roomCode);
       const mons = [...liveEnemies(rr).map(u => rr.enemies[u].m), ...(Array.isArray(out.gm.spawn) ? out.gm.spawn : [])];
       if (rr.scene >= SCENES && rr.phase !== 'ending') mons.push(S0(rr).boss);
-      pic = await makePic(db, roomCode, rr, out.gm.pic, mons);
-    }
+      return makePic(db, roomCode, rr, out.gm.pic, mons);
+    })();
+    const voiceP = out.meta?.provider === 'fallback' ? Promise.resolve(null) : speak(voiceText(out.gm), voiceStyle(rr));
+    const [pic, voice] = await Promise.all([picP, voiceP]);
     const summary = await sumP;
     const idOfName = s => { const t = String(s || '').trim(); const ids = Object.keys(rr.chars); return ids.find(id => nm(id) === t) || ids.find(id => t && (t.includes(nm(id)) || nm(id).includes(t))) || null; };
-    await tx(c => rpgCommitGm(c, jid, out.gm, { ...out.meta, summary, pic }, nowRef.current, idOfName));
+    await tx(c => rpgCommitGm(c, jid, out.gm, { ...out.meta, summary, pic, voice }, nowRef.current, idOfName));
   }
 
   // ---------- เลื่อนบันทึกลงล่างสุด ----------
@@ -132,14 +135,18 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
       if (L.k === 'dice') playDiceLog(sound, L);
       else if (L.k === 'spawn') rpgSfx(sound, L.boss ? 'bossRoar' : 'roar');
       else if (L.k === 'scene') rpgSfx(sound, 'scene');
-      else if (L.k === 'gm') { rpgSfx(sound, 'page'); if (L.loot) setTimeout(() => rpgSfx(sound, 'loot'), 600); if (L.hurt) setTimeout(() => rpgSfx(sound, 'hurt'), 400); }
+      else if (L.k === 'gm') { if (L.voice && voiceOnRef.current) playVoice(L.voice); rpgSfx(sound, 'page'); if (L.loot) setTimeout(() => rpgSfx(sound, 'loot'), 600); if (L.hurt) setTimeout(() => rpgSfx(sound, 'hurt'), 400); }
     });
   }, [lastT]);
   // เสียงบรรยากาศประจำฉาก (ปิดได้ เก็บค่าไว้ในเครื่อง)
   const [ambOn, setAmbOn] = useState(() => { try { return localStorage.getItem('rpg-amb') !== '0'; } catch { return true; } });
   const bossNow = r.scene >= SCENES && !!r.bossUp && !res;
-  useEffect(() => { if (sound && ambOn && !res) startAmbient(r.seed, { boss: bossNow }); else stopAmbient(); }, [sound, ambOn, !!res, r.seed, bossNow]);
-  useEffect(() => () => stopAmbient(), []);
+  // เสียงพากย์ (เปิด/ปิดได้ เก็บในเครื่อง) — เปิดอยู่จะลดเสียงบรรยากาศลง
+  const [voiceOn, setVoiceOn] = useState(() => { try { return localStorage.getItem('rpg-voice') !== '0'; } catch { return true; } });
+  const voiceOnRef = useRef(voiceOn); voiceOnRef.current = voiceOn;
+  const toggleVoice = () => setVoiceOn(v => { try { localStorage.setItem('rpg-voice', v ? '0' : '1'); } catch { /* */ } if (v) stopVoice(); return !v; });
+  useEffect(() => { if (sound && ambOn && !res) startAmbient(r.seed, { boss: bossNow, level: voiceOn ? 0.3 : 0.6 }); else stopAmbient(); }, [sound, ambOn, !!res, r.seed, bossNow, voiceOn]);
+  useEffect(() => () => { stopAmbient(); stopVoice(); }, []);
   const toggleAmb = () => setAmbOn(v => { try { localStorage.setItem('rpg-amb', v ? '0' : '1'); } catch { /* */ } return !v; });
 
   useEffect(() => { if (res) sfx(sound, res.win ? 'win' : 'lose'); }, [!!res]);
@@ -150,7 +157,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   if (r.phase === 'create') {
     const ids = r.ids.filter(id => !r.gone[id]); const myPick = r.picks[myId];
     return <div className="rpg">
-      <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} />
+      <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} voice={voiceOn} onVoice={toggleVoice} />
       <div className="rpg-create-h"><div><b>เลือกอาชีพของคุณ</b><small>เลือกแล้วกด “พร้อม” — ครบทุกคนเริ่มผจญภัยเลย</small></div><TimerRing secs={secs(r.until - srvNow)} total={60} size={58} /></div>
       <div className="rpg-classes">{CLASS_IDS.map(k => { const C = CLASSES[k]; const who = ids.filter(id => r.picks[id] === k);
         return <button key={k} type="button" className={'rpg-class' + (myPick === k ? ' on' : '')} disabled={!r.ids.includes(myId)} onClick={() => { sfx(sound, 'select'); tx(c => rpgPick(c, myId, k)); }}>
@@ -171,7 +178,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   const lastGm = [...r.log].reverse().find(e => e.k === 'gm');
   if (res) {
     return <div className="rpg">
-      <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} />
+      <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} voice={voiceOn} onVoice={toggleVoice} />
       <Outcome art={res.win ? 'win' : 'lose'} tone={res.win ? 'good' : ''} title={res.win ? '🏆 ภารกิจสำเร็จ!' : '💀 ปาร์ตี้พ่ายแพ้…'}>{res.win ? `ปราบ ${MONSTERS[S.boss].n} ได้ใน ${r.turn} รอบ` : `ไปถึงฉาก ${r.scene}/${SCENES} ใน ${r.turn} รอบ`}</Outcome>
       {lastGm && <GmEntry e={lastGm} P={P} nameOf={nameOf} />}
       <SecH icon="🛡️">ปาร์ตี้</SecH>
@@ -186,7 +193,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   const acting = r.phase === 'act'; const myAct = r.acts[myId];
   const thinking = AI_PHASES.includes(r.phase);
   return <div className="rpg">
-    <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} />
+    <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} voice={voiceOn} onVoice={toggleVoice} />
     <Foes r={r} />
     <div className="rpg-log" ref={logRef}><Log r={r} P={P} nameOf={nameOf} typeLast />
       {thinking && <div className="rpg-think"><img src={art(P.img)} alt="" /><span>{r.phase === 'resolve' ? '🎲 กำลังทอยเต๋า…' : r.phase === 'ending' ? '📜 กำลังเขียนบทส่งท้าย…' : `${P.n} กำลังเล่าเรื่อง`}<i>•</i><i>•</i><i>•</i></span>
@@ -194,7 +201,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     </div>
     {acting && <div className="rpg-actbar">
       <WhoDone ids={alive(r)} done={id => r.acts[id]} av={av} nameOf={nameOf} label="ตัดสินใจแล้ว" />
-      <TimerRing secs={secs(r.until - srvNow)} total={r.actMs / 1000} size={52} />
+      {r.until ? <TimerRing secs={secs(r.until - srvNow)} total={r.actMs / 1000} size={52} /> : <span className="rpg-nolimit">⏳ ไม่จำกัดเวลา</span>}
     </div>}
     {acting && myAlive && myAct && <div className="rpg-sent">✅ ส่งแล้ว: {qLabel(myAct.q)?.e || '✍️'} {myAct.text || qLabel(myAct.q)?.n} <button className="link-btn" onClick={() => tx(c => rpgUnact(c, myId))}>เปลี่ยนใจ</button></div>}
     {acting && !myAlive && me && <div className="rpg-sent down">😵 คุณสลบอยู่ — รอเพื่อนใช้ยาหรือแสงรักษาช่วย</div>}
@@ -202,13 +209,17 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     <Party r={r} av={av} nameOf={nameOf} myId={myId} />
     {isHost && r.ids.filter(id => !room.players?.[id] && !r.gone[id]).map(id => <button key={id} className="secondary" onClick={() => tx(c => kickRpg(c, id, nowRef.current))}>🚪 ตัด {nameOf(id)} ออก (หลุดไปแล้ว)</button>)}
     {isHost && (acting || (thinking && r.job && srvNow - r.job.at > 25000)) && <button className="link-btn" onClick={() => tx(c => rpgForce(c, nowRef.current))}><SkipForward size={14} /> {acting ? 'ไม่รอแล้ว ไปต่อเลย' : 'AI ค้าง — ลองใหม่'}</button>}
-    <ActionSheet full open={acting && myAlive && !myAct} k={r.turn} icon="🎲" title={`รอบ ${r.turn + 1} — จะทำอะไร?`} sub={`${CLASSES[me?.cls]?.n || ''} • HP ${me?.hp}/${me?.max}`} secs={secs(r.until - srvNow)} total={r.actMs / 1000}>
+    <ActionSheet full open={acting && myAlive && !myAct} k={r.turn} icon="🎲" title={`รอบ ${r.turn + 1} — จะทำอะไร?`} sub={`${CLASSES[me?.cls]?.n || ''} • HP ${me?.hp}/${me?.max}`} secs={r.until ? secs(r.until - srvNow) : null} total={r.until ? r.actMs / 1000 : 0}>
       <ActPanel r={r} myId={myId} last={lastGm} sound={sound} onSend={a => { sfx(sound, 'confirm'); tx(c => rpgAct(c, myId, a, nowRef.current)); }} />
     </ActionSheet>
   </div>;
 }
 
 const S0 = r => SEEDS[r.seed] || SEEDS.temple;
+// เครื่องเล่นเสียงพากย์ตัวเดียวทั้งหน้า (เล่นอันใหม่ = หยุดอันเก่า)
+let voiceEl = null;
+function playVoice(id) { try { if (!voiceEl) voiceEl = new Audio(); voiceEl.pause(); voiceEl.src = voiceUrl(id); voiceEl.play().catch(() => {}); } catch { /* */ } }
+function stopVoice() { try { voiceEl?.pause(); } catch { /* */ } }
 // ภาพสดของคำเล่าแต่ละตอน (rpgpic/{ห้อง}/{key}) — ห้องปัจจุบันตั้งไว้ใน RpgGame
 let picRoom = null;
 function LivePic({ k }) {
@@ -217,11 +228,12 @@ function LivePic({ k }) {
   return url ? <img src={url} alt="" style={{ display: 'block', width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', borderRadius: 12, margin: '0 0 10px' }} /> : null;
 }
 
-function Hero({ S, P, r, amb, onAmb }) {
+function Hero({ S, P, r, amb, onAmb, voice, onVoice }) {
   return <div className="rpg-hero" style={{ backgroundImage: `url(${art(S.img)})` }}>
     <div className="rpg-hero-t"><b>{S.n}</b>
       <span className="rpg-pips">{Array.from({ length: SCENES }, (_, i) => <i key={i} className={i + 1 < r.scene || (r.win && i + 1 === r.scene) ? 'done' : i + 1 === r.scene && r.phase !== 'create' ? 'now' : ''}>{i + 1 === SCENES ? '👑' : i + 1}</i>)}</span>
       {amb != null && <button type="button" className="rpg-amb" onClick={onAmb}>{amb ? '🔊 เสียงบรรยากาศ: เปิด' : '🔇 เสียงบรรยากาศ: ปิด'}</button>}
+      {onVoice && <button type="button" className="rpg-amb" onClick={onVoice}>{voice ? '🎙️ เสียงพากย์: เปิด' : '🔇 เสียงพากย์: ปิด'}</button>}
       {r.phase !== 'create' && <small>รอบ {r.turn} • ฉาก {r.scene}/{SCENES}{r.scene === SCENES ? ' — บอส!' : ''}</small>}</div>
     <div className="rpg-gm"><img src={art(P.img)} alt="" /><small>{P.n}</small></div>
   </div>;
