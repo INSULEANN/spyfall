@@ -52,11 +52,13 @@ export function RpgLobby({ db, roomCode, room, isHost, sound }) {
       <button type="button" className={'rpg-pk' + (!set.seed ? ' on' : '')} disabled={!isHost} onClick={() => pick('seed', null)}><span className="rpg-pk-q">🎲</span><b>สุ่มเรื่อง</b></button>
       {Object.entries(SEEDS).map(([k, s]) => <button key={k} type="button" className={'rpg-pk' + (set.seed === k ? ' on' : '')} disabled={!isHost} onClick={() => pick('seed', k)}><img src={art(s.img)} alt="" loading="lazy" /><b>{s.n}</b></button>)}
     </div>
+    <p className="rpg-desc">{set.seed && SEEDS[set.seed] ? <><b>📖 {SEEDS[set.seed].n}</b>{SEEDS[set.seed].th}</> : <><b>🎲 สุ่มเรื่อง</b>ระบบจะสุ่ม 1 ใน {Object.keys(SEEDS).length} เรื่องตอนเริ่มเกม ลุ้นกันว่าจะได้ไปผจญภัยที่ไหน</>}</p>
     <label>🧙 ผู้เล่าเรื่อง (GM)</label>
     <div className="rpg-pickrow gm">
       <button type="button" className={'rpg-pk' + (!set.persona ? ' on' : '')} disabled={!isHost} onClick={() => pick('persona', null)}><span className="rpg-pk-q">🎲</span><b>สุ่ม GM</b></button>
       {Object.entries(PERSONAS).map(([k, p]) => <button key={k} type="button" className={'rpg-pk' + (set.persona === k ? ' on' : '')} disabled={!isHost} onClick={() => pick('persona', k)}><img src={art(p.img)} alt="" loading="lazy" /><b>{p.n}</b></button>)}
     </div>
+    <p className="rpg-desc">{set.persona && PERSONAS[set.persona] ? <><b>🧙 {PERSONAS[set.persona].n}</b>{PERSONAS[set.persona].th}</> : <><b>🎲 สุ่ม GM</b>ระบบจะสุ่มคนเล่า 1 ใน {Object.keys(PERSONAS).length} แบบ แต่ละแบบเล่าคนละสไตล์ เล่นเรื่องเดิมก็ไม่ซ้ำ</>}</p>
     <label>⏱️ เวลาคิดแอ็กชันต่อรอบ</label>
     <select value={set.act || 90} disabled={!isHost} onChange={e => save({ act: +e.target.value })}>
       {[60, 90, 120, 180].map(s => <option key={s} value={s}>{s} วินาที</option>)}

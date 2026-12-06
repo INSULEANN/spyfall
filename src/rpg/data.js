@@ -52,28 +52,28 @@ export const MONSTERS = {
 
 // ร่าง GM: สไตล์การเล่า (ส่งให้ AI เป็นภาษาอังกฤษ)
 export const PERSONAS = {
-  fun: { n: 'คุณตานักเล่านิทาน', img: 'gm_fun', s: 'a playful, witty grandpa storyteller who loves funny NPCs and light jokes, but keeps danger real' },
-  dark: { n: 'ผู้คุมเกมสายดาร์ก', img: 'gm_dark', s: 'a grim dark-fantasy GM; the world is harsh, choices have consequences, tense atmospheric descriptions' },
-  horror: { n: 'ผู้เล่าเรื่องสยอง', img: 'gm_horror', s: 'a horror GM who builds dread slowly with sounds, smells and things half-seen' },
-  auntie: { n: 'ป้าแม่ค้าปากจัด', img: 'gm_auntie', s: 'a loud, sassy Thai market auntie who narrates like gossip, teases the players lovingly, uses market slang and food metaphors, very funny' },
-  fox: { n: 'นางพญาจิ้งจอกเก้าหาง', img: 'gm_fox', s: 'a sly elegant fox-spirit queen who loves riddles, tricky NPCs, moral dilemmas and plot twists; speaks poetically and teases' },
-  epic: { n: 'กวีผจญภัย', img: 'gm_epic', s: 'an epic heroic bard GM; big set pieces, dramatic cinematic moments, heroic speeches' },
+  fun: { n: 'คุณตานักเล่านิทาน', img: 'gm_fun', th: 'ตาแก่ใจดีขี้เล่น เล่าแบบนิทานก่อนนอน มุกเยอะ NPC ฮา ๆ แต่พออันตรายก็เอาจริง • เหมาะกับเล่นชิว ๆ ครั้งแรก', s: 'a playful, witty grandpa storyteller who loves funny NPCs and light jokes, but keeps danger real' },
+  dark: { n: 'ผู้คุมเกมสายดาร์ก', img: 'gm_dark', th: 'เล่าแบบโลกโหดดาร์กแฟนตาซี บรรยากาศตึงเครียด ทุกการตัดสินใจมีราคาที่ต้องจ่าย ไม่ค่อยมีมุก • เหมาะกับสายจริงจัง', s: 'a grim dark-fantasy GM; the world is harsh, choices have consequences, tense atmospheric descriptions' },
+  horror: { n: 'ผู้เล่าเรื่องสยอง', img: 'gm_horror', th: 'ค่อย ๆ ปั่นให้กลัว ด้วยเสียงแปลก ๆ กลิ่นประหลาด เงาที่เห็นไม่ชัด ไม่ค่อยโชว์ผีตรง ๆ • เปิดไฟเล่นด้วยก็ดี', s: 'a horror GM who builds dread slowly with sounds, smells and things half-seen' },
+  auntie: { n: 'ป้าแม่ค้าปากจัด', img: 'gm_auntie', th: 'ป้าปากไวเล่าเหมือนเม้าท์มอยหน้าแผง แซวผู้เล่นทุกตา เปรียบเทียบทุกอย่างเป็นของกิน • ฮาที่สุด', s: 'a loud, sassy Thai market auntie who narrates like gossip, teases the players lovingly, uses market slang and food metaphors, very funny' },
+  fox: { n: 'นางพญาจิ้งจอกเก้าหาง', img: 'gm_fox', th: 'เจ้าเล่ห์ ชอบปริศนา NPC สองหน้า และเรื่องหักมุม พูดจาเป็นกลอนนิด ๆ ชอบยั่วให้เลือกทางยาก • เหมาะกับสายคิด', s: 'a sly elegant fox-spirit queen who loves riddles, tricky NPCs, moral dilemmas and plot twists; speaks poetically and teases' },
+  epic: { n: 'กวีผจญภัย', img: 'gm_epic', th: 'เล่าแบบหนังฮีโร่ ฉากใหญ่ อลังการ ทุกคนได้มีโมเมนต์เท่ ๆ มีสุนทรพจน์ก่อนสู้บอส • มันส์ เร้าใจ', s: 'an epic heroic bard GM; big set pieces, dramatic cinematic moments, heroic speeches' },
 };
 
 // เรื่องเริ่มต้น: pool = มอนสเตอร์ที่ GM เรียกได้ในฉาก 1–2, boss = บอสฉาก 3
 export const SEEDS = {
-  temple: { n: 'วัดร้างกลางป่าหิมพานต์', img: 's_temple', pool: ['wolf', 'wisp', 'cobra', 'krasue', 'golem', 'bandit'], boss: 'b_tree',
+  temple: { n: 'วัดร้างกลางป่าหิมพานต์', img: 's_temple', th: 'วัดเก่ากลางป่าในตำนาน ชาวบ้านลือว่ารุกขเทวดาผู้เฝ้าป่าคลุ้มคลั่ง ใครเข้าป่าไม่ได้กลับออกมา • ภารกิจ: ฝ่าเข้าไปถึงศาลชั้นใน หาสาเหตุ แล้วถอนคำสาป • เจอ: หมาป่าเงา ผีโขมด ผีกระสือ งูยักษ์ • บอส: รุกขเทวดาคลั่ง', pool: ['wolf', 'wisp', 'cobra', 'krasue', 'golem', 'bandit'], boss: 'b_tree',
     s: 'An abandoned temple deep in a mythical Thai-style forest (Himmapan). Villagers say the guardian tree spirit went mad and the forest attacks travellers. Goal: reach the inner shrine, find out why, and end the curse.' },
-  sky: { n: 'ตลาดน้ำเมืองลอยฟ้า', img: 's_sky', pool: ['windsprite', 'bandit', 'bat', 'wisp'], boss: 'b_sky',
+  sky: { n: 'ตลาดน้ำเมืองลอยฟ้า', img: 's_sky', th: 'เมืองตลาดน้ำบนเกาะลอยฟ้า คริสตัลที่ทำให้เกาะลอยอยู่ถูกขโมยไปกลางงานลอยโคม เกาะเริ่มจมลงทีละเกาะ • ภารกิจ: ไล่ล่าหัวขโมยข้ามเรือข้ามเกาะ ชิงคริสตัลคืน • เจอ: ภูตลมหัวขโมย โจรป่า ค้างคาวยักษ์ • บอส: ราชันย์โจรเมฆา', pool: ['windsprite', 'bandit', 'bat', 'wisp'], boss: 'b_sky',
     s: 'A floating-market city in the sky. During the lantern festival the crystal that keeps the islands afloat was stolen; islands are slowly sinking. The party is hired to chase the thieves across boats and islands.' },
-  mine: { n: 'เหมืองคนแคระที่เงียบเกินไป', img: 's_mine', pool: ['bat', 'mole', 'skeleton', 'golem', 'cobra'], boss: 'b_worm',
+  mine: { n: 'เหมืองคนแคระที่เงียบเกินไป', img: 's_mine', th: 'เมืองเหมืองของคนแคระเงียบผิดปกติ เครื่องมือตกเกลื่อน คนหายหมด และมีเสียงอะไรขุดอยู่ใต้ดินลึก • ภารกิจ: ตามหาคนงานที่หายไป แล้วหยุดสิ่งที่อยู่ข้างล่าง • เจอ: ตุ่นหินยักษ์ ทหารโครงกระดูก หุ่นดินเหนียว • บอส: หนอนหินยักษ์', pool: ['bat', 'mole', 'skeleton', 'golem', 'cobra'], boss: 'b_worm',
     s: 'A dwarf mining town has gone silent. The party arrives with supplies and finds the tunnels empty, tools dropped, and something huge digging below.' },
-  ship: { n: 'เรือสินค้ากลางพายุ', img: 's_ship', pool: ['pirate', 'crab', 'skeleton', 'wisp'], boss: 'b_witch',
+  ship: { n: 'เรือสินค้ากลางพายุ', img: 's_ship', th: 'เรือสินค้าติดพายุเวทมนตร์กลางทะเล ทุกคืนมีลูกเรือที่จมน้ำตายปีนขึ้นมาบนดาดฟ้า และหนึ่งในผู้โดยสารคือแม่มดทะเลปลอมตัว • ภารกิจ: เอาตัวรอดและหาตัวแม่มดก่อนเรือจม • เจอ: โจรสลัดผี ปูยักษ์ • บอส: แม่มดทะเลคลั่ง', pool: ['pirate', 'crab', 'skeleton', 'wisp'], boss: 'b_witch',
     s: 'A merchant ship caught in a magical storm. One passenger is secretly a sea-witch; each night drowned sailors climb aboard. Survive and find the witch before the ship sinks.' },
 
-  sunken: { n: 'เมืองโบราณใต้สมุทร', img: 's_sunken', pool: ['fishman', 'crab', 'wisp', 'pirate'], boss: 'b_naga',
+  sunken: { n: 'เมืองโบราณใต้สมุทร', img: 's_sunken', th: 'ได้ไข่มุกวิเศษที่ทำให้หายใจใต้น้ำได้ ลงไปสำรวจเมืองโบราณที่จมอยู่ก้นทะเล พญานาคขโมยเงาจันทร์ไปจนน้ำขึ้นน้ำลงผิดเพี้ยน • ภารกิจ: ชิงเงาจันทร์คืน • เจอ: มนุษย์ปลา ปูยักษ์ ผีโขมด • บอส: พญานาคราชใต้สมุทร', pool: ['fishman', 'crab', 'wisp', 'pirate'], boss: 'b_naga',
     s: 'A magic pearl lets the party breathe underwater to explore a sunken ancient city. The sea-folk say the naga king guarding the city has stolen the moon reflection, and the tides have gone wrong. Recover it.' },
-  fair: { n: 'งานวัดผีสิงตอนตีสาม', img: 's_fair', pool: ['lantern', 'puppet', 'krasue', 'skeleton', 'wisp'], boss: 'b_ringmaster',
+  fair: { n: 'งานวัดผีสิงตอนตีสาม', img: 's_fair', th: 'ตื่นมาตอนตีสามกลางงานวัดที่ควรปิดไปแล้ว ชิงช้าสวรรค์หมุนเอง ร้านขายของแลกด้วย “ความทรงจำ” เดินออกทางไหนก็วนกลับมาที่เดิม • ภารกิจ: หานายโรงผีแล้วทำลายวงวนก่อนฟ้าสาง • เจอ: ผีโคมลอย หุ่นกระบอกผีสิง ผีกระสือ • บอส: นายโรงผีแห่งงานวัด', pool: ['lantern', 'puppet', 'krasue', 'skeleton', 'wisp'], boss: 'b_ringmaster',
     s: 'The party wakes at 3 a.m. inside a village temple fair that should be closed. Rides spin by themselves, stalls sell strange things for "a memory", and the exits loop back. Find the ghost ringmaster and break the loop before sunrise.' },
 };
 
