@@ -234,15 +234,20 @@ function Party({ r, av, nameOf, myId }) {
 // พิมพ์ข้อความทีละนิด (เฉพาะคำบรรยายล่าสุด)
 function useTyped(text, on) {
   const [n, setN] = useState(on ? 0 : text.length);
-  useEffect(() => { if (!on) { setN(text.length); return; } setN(0); const t = setInterval(() => setN(x => { if (x >= text.length) { clearInterval(t); return x; } return x + 3; }), 30); return () => clearInterval(t); }, [text, on]);
+  useEffect(() => { if (!on) { setN(text.length); return; } setN(0); const t = setInterval(() => setN(x => { if (x >= text.length) { clearInterval(t); return x; } return x + 6; }), 25); return () => clearInterval(t); }, [text, on]);
   return text.slice(0, n);
 }
+function Npc({ list }) {
+  return (list || []).map((x, i) => <div key={i} className="rpg-npc"><b>🗣️ {x.name}</b><span>“{x.line}”</span></div>);
+}
 function GmEntry({ e, P, nameOf, typing }) {
-  const shown = useTyped(e.text || '', !!typing);
+  const [skip, setSkip] = useState(false);
+  const shown = useTyped(e.text || '', !!typing && !skip);
   const done = shown.length >= (e.text || '').length;
-  return <div className="rpg-e gm"><img className="rpg-e-gm" src={art(P.img)} alt="" />
+  return <div className="rpg-e gm" onClick={() => !done && setSkip(true)}><img className="rpg-e-gm" src={art(P.img)} alt="" />
     <div><p>{shown}{!done && <span className="rpg-caret">▍</span>}</p>
-      {done && (e.npc || []).map((x, i) => <p key={i} className="rpg-npc">🗣️ <b>{x.name}</b>: “{x.line}”</p>)}
+      {!done && <small className="rpg-skip">แตะเพื่ออ่านทั้งหมด</small>}
+      <Npc list={e.npc} />
       {done && (e.hurt || []).map((h, i) => <span key={'h' + i} className="rpg-chip bad">💔 {nameOf(h.id)} −{h.amt} {h.reason && `(${h.reason})`}</span>)}
       {done && (e.loot || []).map((l, i) => <span key={'l' + i} className="rpg-chip good">🎁 {nameOf(l.id)} ได้ {ITEMS[l.item].e} {ITEMS[l.item].n}</span>)}
       {e.by && <small className="rpg-meta">{e.by === 'fallback' ? '⚠️ AI ไม่ตอบ — เล่าแทนอัตโนมัติ' : `${e.by} · ${e.model || ''}`}</small>}
@@ -286,9 +291,8 @@ function ActPanel({ r, myId, last, onSend }) {
     if (q === 'item' && items.length > 1) return setMode('item');
     onSend({ q, target: L[0] || null, item: items[0]?.[0] || null });
   };
-  const last2 = last?.text ? last.text.slice(-220) : '';
   return <div className="rpg-act">
-    {last2 && <p className="rpg-act-last">{last.text.length > 220 ? '…' : ''}{last2}</p>}
+    {(last?.text || last?.npc?.length) && <div className="rpg-act-last">{last.text && <p>{last.text}</p>}<Npc list={last.npc} /></div>}
     {mode === 'attack' || mode === 'skill' ? <><b className="rpg-act-h">{mode === 'skill' ? `✨ ${C.skill.n} ใส่ตัวไหน?` : '⚔️ โจมตีตัวไหน?'}</b>
       <div className="rpg-targets">{L.map(u => { const e = r.enemies[u]; return <button key={u} type="button" onClick={() => onSend({ q: mode, target: u })}><img src={monImg(e.m)} alt="" /><span>{enemyName(r, u)}<small>{e.hp}/{e.max}</small></span></button>; })}</div>
       <button className="link-btn" onClick={() => setMode(null)}>← กลับ</button></>
