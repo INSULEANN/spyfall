@@ -137,10 +137,11 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   useEffect(() => { const el = logRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }, [lastT, r.phase]);
   // เสียงเหตุการณ์ใหม่ล่าสุดในบันทึก (เฉพาะของใหม่ ไม่เล่นย้อนตอนเปิดหน้า)
   const heard = useRef(lastT);
+  const [pop, setPop] = useState(null); // ป๊อปอัพเต็มจอตอนทอยเต๋า (เฉพาะผลใหม่)
   useEffect(() => {
     const fresh = r.log.filter(e => e.t > heard.current); heard.current = lastT; if (!fresh.length) return;
     fresh.forEach(L => {
-      if (L.k === 'dice') playDiceLog(sound, L);
+      if (L.k === 'dice') { playDiceLog(sound, L); setPop(L); }
       else if (L.k === 'spawn') rpgSfx(sound, L.boss ? 'bossRoar' : 'roar');
       else if (L.k === 'scene') rpgSfx(sound, 'scene');
       else if (L.k === 'gm') { rpgSfx(sound, 'page'); if (L.loot) setTimeout(() => rpgSfx(sound, 'loot'), 600); if (L.hurt) setTimeout(() => rpgSfx(sound, 'hurt'), 400); }
@@ -205,6 +206,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   return <div className="rpg">
     <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} talk={talkOn} onTalk={toggleTalk} />
     <Foes r={r} />
+    {pop && <RollPop key={pop.t} e={pop} nameOf={nameOf} onClose={() => setPop(null)} />}
     <div className="rpg-log" ref={logRef}><Log r={r} P={P} nameOf={nameOf} typeLast={!(acting && myAlive && !myAct)} />
       {thinking && <div className="rpg-think"><img src={art(P.img)} alt="" /><span>{r.phase === 'resolve' ? '🎲 กำลังทอยเต๋า…' : r.phase === 'ending' ? '📜 กำลังเขียนบทส่งท้าย…' : `${P.n} กำลังเล่าเรื่อง`}<i>•</i><i>•</i><i>•</i></span>
         {r.job && srvNow - r.job.at > 20000 && <small>ช้ากว่าปกติ… {srvNow - r.job.at > JOB_STALE ? 'กำลังให้เครื่องอื่นรับช่วงต่อ' : 'รอ AI ตอบอยู่'}</small>}</div>}
@@ -360,6 +362,36 @@ function GmEntry({ e, P, nameOf, typing }) {
       {e.by && <small className="rpg-meta">{e.by === 'fallback' ? '⚠️ AI ไม่ตอบ — เล่าแทนอัตโนมัติ' : `${e.by} · ${e.model || ''}`}</small>}
     </div></div>;
 }
+// ป๊อปอัพเต็มจอ: เต๋าหมุน (เลขสุ่มวิ่ง) แล้วค่อยหยุดที่เลขจริง + ผล • แตะเพื่อปิด
+const ROLLED = d => d.kind === 'attack' || d.kind === 'skill' || d.kind === 'check';
+function RollPop({ e, nameOf, onClose }) {
+  const list = e.list || []; const dice = list.filter(ROLLED); const other = list.filter(d => !ROLLED(d) && d.kind !== 'none');
+  const SPIN = 1100, STEP = 450; const landAt = i => SPIN + i * STEP;
+  const [t, setT] = useState(0);
+  useEffect(() => { const t0 = Date.now(); const iv = setInterval(() => setT(Date.now() - t0), 70); return () => clearInterval(iv); }, []);
+  const end = landAt(Math.max(0, dice.length - 1)) + 2200 + other.length * 400 + (e.foes || []).length * 500;
+  useEffect(() => { const k = setTimeout(onClose, end); return () => clearTimeout(k); }, []);
+  if (!dice.length && !other.length && !(e.foes || []).length) return null;
+  const allIn = t >= landAt(Math.max(0, dice.length - 1));
+  return <div className="rpg-pop" onClick={onClose}>
+    <div className={'rpg-pop-dice' + (dice.length > 2 ? ' many' : '')}>{dice.map((d, i) => {
+      const landed = t >= landAt(i); const fake = 1 + Math.floor(Math.random() * 20);
+      return <div key={i} className={'rpg-pop-die' + (landed ? ' landed ' + d.res : ' spin')}>
+        <b className="who">{nameOf(d.id)} {d.skill ? `✨${d.skill}` : d.kind === 'attack' ? '⚔️' : ''}</b>
+        <D20 n={landed ? d.nat : fake} res={landed ? d.res : 'FAIL'} />
+        {landed ? <>
+          <div className="res">{RES_TH[d.res]}</div>
+          <small><Ico k={d.stat} />{STATS[d.stat]} {d.nat}{d.mod >= 0 ? '+' : ''}{d.mod} = <b>{d.tot}</b> vs {d.kind === 'check' ? 'ยาก ' : 'เกราะ '}{d.dc}</small>
+          {d.tname && <small>→ {d.tname}{d.dmg ? <> • <b className="dmg">−{d.dmg}</b></> : ''}{d.dead ? ' 💀 ล้ม!' : ''}</small>}
+        </> : <div className="res">กำลังทอย…</div>}
+      </div>;
+    })}</div>
+    {allIn && (other.length > 0 || (e.foes || []).length > 0) && <div className="rpg-pop-rest">
+      <DiceEntry e={{ list: other, foes: e.foes }} nameOf={nameOf} />
+    </div>}
+    <small className="rpg-pop-tap">แตะเพื่อปิด</small>
+  </div>;
+}
 function DiceEntry({ e, nameOf }) {
   return <div className="rpg-e dice">
     <div className="rpg-dice">{(e.list || []).map((d, i) => {
@@ -394,7 +426,7 @@ function ActPanel({ r, myId, last, sound, onSend }) {
   const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
   const quick = q => {
     if ((q === 'attack' || (q === 'skill' && c.cls !== 'cleric')) && L.length > 1) return setMode(q);
-    if (q === 'item' && items.length > 1) return setMode('item');
+    if (q === 'item' && items.length) return setMode('item');
     onSend({ q, target: L[0] || null, item: items[0]?.[0] || null });
   };
   return <div className="rpg-act">

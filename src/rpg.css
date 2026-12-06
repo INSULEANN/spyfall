@@ -238,3 +238,23 @@ html[data-rpg="fair"] { --rpg-bg: url(/rpg/s_fair.webp); --display: 'Sriracha', 
   .rpg-foe b { font-size: 16px; }
   .asheet.full .rpg-foes { flex-wrap: wrap; overflow: visible; }
 }
+
+/* ป๊อปอัพทอยเต๋าเต็มจอ */
+.rpg-pop { position: fixed; inset: 0; z-index: 900; background: #0a0812e6; backdrop-filter: blur(3px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; animation: rpgIn .25s ease-out both; cursor: pointer; overflow-y: auto; }
+.rpg-pop-dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; max-width: 900px; }
+.rpg-pop-die { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; min-width: 150px; max-width: 220px; }
+.rpg-pop-die .who { font-size: 18px; }
+.rpg-pop-die .rpg-d20 { width: 150px; height: 150px; animation: none; }
+.rpg-pop-dice.many .rpg-pop-die .rpg-d20 { width: 104px; height: 104px; }
+.rpg-pop-die.spin .rpg-d20 { animation: rpgRoll .35s linear infinite; }
+.rpg-pop-die.landed .rpg-d20 { animation: rpgLand .45s cubic-bezier(.2, .8, .3, 1.4); }
+.rpg-pop-die .res { font-size: 24px; font-weight: 800; }
+.rpg-pop-die.spin .res { color: var(--muted); font-size: 16px; font-weight: 400; }
+.rpg-pop-die.CRIT .res { color: #f0b54a; } .rpg-pop-die.SUCCESS .res { color: #6fd38f; } .rpg-pop-die.PARTIAL .res { color: #e3c35a; } .rpg-pop-die.FUMBLE .res { color: #ff5a5a; } .rpg-pop-die.FAIL .res { color: #b3a9cc; }
+.rpg-pop-die.CRIT .rpg-d20 { filter: drop-shadow(0 0 18px #f0b54a); } .rpg-pop-die.FUMBLE .rpg-d20 { filter: drop-shadow(0 0 18px #ff5a5a); }
+.rpg-pop-die small { color: var(--muted); font-size: 14px; }
+.rpg-pop-die .dmg { color: #ff8a8a; }
+.rpg-pop-rest { max-width: 640px; width: 100%; }
+.rpg-pop-tap { color: var(--muted); font-size: 12px; }
+@keyframes rpgRoll { from { transform: rotate(0) scale(.92); } 50% { transform: rotate(180deg) scale(1.05); } to { transform: rotate(360deg) scale(.92); } }
+@keyframes rpgLand { 0% { transform: scale(1.4); } 100% { transform: none; } }

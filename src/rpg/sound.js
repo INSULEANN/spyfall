@@ -61,7 +61,7 @@ export function playDiceLog(on, e) {
     else if (d.kind === 'check') steps.push(d.res === 'CRIT' ? 'crit' : d.res === 'FUMBLE' ? 'fumble' : null);
   });
   (e.foes || []).forEach(f => steps.push(f.down ? 'down' : f.hit ? 'hurt' : 'miss'));
-  steps.filter(Boolean).slice(0, 8).forEach((s, i) => setTimeout(() => rpgSfx(on, s), 450 + i * 380));
+  steps.filter(Boolean).slice(0, 8).forEach((s, i) => setTimeout(() => rpgSfx(on, s), 1150 + i * 380));
 }
 
 // ---------- เสียงบรรยากาศประจำฉาก (วนไปเรื่อย ๆ เบา ๆ) ----------
