@@ -6,13 +6,13 @@ export const STAT_EN = { STR: 'strength', DEX: 'agility', INT: 'wits/magic', CHA
 
 // skill: ใช้ได้แล้วติดคูลดาวน์ cd รอบ
 export const CLASSES = {
-  warrior: { n: 'นักรบ', img: 'warrior', STR: 3, DEX: 1, INT: -1, CHA: 0, hp: 16, ac: 15, atk: 'STR',
+  warrior: { look: 'a tall warrior in full steel plate armor with a red cape and a big two-handed sword', n: 'นักรบ', img: 'warrior', STR: 3, DEX: 1, INT: -1, CHA: 0, hp: 16, ac: 15, atk: 'STR',
     skill: { n: 'ฟันกวาด', d: 'ฟันศัตรูได้ 2 ตัวในทีเดียว', cd: 2 }, blurb: 'ถึกที่สุด ยืนแถวหน้าให้เพื่อน' },
-  rogue: { n: 'โจร', img: 'rogue', STR: 0, DEX: 3, INT: 1, CHA: 1, hp: 11, ac: 13, atk: 'DEX',
+  rogue: { look: 'a slim rogue in a dark green hooded leather outfit with two daggers', n: 'โจร', img: 'rogue', STR: 0, DEX: 3, INT: 1, CHA: 1, hp: 11, ac: 13, atk: 'DEX',
     skill: { n: 'ลอบแทง', d: 'แทงจุดตาย ดาเมจ ×2', cd: 2 }, blurb: 'ว่องไว แอบย่อง ปลดกับดักเก่ง' },
-  mage: { n: 'นักเวท', img: 'mage', STR: -1, DEX: 1, INT: 3, CHA: 0, hp: 9, ac: 11, atk: 'INT',
+  mage: { look: 'a mage in a long deep-blue robe and pointed hat holding a glowing crystal staff', n: 'นักเวท', img: 'mage', STR: -1, DEX: 1, INT: 3, CHA: 0, hp: 9, ac: 11, atk: 'INT',
     skill: { n: 'ลูกไฟ', d: 'ไฟลุก 2d6 ใส่เป้าหลัก + กระเด็นโดนอีกตัว', cd: 2 }, blurb: 'ตัวบาง แต่เวทแรงที่สุด' },
-  cleric: { n: 'นักบวช', img: 'cleric', STR: 1, DEX: 0, INT: 1, CHA: 2, hp: 12, ac: 13, atk: 'STR',
+  cleric: { look: 'a cleric in white and gold robes with a mace and a glowing holy amulet', n: 'นักบวช', img: 'cleric', STR: 1, DEX: 0, INT: 1, CHA: 2, hp: 12, ac: 13, atk: 'STR',
     skill: { n: 'แสงรักษา', d: 'ฟื้น HP เพื่อนที่เจ็บที่สุด 1d8+3 (ปลุกคนสลบได้)', cd: 2 }, blurb: 'คอยรักษา พูดเก่ง' },
 };
 export const CLASS_IDS = Object.keys(CLASSES);

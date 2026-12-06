@@ -10,10 +10,11 @@ const LOG_MAX = 40;
 const pickRand = (a, rng) => a[Math.floor(rng() * a.length)];
 export const roll = (n, s, rng = Math.random) => { let t = 0; for (let i = 0; i < n; i++) t += 1 + Math.floor(rng() * s); return t; };
 const mod = (ch, st) => CLASSES[ch.cls]?.[st] ?? 0;
+export const HERO = 2; // โบนัสฮีโร่ บวกทุกการทอย d20 ของผู้เล่น (เหมือนโบนัสความชำนาญ) — ไม่บวกดาเมจ
 
 export function fixR(r) {
   r.chars = r.chars || {}; r.picks = r.picks || {}; r.ready = r.ready || {}; r.enemies = r.enemies || {};
-  r.acts = r.acts || {}; r.log = r.log || []; r.recent = r.recent || []; r.gone = r.gone || {};
+  r.acts = r.acts || {}; r.cname = r.cname || {}; r.log = r.log || []; r.recent = r.recent || []; r.gone = r.gone || {};
   Object.values(r.chars).forEach(c => { c.items = c.items || {}; });
   return r;
 }
@@ -38,6 +39,12 @@ export function makeRpgRound(ids, set = {}, number = 1, t0 = Date.now(), rng = M
 export function rpgPick(cur, me, cls) {
   const r = cur.round && fixR(cur.round); if (!r) return; if (r.phase !== 'create' || !CLASSES[cls] || !r.ids.includes(me)) return;
   r.picks = { ...r.picks, [me]: cls }; if (r.ready) delete r.ready[me]; return cur;
+}
+// ชื่อตัวละคร (ตั้งได้ตอนเลือกอาชีพ) — AI และหน้าจอใช้ชื่อนี้แทนชื่อผู้ใช้
+export const cleanCname = s => String(s || '').replace(/[\u0000-\u001f<>{}"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+export function rpgCname(cur, me, name) {
+  const r = cur.round && fixR(cur.round); if (!r) return; if (r.phase !== 'create' || !r.ids.includes(me)) return;
+  const n = cleanCname(name); r.cname = { ...r.cname }; if (n) r.cname[me] = n; else delete r.cname[me]; return cur;
 }
 export function rpgReady(cur, me, on, now) {
   const r = cur.round && fixR(cur.round); if (!r) return; if (r.phase !== 'create' || !r.ids.includes(me)) return;
@@ -105,8 +112,13 @@ export function planOf(r, id, parsed) {
   let p;
   if (a.q === 'free') {
     const x = parsed || {};
-    const type = ['attack', 'skill', 'defend', 'item', 'check'].includes(x.type) ? x.type : 'check';
-    p = { type, stat: STATS[x.stat] ? x.stat : 'INT', dc: Math.max(5, Math.min(30, Math.round(+x.dc || 12))), target: r.enemies[x.target] ? x.target : null, item: ITEMS[x.item] ? x.item : null, text: a.text };
+    const type = ['attack', 'skill', 'defend', 'item', 'check', 'none'].includes(x.type) ? x.type : 'check';
+    const t = String(x.target || '').trim();
+    const target = r.enemies[t] && r.enemies[t].hp > 0 ? t : (t && liveEnemies(r).find(u => enemyName(r, u) === t || enemyName(r, u).includes(t) || t.includes(enemyName(r, u)))) || null;
+    const dc = Math.max(5, Math.min(30, Math.round(+x.dc || 11)));
+    p = { type, stat: STATS[x.stat] ? x.stat : 'INT', dc, target, item: ITEMS[x.item] ? x.item : null, text: a.text, open: type === 'none' && !!x.open };
+    // พิมพ์เองว่าตี/ใช้สกิลใส่สิ่งที่ไม่ใช่ศัตรูในฉาก (NPC สัตว์ สิ่งของ) → เป็นการทดสอบ ไม่ไปโดนศัตรูตัวอื่นแทน
+    if (!target && (type === 'attack' || (type === 'skill' && ch.cls !== 'cleric'))) p = { type: 'check', stat: STATS[x.stat] ? x.stat : CLASSES[ch.cls].atk, dc, text: a.text, note: 'not aimed at an enemy' };
   } else if (a.q === 'explore') p = { type: 'check', stat: 'INT', dc: 12, text: a.text || 'explores the surroundings for clues' };
   else if (a.q === 'talk') p = { type: 'check', stat: 'CHA', dc: 12, text: a.text || 'talks / negotiates' };
   else p = { type: a.q, target: a.target, item: a.item, text: a.text };
@@ -131,6 +143,8 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
   for (const id of Object.keys(plans)) {
     const p = plans[id]; const ch = r.chars[id]; const C = CLASSES[ch.cls]; const said = p.text ? ` ("${p.text}")` : '';
     if (p.type === 'idle') { lines.push(`${nm(id)} hesitates and does nothing.`); continue; }
+    // ไม่ทำอะไร/ทำตัวเป็นเป้า (เช่น "ยืนให้มันฟัน") → ไม่ทอย; ถ้าเปิดตัวให้โดน ศัตรูจะเล็งและฟันโดนแน่ ๆ
+    if (p.type === 'none') { if (p.open && liveEnemies(r).length) ch.open = true; dice.push({ id, kind: 'none', open: !!ch.open }); lines.push(`${nm(id)}${said} — no roll${ch.open ? '; they deliberately leave themselves wide open, so enemies target them and hit automatically' : ''}.`); continue; }
     if (p.type === 'defend') { dice.push({ id, kind: 'defend' }); lines.push(`${nm(id)} takes a defensive stance, guarding allies${said}.`); continue; }
     if (p.type === 'item') {
       const have = Object.keys(ch.items).filter(k => ch.items[k] > 0);
@@ -147,7 +161,7 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
       dice.push({ id, kind: 'heal', to: t, amt, skill: true }); lines.push(`${nm(id)} casts Healing Light on ${nm(t)} (+${amt} HP${r.chars[t].hp === amt ? ', back on their feet' : ''}).`); continue;
     }
     if (p.type === 'attack' || p.type === 'skill') {
-      const st = C.atk; const m = mod(ch, st); const isSkill = p.type === 'skill';
+      const st = C.atk; const sm = mod(ch, st); const m = sm + HERO; const isSkill = p.type === 'skill';
       if (isSkill) ch.cd = C.skill.cd + 1;
       const first = pickTarget(r, p.target, rng); if (!first) continue;
       const targets = isSkill && ch.cls === 'warrior' ? [first, ...liveEnemies(r).filter(u => u !== first).slice(0, 1)] : [first];
@@ -156,7 +170,7 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
         const e = r.enemies[u]; const ac = MONSTERS[e.m].ac; const res = resOf(nat, tot, ac);
         let dmg = 0, dead = false, splash = null;
         if (res === 'SUCCESS' || res === 'CRIT') {
-          dmg = isSkill && ch.cls === 'mage' ? roll(2, 6, rng) + Math.max(0, m) : roll(1, 8, rng) + Math.max(0, m);
+          dmg = isSkill && ch.cls === 'mage' ? roll(2, 6, rng) + Math.max(0, sm) : roll(1, 8, rng) + Math.max(0, sm);
           if (isSkill && ch.cls === 'rogue') dmg *= 2;
           if (res === 'CRIT') dmg *= 2;
           dead = hurtEnemy(r, u, dmg);
@@ -168,7 +182,8 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
       continue;
     }
     // check
-    const m = mod(ch, p.stat); const nat = roll(1, 20, rng); const tot = nat + m; const res = resOf(nat, tot, p.dc);
+    const m = mod(ch, p.stat) + HERO; const nat = roll(1, 20, rng); const tot = nat + m; let res = resOf(nat, tot, p.dc);
+    if (res === 'FAIL' && tot >= p.dc - 2) res = 'PARTIAL'; // ขาดนิดเดียว = สำเร็จแต่มีราคาต้องจ่าย
     dice.push({ id, kind: 'check', stat: p.stat, nat, mod: m, tot, dc: p.dc, res });
     lines.push(`${nm(id)} tries: ${p.text || 'an action'} — ${p.stat} check d20=${nat}${m >= 0 ? '+' : ''}${m}=${tot} vs DC ${p.dc} → ${res}.`);
   }
@@ -178,16 +193,16 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
     const e = r.enemies[u]; const M = MONSTERS[e.m]; const swings = M.boss ? (n >= 5 ? 3 : n >= 3 ? 2 : 1) : 1;
     for (let s = 0; s < swings; s++) {
       const L = alive(r); if (!L.length) break;
-      const defs = L.filter(id => r.chars[id].def);
-      const t = defs.length && rng() < 0.6 ? pickRand(defs, rng) : pickRand(L, rng);
+      const defs = L.filter(id => r.chars[id].def); const opens = L.filter(id => r.chars[id].open);
+      const t = opens.length ? pickRand(opens, rng) : defs.length && rng() < 0.6 ? pickRand(defs, rng) : pickRand(L, rng);
       const c = r.chars[t]; const ac = c.ac + (c.def ? 4 : 0);
-      const nat = roll(1, 20, rng); const tot = nat + M.atk; const hit = nat === 20 || (nat !== 1 && tot >= ac);
+      const nat = roll(1, 20, rng); const tot = nat + M.atk; const hit = nat === 20 || (nat !== 1 && (tot >= ac || !!c.open));
       let dmg = 0; if (hit) { dmg = roll(M.dmg[0], M.dmg[1], rng) + M.dmg[2]; if (nat === 20) dmg += roll(M.dmg[0], M.dmg[1], rng); c.hp = Math.max(0, c.hp - dmg); }
       foes.push({ e: u, name: enemyName(r, u), to: t, nat, hit, dmg, down: hit && c.hp === 0 });
       lines.push(`${enemyName(r, u)} attacks ${nm(t)}: ${hit ? `HIT for ${dmg} damage${c.hp === 0 ? ` — ${nm(t)} falls UNCONSCIOUS` : ''}` : 'misses'}.`);
     }
   }
-  Object.values(r.chars).forEach(c => { c.def = null; if (c.cd > 0) c.cd--; });
+  Object.values(r.chars).forEach(c => { c.def = null; c.open = null; if (c.cd > 0) c.cd--; });
   return { dice, foes, lines };
 }
 
@@ -217,10 +232,11 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
     Object.keys(cur.players || {}).forEach(id => { const p = r.win && r.chars[id] ? WIN_PTS : 0; pts[id] = p; sc[id] = (sc[id] || 0) + p; });
     cur.scores = sc; cur.result = { type: 'rpg', win: !!r.win, points: pts }; return cur;
   }
-  const failed = new Set((r.log.slice().reverse().find(e => e.k === 'dice')?.list || []).filter(d => d.kind === 'check' && (d.res === 'FAIL' || d.res === 'FUMBLE')).map(d => d.id));
+  const failed = new Set((r.log.slice().reverse().find(e => e.k === 'dice')?.list || []).filter(d => d.kind === 'check' && (d.res === 'FAIL' || d.res === 'FUMBLE' || d.res === 'PARTIAL')).map(d => d.id));
   // บาดเจ็บจากเรื่อง (กับดัก ฯลฯ) — เฉพาะคนที่ทอยพลาดรอบนี้ ไม่เกิน 4
   const hurts = [];
-  if (r.phase === 'narrate') for (const h of (Array.isArray(gm?.hurt) ? gm.hurt : []).slice(0, 6)) {
+  const fought = (r.log.slice().reverse().find(e => e.k === 'dice')?.foes || []).length > 0; // มีศัตรูตีรอบนี้ = ดาเมจมาจากลูกเต๋าเท่านั้น
+  if (r.phase === 'narrate' && !fought) for (const h of (Array.isArray(gm?.hurt) ? gm.hurt : []).slice(0, 6)) {
     const id = idOfName(h?.name); if (!id || !failed.has(id) || !r.chars[id] || r.chars[id].hp <= 0) continue;
     const amt = Math.max(1, Math.min(4, Math.round(+h.amount || 1))); r.chars[id].hp = Math.max(0, r.chars[id].hp - amt); failed.delete(id);
     hurts.push({ id, amt, reason: String(h.reason || '').slice(0, 80) });

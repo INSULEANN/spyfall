@@ -2,11 +2,11 @@
 // ต้องเปิด ComfyUI ด้วย C:\AI\start_comfy_rpg.bat (มี --enable-cors-header ให้เว็บเรียกได้)
 // ภาพที่ได้ย่อเป็น webp แล้วเก็บที่ rpgpic/{ห้อง}/{key} ให้ทุกคนโหลด (แยกจาก rooms/ เพื่อไม่ให้ห้องหนัก)
 import { ref, get, set, remove } from 'firebase/database';
-import { SEEDS, MONSTERS } from './data.js';
+import { SEEDS, MONSTERS, CLASSES } from './data.js';
 
 const COMFY = 'http://127.0.0.1:8188';
 const STYLE = 'painted storybook illustration, gouache, rich colours, soft brush texture, cinematic wide shot. ';
-const END = ' Any adventurers are small fantasy heroes in cloaks with swords and staves, seen from behind. No text, no letters, no modern clothes.';
+const END = ' No text, no letters, no modern clothes.';
 const W = 960, H = 640;
 
 const withTimeout = (ms) => { const ac = new AbortController(); const t = setTimeout(() => ac.abort(), ms); return { signal: ac.signal, done: () => clearTimeout(t) }; };
@@ -26,8 +26,13 @@ export async function comfyOk() {
 export function picPrompt(r, pic, monsterIds = []) {
   const S = SEEDS[r.seed] || {};
   const mons = [...new Set(monsterIds)].filter(m => MONSTERS[m]).map(m => `${MONSTERS[m].d}`).join('; ');
-  return STYLE + `Setting: ${S.look || ''}. Scene: ${String(pic).slice(0, 400)}` + (mons ? ` Creatures look like: ${mons}.` : '') + END;
+  // ลุคฮีโร่ตายตัวตามอาชีพ → ชุด/เกราะเหมือนเดิมทุกภาพ
+  const party = Object.keys(r.chars || {}).filter(id => !r.gone?.[id]).map(id => CLASSES[r.chars[id].cls]?.look).filter(Boolean);
+  const heroes = party.length ? ` The heroes (small figures, seen from behind, faces hidden) are exactly: ${party.join('; ')}.` : '';
+  return STYLE + `Setting: ${S.look || ''}. Scene: ${String(pic).slice(0, 400)}` + (mons ? ` Creatures look like: ${mons}.` : '') + heroes + END;
 }
+// seed เดียวตลอดเกม (ต่อห้อง/ต่อรอบเกม) → สไตล์ภาพนิ่งขึ้น
+export const picSeed = (roomCode, r) => { let h = 5381; for (const ch of `${roomCode}|${r.number}|${r.seed}`) h = (h * 33 + ch.charCodeAt(0)) % 2147483647; return h; };
 
 function workflow(prompt, seed) {
   return {
@@ -48,9 +53,9 @@ function workflow(prompt, seed) {
 }
 
 // คืน data URL (webp) หรือ null ถ้าไม่ทัน/ไม่มี ComfyUI
-export async function genPic(prompt, { timeout = 20000 } = {}) {
+export async function genPic(prompt, { timeout = 20000, seed } = {}) {
   const t0 = Date.now();
-  const body = JSON.stringify({ prompt: workflow(prompt, Math.floor(Math.random() * 2 ** 40)) });
+  const body = JSON.stringify({ prompt: workflow(prompt, seed ?? Math.floor(Math.random() * 2 ** 40)) });
   const { prompt_id: pid } = await (await cfetch('/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })).json();
   let img = null;
   while (Date.now() - t0 < timeout) {
@@ -74,7 +79,7 @@ export async function genPic(prompt, { timeout = 20000 } = {}) {
 export async function makePic(db, roomCode, r, pic, monsterIds) {
   try {
     if (!pic || !(await comfyOk())) return null;
-    const url = await genPic(picPrompt(r, pic, monsterIds));
+    const url = await genPic(picPrompt(r, pic, monsterIds), { seed: picSeed(roomCode, r) });
     if (!url) return null;
     const key = Date.now().toString(36);
     await set(ref(db, `rpgpic/${roomCode}/${key}`), url);

@@ -3,12 +3,14 @@
 import { ac, sfxOut } from '../sfx.js';
 
 const dst = (c, d) => d || sfxOut(c);
+const LOUD = 1.8; // เสียงเหตุการณ์ของเกมนี้ดังขึ้น (เดิมเบาเกิน ถูกเสียงบรรยากาศกลบ) — เสียงบรรยากาศส่ง dest มาเอง ไม่โดนคูณ
+const vol = (g, d) => d ? g : Math.min(0.5, g * LOUD);
 function tone(f, dur, { type = 'sine', gain = 0.08, at = 0, to = null, attack = 0.01, lp = 0, vib = 0, vibRate = 6, dest } = {}) {
   const c = ac(); if (!c) return; const t = c.currentTime + at;
   const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
   if (to) o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
   if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vibRate; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol(gain, dest), t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   if (lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); fl.connect(g); } else o.connect(g);
   g.connect(dst(c, dest)); o.start(t); o.stop(t + dur + 0.05);
 }
@@ -18,7 +20,7 @@ function noise(dur, { gain = 0.12, at = 0, freq = 1200, to = null, type = 'lowpa
   const c = ac(); if (!c) return; const t = c.currentTime + at;
   const s = c.createBufferSource(); s.buffer = nbuf(c); s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(freq, t);
   if (to) fl.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
-  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol(gain, dest), t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(fl); fl.connect(g); g.connect(dst(c, dest)); s.start(t, Math.random()); s.stop(t + dur + 0.05);
 }
 const thump = (at = 0, gain = 0.3, f = 140, dest) => tone(f, 0.35, { at, gain, to: 38, attack: 0.004, dest });

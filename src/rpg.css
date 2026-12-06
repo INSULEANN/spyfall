@@ -198,3 +198,43 @@ html[data-rpg="fair"] { --rpg-bg: url(/rpg/s_fair.webp); --display: 'Sriracha', 
   --bg: #0b0510; --panel: #190c1df0; --inset: #120816; --chip: #2a1430; --glow: #4a1240;
   --text: #f7ecf2; --soft: #e2c9d6; --muted: #b291a6; --dim: #7c5e72;
   --accent: #ff4d6d; --accent-hi: #ff8aa0; --accent-2: #a855f7; --on-accent: #1f0610; --hero-1: #12061a; --hero-2: #3a0e2e; --hero-3: #6a1a2a; }
+
+/* ช่องตั้งชื่อตัวละคร */
+.rpg-cname { margin: 4px 0 2px; } .rpg-cname label small { color: var(--muted); }
+.rpg-cname > div { display: flex; gap: 8px; } .rpg-cname input { flex: 1; font-size: 16px; font-family: var(--display); } .rpg-cname button { padding: 0 14px; font-size: 18px; }
+
+/* ตัวอักษรคำเล่าใหญ่ขึ้น อ่านง่าย */
+.rpg-paras p { font-size: 19px !important; line-height: 1.85 !important; }
+.asheet.full .rpg-act-last .rpg-paras p { font-size: 21px !important; }
+.asheet.full .rpg-npc span { font-size: 18px; }
+.rpg-mute { display: block; color: #ffd27a; font-size: 12px; }
+/* ป๊อปอัปเต็มจอบนคอม: เรื่อง+ภาพซ้าย, ศัตรู/ตัวเลือก/ปุ่มขวา (ติดหน้าจอ) */
+@media (min-width: 1000px) {
+  .asheet-back.full .asheet.full { padding-left: max(28px, calc((100vw - 1560px) / 2)); padding-right: max(28px, calc((100vw - 1560px) / 2)); }
+  .asheet.full .rpg-act { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(360px, 1fr); gap: 24px; align-items: start; }
+  .asheet.full .rpg-act-side { position: sticky; top: 0; display: flex; flex-direction: column; gap: 12px; }
+  .asheet.full .rpg-act-last { margin: 0; }
+  .asheet.full .rpg-act-last .rpg-paras p { font-size: 23px !important; }
+  .asheet.full .rpg-npc span { font-size: 19px; }
+  .asheet.full .rpg-quick { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .asheet.full .rpg-quick button { aspect-ratio: 4 / 3; }
+  .asheet.full .rpg-quick button { font-size: 16px; }
+  .asheet.full .rpg-opts button { font-size: 14.5px; }
+  .asheet.full .rpg-free input { font-size: 16px; }
+  .asheet.full .asheet-tt b { font-size: 26px; }
+  .asheet.full .rpg-foes { margin: 0; }
+}
+.rpg-act-side { display: flex; flex-direction: column; gap: 10px; }
+
+/* การ์ดศัตรูใหญ่ขึ้น */
+.rpg-foes { gap: 10px; }
+.rpg-foe { flex: 0 0 150px; padding: 8px; gap: 5px; border-radius: 14px; }
+.rpg-foe b { font-size: 15px; }
+.rpg-foe small { font-size: 13px; }
+.rpg-foe.boss { flex-basis: 210px; }
+@media (min-width: 1000px) {
+  .rpg-foe { flex-basis: 180px; }
+  .rpg-foe.boss { flex-basis: 250px; }
+  .rpg-foe b { font-size: 16px; }
+  .asheet.full .rpg-foes { flex-wrap: wrap; overflow: visible; }
+}

@@ -7,7 +7,7 @@ import { RotateCcw, Send, SkipForward } from 'lucide-react';
 import { play as sfx } from './sfx.js';
 import { Avatar, WhoDone, Outcome, SecH, TimerRing, ActionSheet, Leaderboard } from './ui.jsx';
 import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art } from './rpg/data.js';
-import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg } from './rpg/engine.js';
+import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgCname, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg } from './rpg/engine.js';
 import { parseActions, narrate, summarize, RPG_API } from './rpg/ai.js';
 import { makePic, clearPics, loadPic } from './rpg/livepic.js';
 import { babble, rpgSfx, playDiceLog, startAmbient, stopAmbient } from './rpg/sound.js';
@@ -26,8 +26,8 @@ const ICON = {
   AC: <svg viewBox="0 0 24 24" fill="#b9c3d6"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" /></svg>,
 };
 const Ico = ({ k }) => <i className="rpg-ico">{ICON[k]}</i>;
-const DIE_COL = { CRIT: ['#f0b54a', '#5c3a00'], FUMBLE: ['#ff5a5a', '#4a0b0b'], SUCCESS: ['#6fd38f', '#123d22'], FAIL: ['#8a7fa6', '#262033'] };
-const RES_TH = { CRIT: 'สำเร็จสุดๆ!', FUMBLE: 'พังสุดๆ!', SUCCESS: 'สำเร็จ', FAIL: 'พลาด' };
+const DIE_COL = { CRIT: ['#f0b54a', '#5c3a00'], FUMBLE: ['#ff5a5a', '#4a0b0b'], SUCCESS: ['#6fd38f', '#123d22'], PARTIAL: ['#e3c35a', '#3d3210'], FAIL: ['#8a7fa6', '#262033'] };
+const RES_TH = { CRIT: 'สำเร็จสุดๆ!', FUMBLE: 'พังสุดๆ!', SUCCESS: 'สำเร็จ', PARTIAL: 'สำเร็จแต่…', FAIL: 'พลาด' };
 function D20({ n, res }) {
   const [c, bg] = DIE_COL[res] || DIE_COL.FAIL;
   return <svg className="rpg-d20" viewBox="0 0 100 100">
@@ -74,6 +74,7 @@ export function RpgLobby({ db, roomCode, room, isHost, sound }) {
 // ---------- เกม ----------
 export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sound, av, nameOf, msg, onBack, srvNow }) {
   const r = fixR(JSON.parse(JSON.stringify(room.round || {}))); const res = room.status === 'result' && room.result;
+  const userName = nameOf; nameOf = id => r.cname[id] || userName(id); // ใช้ชื่อตัวละครแทนชื่อผู้ใช้ทั้งเกม (รวมที่ส่งให้ AI)
   const tx = f => runTransaction(ref(db, `rooms/${roomCode}`), c => { if (!c?.round || c.round.kind !== 'rpg') return; fixR(c.round); return f(c); }).then(x => x.committed).catch(() => false);
   const nowRef = useRef(srvNow); nowRef.current = srvNow;
   useRpgTheme(r.seed);
@@ -167,6 +168,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     return <div className="rpg">
       <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} talk={talkOn} onTalk={toggleTalk} />
       <div className="rpg-create-h"><div><b>เลือกอาชีพของคุณ</b><small>เลือกแล้วกด “พร้อม” — ครบทุกคนเริ่มผจญภัยเลย</small></div><TimerRing secs={secs(r.until - srvNow)} total={60} size={58} /></div>
+      {r.ids.includes(myId) && <CharName key={myId} init={r.cname[myId] || ''} cls={myPick} onSave={n => tx(c => rpgCname(c, myId, n))} />}
       <div className="rpg-classes">{CLASS_IDS.map(k => { const C = CLASSES[k]; const who = ids.filter(id => r.picks[id] === k);
         return <button key={k} type="button" className={'rpg-class' + (myPick === k ? ' on' : '')} disabled={!r.ids.includes(myId)} onClick={() => { sfx(sound, 'select'); tx(c => rpgPick(c, myId, k)); }}>
           <img src={art(C.img)} alt="" />
@@ -224,6 +226,22 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
 }
 
 const S0 = r => SEEDS[r.seed] || SEEDS.temple;
+// ช่องตั้งชื่อตัวละคร + ปุ่มสุ่มชื่อตามอาชีพ (บันทึกเมื่อพิมพ์หยุด/ออกจากช่อง)
+const NAME_IDEAS = {
+  warrior: ['ขุนศึกเหล็กไหล', 'พยัคฆ์ดาบคู่', 'ยอดขุนพลมังกร', 'นายทองดีฟันขาว'],
+  rogue: ['เงาจันทร์', 'ไอ้เสือแมวดำ', 'นางนกต่อ', 'มือไวไร้เงา'],
+  mage: ['ฤๅษีเพลิงกาฬ', 'นางมณีเมขลา', 'จอมเวทคาถาดำ', 'อาจารย์ไฟพยัคฆ์'],
+  cleric: ['หลวงพี่แสงทอง', 'แม่หมอมณีจันทร์', 'พราหมณ์จันทร์เพ็ญ', 'ผู้เฒ่าใบบุญ'],
+};
+function CharName({ init, cls, onSave }) {
+  const [v, setV] = useState(init); const saved = useRef(init);
+  const save = n => { if (n !== saved.current) { saved.current = n; onSave(n); } };
+  useEffect(() => { const t = setTimeout(() => save(v.trim()), 700); return () => clearTimeout(t); }, [v]);
+  const roll = () => { const list = NAME_IDEAS[cls] || Object.values(NAME_IDEAS).flat(); const n = list[Math.floor(Math.random() * list.length)]; setV(n); save(n); };
+  return <div className="rpg-cname"><label>🎭 ชื่อตัวละครของคุณ <small>(GM จะเรียกชื่อนี้ในเรื่อง)</small></label>
+    <div><input value={v} maxLength={20} placeholder="เช่น ขุนศึกเหล็กไหล" onChange={e => setV(e.target.value)} onBlur={() => save(v.trim())} />
+      <button type="button" className="secondary" onClick={roll} title="สุ่มชื่อ">🎲</button></div></div>;
+}
 // ภาพสดของคำเล่าแต่ละตอน (rpgpic/{ห้อง}/{key}) — ห้องปัจจุบันตั้งไว้ใน RpgGame
 let picRoom = null;
 // โหลดภาพ: ready = พร้อมเริ่มพิมพ์คำเล่า (มีภาพแล้ว / ไม่มีภาพ / รอเกิน 4 วิ)
@@ -244,6 +262,7 @@ function Hero({ S, P, r, amb, onAmb, talk, onTalk }) {
     <div className="rpg-hero-t"><b>{S.n}</b>
       <span className="rpg-pips">{Array.from({ length: SCENES }, (_, i) => <i key={i} className={i + 1 < r.scene || (r.win && i + 1 === r.scene) ? 'done' : i + 1 === r.scene && r.phase !== 'create' ? 'now' : ''}>{i + 1 === SCENES ? '👑' : i + 1}</i>)}</span>
       {amb != null && <button type="button" className="rpg-amb" onClick={onAmb}>{amb ? '🔊 เสียงบรรยากาศ: เปิด' : '🔇 เสียงบรรยากาศ: ปิด'}</button>}
+      {amb == null && <small className="rpg-mute">🔇 เสียงเว็บปิดอยู่ — เปิดที่ปุ่มลำโพงมุมขวาบน</small>}
       {onTalk && <button type="button" className="rpg-amb" onClick={onTalk}>{talk ? '🗣️ เสียงพึมพำ: เปิด' : '🔇 เสียงพึมพำ: ปิด'}</button>}
       {r.phase !== 'create' && <small>รอบ {r.turn} • ฉาก {r.scene}/{SCENES}{r.scene === SCENES ? ' — บอส!' : ''}</small>}</div>
     <div className="rpg-gm"><img src={art(P.img)} alt="" /><small>{P.n}</small></div>
@@ -350,7 +369,7 @@ function DiceEntry({ e, nameOf }) {
           <small><Ico k={d.stat} />{STATS[d.stat]} {d.nat}{d.mod >= 0 ? '+' : ''}{d.mod} = {d.tot} vs {d.kind === 'check' ? 'ยาก ' : 'เกราะ '}{d.dc}</small>
           {d.tname && <small>→ {d.tname}{d.dmg ? <> • <b className="dmg">−{d.dmg}</b></> : ''}{d.dead ? ' 💀 ล้ม!' : ''}{d.splash ? ` • 🔥${d.splash.tname} −${d.splash.dmg}${d.splash.dead ? ' 💀' : ''}` : ''}</small>}
         </div></div>;
-      const txt = d.kind === 'heal' ? `💚 ${nameOf(d.id)} ${d.skill ? 'แสงรักษา' : '🧪 ยา'} → ${nameOf(d.to)} +${d.amt}` : d.kind === 'defend' ? `🛡️ ${nameOf(d.id)} ตั้งการ์ดป้องกัน` : d.kind === 'bomb' ? `💣 ${nameOf(d.id)} ปาระเบิดใส่ ${d.tname} −${d.dmg}${d.dead ? ' 💀' : ''}` : d.kind === 'charm' ? `📿 ${nameOf(d.id)} ผูกตะกรุด เกราะ +2` : `🎒 ${nameOf(d.id)} ค้นกระเป๋า แต่ไม่มีของ`;
+      const txt = d.kind === 'heal' ? `💚 ${nameOf(d.id)} ${d.skill ? 'แสงรักษา' : '🧪 ยา'} → ${nameOf(d.to)} +${d.amt}` : d.kind === 'defend' ? `🛡️ ${nameOf(d.id)} ตั้งการ์ดป้องกัน` : d.kind === 'bomb' ? `💣 ${nameOf(d.id)} ปาระเบิดใส่ ${d.tname} −${d.dmg}${d.dead ? ' 💀' : ''}` : d.kind === 'charm' ? `📿 ${nameOf(d.id)} ผูกตะกรุด เกราะ +2` : d.kind === 'none' ? (d.open ? `🎯 ${nameOf(d.id)} เปิดตัวให้ศัตรูฟัน (โดนแน่!)` : `💭 ${nameOf(d.id)} ไม่ทอย (แค่สวมบทบาท)`) : `🎒 ${nameOf(d.id)} ค้นกระเป๋า แต่ไม่มีของ`;
       return <div key={i} className="rpg-die plain" style={{ animationDelay: i * 0.12 + 's' }}>{txt}</div>;
     })}</div>
     {(e.foes || []).length > 0 && <div className="rpg-foehits">{e.foes.map((f, i) => <span key={i} className={f.hit ? 'hit' : ''}>👹 {f.name} → {nameOf(f.to)}: {f.hit ? <b>−{f.dmg}{f.down ? ' 😵 สลบ!' : ''}</b> : 'พลาด'}</span>)}</div>}
@@ -369,7 +388,7 @@ function Log({ r, P, nameOf, typeLast }) {
   })}</>;
 }
 
-function ActPanel({ r, myId, last, onSend }) {
+function ActPanel({ r, myId, last, sound, onSend }) {
   const c = r.chars[myId]; const C = CLASSES[c.cls]; const L = liveEnemies(r);
   const [mode, setMode] = useState(null); const [text, setText] = useState('');
   const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
@@ -380,6 +399,7 @@ function ActPanel({ r, myId, last, onSend }) {
   };
   return <div className="rpg-act">
     {(last?.text || last?.npc?.length) && <div className="rpg-act-last"><Narr key={last.t} e={last} typing /></div>}
+    <div className="rpg-act-side">{L.length > 0 && <Foes r={r} />}
     {mode === 'attack' || mode === 'skill' ? <><b className="rpg-act-h">{mode === 'skill' ? `✨ ${C.skill.n} ใส่ตัวไหน?` : '⚔️ โจมตีตัวไหน?'}</b>
       <div className="rpg-targets">{L.map(u => { const e = r.enemies[u]; return <button key={u} type="button" onClick={() => onSend({ q: mode, target: u })}><img src={monImg(e.m)} alt="" /><span>{enemyName(r, u)}<small>{e.hp}/{e.max}</small></span></button>; })}</div>
       <button className="link-btn" onClick={() => setMode(null)}>← กลับ</button></>
@@ -389,11 +409,11 @@ function ActPanel({ r, myId, last, onSend }) {
     : <>
       {r.options?.length > 0 && <div className="rpg-opts">{r.options.map((o, i) => <button key={i} type="button" onClick={() => setText(o)}>💡 {o}</button>)}</div>}
       <div className="rpg-quick">{QUICK.map(q => { const dis = (q.k === 'attack' && !L.length) || (q.k === 'item' && !items.length) || (q.k === 'skill' && c.cd > 0);
-        return <button key={q.k} type="button" disabled={dis} onClick={() => quick(q.k)}><img src={art(q.k === 'skill' ? 'a_sk_' + c.cls : 'a_' + q.k)} alt="" loading="lazy" /><b>{q.k === 'skill' ? C.skill.n : q.n}{q.k === 'skill' && c.cd > 0 && <small>อีก {c.cd} รอบ</small>}</b></button>; })}</div>
+        return <button key={q.k} type="button" disabled={dis} onClick={() => { sfx(sound, 'select'); quick(q.k); }}><img src={art(q.k === 'skill' ? 'a_sk_' + c.cls : 'a_' + q.k)} alt="" loading="lazy" /><b>{q.k === 'skill' ? C.skill.n : q.n}{q.k === 'skill' && c.cd > 0 && <small>อีก {c.cd} รอบ</small>}</b></button>; })}</div>
       <form className="rpg-free" onSubmit={e => { e.preventDefault(); if (text.trim()) onSend({ q: 'free', text: text.trim(), target: L[0] || null }); }}>
         <input value={text} maxLength={160} onChange={e => setText(e.target.value)} placeholder="หรือพิมพ์เองว่าจะทำอะไร เช่น ปีนต้นไม้ดูทาง" />
         <button className="primary" disabled={!text.trim()}><Send size={16} /></button>
       </form>
-    </>}
+    </>}</div>
   </div>;
 }

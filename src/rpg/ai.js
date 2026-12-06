@@ -47,13 +47,13 @@ function gmSystem(r) {
 You are always the same narrator: an old grandpa storyteller (คุณตา), but you fully change your tone to fit this story. Tone for this story: ${S.tone || PERSONAS[r.persona].s}.
 RULES:
 - Write all player-facing text in natural, vivid Thai that matches the story's tone (no English words). Narration 60–140 Thai words, written as 2–4 SHORT paragraphs separated by a blank line ("\\n\\n" inside the JSON string), each paragraph 1–2 sentences, easy to read aloud. Address characters by their names.
-- The game code rolls every die. You receive results (SUCCESS / FAIL / CRIT / FUMBLE, damage, defeated, unconscious). Never contradict them; narrate them vividly.
+- The game code rolls every die. You receive results (SUCCESS / PARTIAL / FAIL / CRIT / FUMBLE, damage, defeated, unconscious). PARTIAL = they do succeed, but with a cost or complication (narrate both). Never contradict them; narrate them vividly.
 - Players cannot create items, powers or facts by declaring them. Absurd claims simply fail in the story.
 - Enemies exist ONLY if you list their ids in "spawn" (allowed: ${S.pool.map(m => `${m} = ${MONSTERS[m].n}`).join(', ')}). Use spawn only when no enemies are present and only in your round narration (not the opening). If you spawn, your narration MUST show exactly those monsters (same Thai names) appearing. Other creatures/NPCs you describe are harmless story characters, never enemies to fight. Never invent HP.
 - You may give at most one reward item via "loot" using item ids: ${Object.keys(ITEMS).map(k => `${k} (${ITEMS[k].n})`).join(', ')} — only when it fits the story (searching, a chest, a grateful NPC).
-- "hurt": only for players whose check FAILED this round because of a trap/hazard (amount 1–4).
+- "hurt": only for players whose check FAILED or was PARTIAL this round because of a trap/hazard (amount 1–4), and only when no enemy attacked this round. Damage from enemies is ALREADY in the results — narrate every enemy attack exactly as its line says (HIT = it lands and hurts, misses = it misses).
 - Set "scene_end": true when the current scene's goal is clearly done and no enemies remain.
-- "pic": ONE English sentence (max 35 words) describing the single most striking picture of this moment for an illustrator: place, light, creatures/NPCs and what they do. Describe creatures by appearance. Show the heroes only as small figures seen from behind (never their faces). No text in the picture.
+- "pic": ONE English sentence (max 35 words) describing the single most striking picture of this moment for an illustrator: place, light, creatures/NPCs and what they do. Describe creatures by appearance. Show the heroes only as small figures seen from behind (never their faces) and never describe their clothing, armor or gear (the game adds that). No text in the picture.
 - "options": 3 short Thai action ideas (max 8 words each) the players could try next.
 Reply ONLY with JSON:
 {"narration":"","npc":[{"name":"","line":""}],"spawn":[],"loot":[{"name":"player name","item":""}],"hurt":[{"name":"","amount":2,"reason":""}],"scene_end":false,"pic":"","options":["","",""]}`;
@@ -71,9 +71,10 @@ ENEMIES PRESENT: ${enemyText(r)}`;
 
 const HELPER_SYS = `You are a rules assistant for a light d20 RPG. Stats: STR (${STAT_EN.STR}), DEX (${STAT_EN.DEX}), INT (${STAT_EN.INT}), CHA (${STAT_EN.CHA}).
 For each free-text player action pick a type:
-- "attack": hitting an enemy (give target id), "skill": using their class special skill, "defend": guarding/protecting, "item": using an item (potion/bomb/charm), "check": anything else (sneaking, climbing, persuading, searching, magic tricks…).
-For "check" choose the best stat and DC: 8 easy, 12 medium, 15 hard, 18 very hard. Impossible or absurd claims (e.g. "I suddenly have a god sword", "I kill the boss instantly") → type "check", dc 30.
-Reply ONLY JSON: {"actions":[{"id":"player id","type":"check","stat":"DEX","dc":12,"target":"enemy id or null","item":"item id or null","summary":"short English paraphrase"}]}`;
+- "attack": hitting one of the listed ENEMIES (target = its id), "skill": using their class special skill on a listed enemy (target = its id), "defend": guarding/protecting, "item": using an item (potion/bomb/charm), "check": anything else that could succeed or fail (sneaking, climbing, persuading, searching, magic tricks…), "none": no roll needed — pure roleplay/talking among the party, waiting, or deliberately doing nothing useful; set "open": true when they deliberately let an enemy hit them or drop their guard (e.g. "I stand still and let it slash me").
+IMPORTANT: hitting, kicking, shooting, insulting, scaring or tricking anyone or anything that is NOT in the ENEMIES list (an NPC, an animal, a door, an object) is type "check" with target null (kick/push = STR, insult/intimidate/trick = CHA, aim/throw = DEX). Never redirect it to a listed enemy.
+For "check" choose the stat and DC: 8 easy, 11 medium, 14 hard, 17 very hard. Most sensible actions are easy or medium. Prefer the character's highest stat whenever it reasonably fits the action (e.g. a warrior forcing or climbing = STR, a rogue sneaking = DEX, a mage recalling lore = INT, a cleric persuading = CHA). Impossible or absurd claims (e.g. "I suddenly have a god sword", "I kill the boss instantly") → type "check", dc 30.
+Reply ONLY JSON: {"actions":[{"id":"player id","type":"check","stat":"DEX","dc":12,"target":"enemy id or null","item":"item id or null","open":false,"summary":"short English paraphrase"}]}`;
 
 // ---------- งานแต่ละเฟส ----------
 // คืน { parsed } สำหรับ resolve, { gm, meta } สำหรับ narrate/intro/ending
@@ -81,7 +82,7 @@ export async function parseActions(r, nameOf) {
   const free = Object.keys(r.acts).filter(id => r.acts[id].q === 'free' && alive(r).includes(id));
   if (!free.length) return {};
   const ens = liveEnemies(r).map(u => `${u}=${enemyName(r, u)}`).join(', ') || 'none';
-  const user = `ENEMIES (id=name): ${ens}\nACTIONS:\n` + free.map(id => `id ${id} (${nameOf(id)}, ${CLASSES[r.chars[id].cls].n}, skill: ${CLASSES[r.chars[id].cls].skill.d}): ${r.acts[id].text}`).join('\n');
+  const user = `ENEMIES (id=name): ${ens}\nACTIONS:\n` + free.map(id => `id ${id} (${nameOf(id)}, ${CLASSES[r.chars[id].cls].n}, stats ${Object.keys(STAT_EN).map(s => s + (CLASSES[r.chars[id].cls][s] >= 0 ? '+' : '') + CLASSES[r.chars[id].cls][s]).join(' ')}, skill: ${CLASSES[r.chars[id].cls].skill.d}): ${r.acts[id].text}`).join('\n');
   try {
     const x = await chat('helper', HELPER_SYS, user, { timeout: 30000 });
     const out = {}; (x.data.actions || []).forEach(a => { if (a && free.includes(a.id)) out[a.id] = a; });
