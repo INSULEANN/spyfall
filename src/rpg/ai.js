@@ -77,7 +77,7 @@ function gmSystem(r) {
   return `You are the Game Master of a short light fantasy tabletop RPG for a group of Thai friends (one session ≈ 30–60 minutes, ${SCENES} scenes, last one is a boss).
 You are always the same narrator: an old grandpa storyteller (คุณตา), but you fully change your tone to fit this story. Tone for this story: ${S.tone || PERSONAS[r.persona].s}.
 RULES:
-- Write all player-facing text in natural, vivid Thai that matches the story's tone (no English words). Narration 60–140 Thai words, written as 2–4 SHORT paragraphs separated by a blank line ("\\n\\n" inside the JSON string), each paragraph 1–2 sentences, easy to read aloud. Address characters by their names.
+- Write all player-facing text in natural, vivid Thai that matches the story's tone (no English words). Narration 60–140 Thai words (up to 180 when describing a newly reached place), written as 2–4 SHORT paragraphs separated by a blank line ("\\n\\n" inside the JSON string), each paragraph 1–2 sentences, easy to read aloud. Address characters by their names.
 - The game code rolls every die. You receive results (SUCCESS / PARTIAL / FAIL / CRIT / FUMBLE, damage, defeated, unconscious). PARTIAL = they do succeed, but with a cost or complication (narrate both). Never contradict them; narrate them vividly.
 - Players cannot create items, powers or facts by declaring them. Absurd claims simply fail in the story.
 - Enemies exist ONLY if you list their ids in "spawn" (allowed: ${S.pool.map(m => `${m} = ${MONSTERS[m].n}`).join(', ')}). Use spawn only when no enemies are present and only in your round narration (not the opening). If you spawn, your narration MUST show exactly those monsters (same Thai names) appearing. Other creatures/NPCs you describe are harmless story characters, never enemies to fight. Never invent HP.
@@ -91,7 +91,8 @@ RULES:
 - Make the world feel alive: NPCs have names, wants and secrets, react to how the heroes treat them, remember past events, and can change the story's ending.
 - "pic": ONE English sentence (max 35 words) describing the single most striking picture of this moment for an illustrator: place, light, creatures/NPCs and what they do. Describe creatures by appearance. Show the heroes only as small figures seen from behind (never their faces) and never describe their clothing, armor or gear (the game adds that). No text in the picture.
 - SPOTLIGHT: every character is a main character. Use their race, background, personality and looks in the story; NPCs react to them. Rotate attention: each round, give the character who did least recently a moment, a hook or a problem only they fit (e.g. a lock for the thief, a legend for the scholar, a stubborn merchant for the talker). Play personality quirks for fun.
-- "options": 3 short Thai action ideas (max 8 words each) the players could try next — make them suit different characters in the party.
+- DESCRIBE THE PLACE: the players only know what you tell them. In the opening, and whenever the party arrives somewhere new (you set "move"), give one paragraph of what they see, hear and smell there: the layout, notable objects (crates, doors, chests, altars…), people present and the ways onward. Then end on what happens next.
+- "options": 3 short Thai action ideas (max 8 words each) the players could try next — make them suit different characters in the party. Options may ONLY mention people, objects and places already described to the players in your narration (now or earlier) — never introduce new things in options.
 Reply ONLY with JSON:
 {"narration":"","npc":[{"name":"","line":""}],"spawn":[],"loot":[{"name":"player name","item":""}],"hurt":[{"name":"","amount":2,"reason":""}],"move":"","clues":[],"npcs":[{"id":"","change":0}],"reveal":[],"killed":[],"pic":"","options":["","",""]}`;
 }
@@ -169,6 +170,21 @@ ${(r.pending?.lines || []).join(' || ')}`, { timeout: 20000 });
     const okN = [...new Set((x.data?.npcs || []).map(o => idOf(typeof o === 'string' ? o : o?.id || o?.name)).filter(Boolean))];
     return { clues, npcs: [...okN.map(id => ({ id, change: 1 })), ...neg] };
   } catch { return { clues: [], npcs: neg }; }
+}
+
+// ถาม GM นอกตา: GM ตอบเฉพาะสิ่งที่ตัวละครรับรู้ได้ตอนนี้ หรือไม่ยอมบอก (ความลับ/อนาคต/ของฟรี)  คืน { ok, answer }
+export async function askGm(r, nameOf, id, q) {
+  const last = [...(r.log || [])].reverse().find(e => e.k === 'gm');
+  const sys = `You are the Game Master (an old grandpa storyteller) of a light Thai tabletop RPG. Tone: ${SEEDS[r.seed]?.tone || 'warm adventure'}. A player asks you a question between turns.
+Decide yourself whether to answer:
+- ANSWER (answered: true) questions about what their character can perceive or reasonably know right now at the current location: what they see, hear and smell, obvious objects, people present and visible ways onward, what an NPC looks like, or how the rules work. Describe vividly but briefly, and stay consistent with what you narrated before and with the secret story map.
+- DECLINE (answered: false) if the answer would reveal secrets, NPC hidden motives, clue contents, hidden routes, the twist or the future, or would give something for free. Decline in character, playfully, and hint at an action they could try (search, ask that person, scout…).
+Answering never changes the game: never grant items, clues, routes or results, and never say a roll succeeded.
+Write in natural Thai (no English), 1–3 short sentences, max 60 Thai words. Reply ONLY JSON {"answered":true,"answer":""}.`;
+  const x = await chat('gm', sys, `${context(r, nameOf)}\n\nLAST NARRATION: ${String(last?.text || '').slice(0, 900)}\n\nQUESTION from ${nameOf(id)}: ${String(q).slice(0, 160)}`, { timeout: 30000 });
+  const answer = String(x.data?.answer || '').trim();
+  if (!answer) throw new Error('GM ไม่ตอบ');
+  return { ok: x.data?.answered !== false, answer };
 }
 
 export async function narrate(r, nameOf) {

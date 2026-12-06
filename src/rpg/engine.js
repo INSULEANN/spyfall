@@ -114,6 +114,17 @@ export function rpgAct(cur, me, act, now) {
   if (alive(r).every(id => r.acts[id])) toResolve(r, now);
   return cur;
 }
+// ถาม GM (ไม่กินตา ไม่เปลี่ยนผลเกม) — 1 คำถามต่อคนต่อรอบ • GM เลือกเองว่าจะตอบไหม (ok=false = ไม่ยอมบอก)
+export const ASK_MAX = 120;
+export const canAsk = (r, me) => r.phase === 'act' && alive(r).includes(me) && (r.asked || {})[me] !== r.turn;
+export function rpgAsk(cur, me, q, a, ok, now) {
+  const r = cur.round && fixR(cur.round); if (!r || !canAsk(r, me)) return;
+  const qq = cleanTxt(q, ASK_MAX); const aa = clean(a).slice(0, 500); if (!qq || !aa) return;
+  r.asked = { ...(r.asked || {}), [me]: r.turn };
+  push(r, { k: 'ask', id: me, q: qq, a: aa, ok: !!ok, turn: r.turn, t: now });
+  r.recent = [...(r.recent || []), `A player asked the GM "${qq}" and was told: ${aa.slice(0, 200)}`].slice(-6); // GM จำได้ เล่าให้ตรงกัน
+  return cur;
+}
 export function rpgUnact(cur, me) { const r = cur.round && fixR(cur.round); if (!r) return; if (r.phase !== 'act' || !r.acts[me]) return; const a = { ...r.acts }; delete a[me]; r.acts = a; return cur; }
 function toResolve(r, now) { r.phase = 'resolve'; r.at = now; r.until = 0; r.job = null; }
 
