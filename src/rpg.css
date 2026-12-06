@@ -146,3 +146,12 @@
 @keyframes rpgBlink { 50% { opacity: .2; } }
 @keyframes rpgPulse { 50% { box-shadow: 0 0 0 6px #f0b54a33; } }
 @keyframes rpgBoss { 0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.12); } 100% { transform: none; opacity: 1; } }
+
+/* คำเล่าแบ่งย่อหน้า */
+.rpg-paras p { margin: 0 0 12px !important; }
+.rpg-paras p:last-of-type { margin-bottom: 4px !important; }
+/* ป๊อปอัปเลือกแอ็กชันแบบเต็มจอ */
+.asheet-back.full { padding: 0; align-items: stretch; }
+.asheet-back.full .asheet.full { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; padding: 16px max(16px, calc((100vw - 760px) / 2)) calc(16px + env(safe-area-inset-bottom)); animation: vfade .2s; }
+.asheet.full .rpg-act-last { max-height: none; padding: 14px 16px; }
+.asheet.full .rpg-act-last p { font-size: 18px; }

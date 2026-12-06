@@ -25,7 +25,7 @@ export const enemyName = (r, u) => { const e = r.enemies[u]; return e ? (e.label
 
 // ---------- เริ่มรอบ ----------
 export function makeRpgRound(ids, set = {}, number = 1, t0 = Date.now(), rng = Math.random) {
-  const persona = PERSONAS[set.persona] ? set.persona : pickRand(Object.keys(PERSONAS), rng);
+  const persona = 'fun'; // คนเล่าคนเดียว (คุณตา) — เตรียมใช้เสียงพากย์เสียงเดียว
   const seed = SEEDS[set.seed] ? set.seed : pickRand(Object.keys(SEEDS), rng);
   const picks = {}; ids.forEach((id, i) => { picks[id] = CLASS_IDS[i % CLASS_IDS.length]; });
   const actMs = Math.max(30, Math.min(300, +set.act || ACT_MS / 1000)) * 1000;
@@ -210,6 +210,7 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
   const narration = clean(gm?.narration).slice(0, 1400) || '...';
   const npc = (Array.isArray(gm?.npc) ? gm.npc : []).slice(0, 3).map(x => ({ name: String(x?.name || '').slice(0, 40), line: clean(x?.line).slice(0, 300) })).filter(x => x.line);
   const entry = { k: 'gm', text: narration, npc, by: meta?.provider || null, model: meta?.model || null, t: now };
+  if (typeof meta?.pic === 'string' && /^[a-z0-9]{1,16}$/.test(meta.pic)) entry.pic = meta.pic; // ภาพสด (rpgpic/{ห้อง}/{key})
   if (r.phase === 'ending') {
     push(r, entry); r.phase = 'done'; r.at = now; r.job = null; cur.status = 'result';
     const pts = {}; const sc = { ...(cur.scores || {}) };

@@ -9,6 +9,7 @@ import { Avatar, WhoDone, Outcome, SecH, TimerRing, ActionSheet, Leaderboard } f
 import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art } from './rpg/data.js';
 import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg } from './rpg/engine.js';
 import { parseActions, narrate, summarize, RPG_API } from './rpg/ai.js';
+import { makePic, clearPics, loadPic } from './rpg/livepic.js';
 import { rpgSfx, playDiceLog, startAmbient, stopAmbient } from './rpg/sound.js';
 import './rpg.css';
 
@@ -54,12 +55,6 @@ export function RpgLobby({ db, roomCode, room, isHost, sound }) {
       {Object.entries(SEEDS).map(([k, s]) => <button key={k} type="button" className={'rpg-pk' + (set.seed === k ? ' on' : '')} disabled={!isHost} onClick={() => pick('seed', k)}><img src={art(s.img)} alt="" loading="lazy" /><b>{s.n}</b></button>)}
     </div>
     <p className="rpg-desc">{set.seed && SEEDS[set.seed] ? <><b>📖 {SEEDS[set.seed].n}</b>{SEEDS[set.seed].th}</> : <><b>🎲 สุ่มเรื่อง</b>ระบบจะสุ่ม 1 ใน {Object.keys(SEEDS).length} เรื่องตอนเริ่มเกม ลุ้นกันว่าจะได้ไปผจญภัยที่ไหน</>}</p>
-    <label>🧙 ผู้เล่าเรื่อง (GM)</label>
-    <div className="rpg-pickrow gm">
-      <button type="button" className={'rpg-pk' + (!set.persona ? ' on' : '')} disabled={!isHost} onClick={() => pick('persona', null)}><span className="rpg-pk-q">🎲</span><b>สุ่ม GM</b></button>
-      {Object.entries(PERSONAS).map(([k, p]) => <button key={k} type="button" className={'rpg-pk' + (set.persona === k ? ' on' : '')} disabled={!isHost} onClick={() => pick('persona', k)}><img src={art(p.img)} alt="" loading="lazy" /><b>{p.n}</b></button>)}
-    </div>
-    <p className="rpg-desc">{set.persona && PERSONAS[set.persona] ? <><b>🧙 {PERSONAS[set.persona].n}</b>{PERSONAS[set.persona].th}</> : <><b>🎲 สุ่ม GM</b>ระบบจะสุ่มคนเล่า 1 ใน {Object.keys(PERSONAS).length} แบบ แต่ละแบบเล่าคนละสไตล์ เล่นเรื่องเดิมก็ไม่ซ้ำ</>}</p>
     <label>⏱️ เวลาคิดแอ็กชันต่อรอบ</label>
     <select value={set.act || 90} disabled={!isHost} onChange={e => save({ act: +e.target.value })}>
       {[60, 90, 120, 180].map(s => <option key={s} value={s}>{s} วินาที</option>)}
@@ -74,6 +69,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   const tx = f => runTransaction(ref(db, `rooms/${roomCode}`), c => { if (!c?.round || c.round.kind !== 'rpg') return; fixR(c.round); return f(c); }).then(x => x.committed).catch(() => false);
   const nowRef = useRef(srvNow); nowRef.current = srvNow;
   const nameRef = useRef(nameOf); nameRef.current = nameOf;
+  const hostRef = useRef(isHost); hostRef.current = isHost;
   const me = r.chars[myId]; const myAlive = me && me.hp > 0 && !r.gone[myId];
   const secs = ms => Math.max(0, Math.ceil(ms / 1000));
 
@@ -112,9 +108,17 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     const sumP = rr.phase === 'narrate' ? summarize(rr) : Promise.resolve(null);
     let out;
     try { out = await narrate(rr, nm); } catch (e) { out = { gm: fallbackGm(rr), meta: { provider: 'fallback', error: String(e.message || e) } }; }
+    // ภาพสด: เฉพาะเจ้าของห้อง (ComfyUI อยู่คอมเขา) • รอภาพก่อนแล้วค่อยปล่อยข้อความพร้อมกัน
+    let pic = null;
+    if (hostRef.current && out.gm?.pic) {
+      if (rr.phase === 'intro') await clearPics(db, roomCode);
+      const mons = [...liveEnemies(rr).map(u => rr.enemies[u].m), ...(Array.isArray(out.gm.spawn) ? out.gm.spawn : [])];
+      if (rr.scene >= SCENES && rr.phase !== 'ending') mons.push(S0(rr).boss);
+      pic = await makePic(db, roomCode, rr, out.gm.pic, mons);
+    }
     const summary = await sumP;
     const idOfName = s => { const t = String(s || '').trim(); const ids = Object.keys(rr.chars); return ids.find(id => nm(id) === t) || ids.find(id => t && (t.includes(nm(id)) || nm(id).includes(t))) || null; };
-    await tx(c => rpgCommitGm(c, jid, out.gm, { ...out.meta, summary }, nowRef.current, idOfName));
+    await tx(c => rpgCommitGm(c, jid, out.gm, { ...out.meta, summary, pic }, nowRef.current, idOfName));
   }
 
   // ---------- เลื่อนบันทึกลงล่างสุด ----------
@@ -140,6 +144,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
 
   useEffect(() => { if (res) sfx(sound, res.win ? 'win' : 'lose'); }, [!!res]);
   const S = SEEDS[r.seed] || SEEDS.temple; const P = PERSONAS[r.persona] || PERSONAS.fun;
+  picRoom = { db, roomCode }; // ให้ GmEntry โหลดภาพสดของห้องนี้
 
   // ---------- หน้าเลือกอาชีพ ----------
   if (r.phase === 'create') {
@@ -197,10 +202,19 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     <Party r={r} av={av} nameOf={nameOf} myId={myId} />
     {isHost && r.ids.filter(id => !room.players?.[id] && !r.gone[id]).map(id => <button key={id} className="secondary" onClick={() => tx(c => kickRpg(c, id, nowRef.current))}>🚪 ตัด {nameOf(id)} ออก (หลุดไปแล้ว)</button>)}
     {isHost && (acting || (thinking && r.job && srvNow - r.job.at > 25000)) && <button className="link-btn" onClick={() => tx(c => rpgForce(c, nowRef.current))}><SkipForward size={14} /> {acting ? 'ไม่รอแล้ว ไปต่อเลย' : 'AI ค้าง — ลองใหม่'}</button>}
-    <ActionSheet open={acting && myAlive && !myAct} k={r.turn} icon="🎲" title={`รอบ ${r.turn + 1} — จะทำอะไร?`} sub={`${CLASSES[me?.cls]?.n || ''} • HP ${me?.hp}/${me?.max}`} secs={secs(r.until - srvNow)} total={r.actMs / 1000}>
+    <ActionSheet full open={acting && myAlive && !myAct} k={r.turn} icon="🎲" title={`รอบ ${r.turn + 1} — จะทำอะไร?`} sub={`${CLASSES[me?.cls]?.n || ''} • HP ${me?.hp}/${me?.max}`} secs={secs(r.until - srvNow)} total={r.actMs / 1000}>
       <ActPanel r={r} myId={myId} last={lastGm} sound={sound} onSend={a => { sfx(sound, 'confirm'); tx(c => rpgAct(c, myId, a, nowRef.current)); }} />
     </ActionSheet>
   </div>;
+}
+
+const S0 = r => SEEDS[r.seed] || SEEDS.temple;
+// ภาพสดของคำเล่าแต่ละตอน (rpgpic/{ห้อง}/{key}) — ห้องปัจจุบันตั้งไว้ใน RpgGame
+let picRoom = null;
+function LivePic({ k }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => { let on = true; setUrl(null); if (k && picRoom) loadPic(picRoom.db, picRoom.roomCode, k).then(u => { if (on && u) setUrl(u); }); return () => { on = false; }; }, [k]);
+  return url ? <img src={url} alt="" style={{ display: 'block', width: '100%', aspectRatio: '3 / 2', objectFit: 'cover', borderRadius: 12, margin: '0 0 10px' }} /> : null;
 }
 
 function Hero({ S, P, r, amb, onAmb }) {
@@ -237,6 +251,22 @@ function useTyped(text, on) {
   useEffect(() => { if (!on) { setN(text.length); return; } setN(0); const t = setInterval(() => setN(x => { if (x >= text.length) { clearInterval(t); return x; } return x + 6; }), 25); return () => clearInterval(t); }, [text, on]);
   return text.slice(0, n);
 }
+// แบ่งคำเล่าเป็นย่อหน้าสั้น ๆ: ใช้บรรทัดว่างที่ AI ใส่มา ถ้าไม่มีก็ตัดตามช่องว่าง (~110 ตัวอักษร/ย่อหน้า)
+function paras(text) {
+  const t = String(text || '').trim(); if (!t) return [];
+  if (/\n/.test(t)) return t.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const out = []; let cur = '';
+  for (const w of t.split(/ +/)) { cur = cur ? cur + ' ' + w : w; if (cur.length >= 110) { out.push(cur); cur = ''; } }
+  if (cur) { if (out.length && cur.length < 40) out[out.length - 1] += ' ' + cur; else out.push(cur); }
+  return out;
+}
+// n = จำนวนตัวอักษรที่พิมพ์ออกมาแล้ว (เอฟเฟกต์พิมพ์ทีละนิด)
+function Paras({ text, n = Infinity, caret }) {
+  let left = n;
+  const ps = paras(text).map((p, i) => { const s = p.slice(0, Math.max(0, left)); left -= p.length + 1; return s ? <p key={i}>{s}</p> : null; }).filter(Boolean);
+  if (caret) ps.push(<span key="c" className="rpg-caret">▍</span>);
+  return <div className="rpg-paras">{ps}</div>;
+}
 function Npc({ list }) {
   return (list || []).map((x, i) => <div key={i} className="rpg-npc"><b>🗣️ {x.name}</b><span>“{x.line}”</span></div>);
 }
@@ -245,7 +275,7 @@ function GmEntry({ e, P, nameOf, typing }) {
   const shown = useTyped(e.text || '', !!typing && !skip);
   const done = shown.length >= (e.text || '').length;
   return <div className="rpg-e gm" onClick={() => !done && setSkip(true)}><img className="rpg-e-gm" src={art(P.img)} alt="" />
-    <div><p>{shown}{!done && <span className="rpg-caret">▍</span>}</p>
+    <div>{e.pic && <LivePic k={e.pic} />}<Paras text={e.text} n={shown.length} caret={!done} />
       {!done && <small className="rpg-skip">แตะเพื่ออ่านทั้งหมด</small>}
       <Npc list={e.npc} />
       {done && (e.hurt || []).map((h, i) => <span key={'h' + i} className="rpg-chip bad">💔 {nameOf(h.id)} −{h.amt} {h.reason && `(${h.reason})`}</span>)}
@@ -275,7 +305,7 @@ function Log({ r, P, nameOf, typeLast }) {
     const key = e.t + '-' + i;
     if (e.k === 'gm') return <GmEntry key={key} e={e} P={P} nameOf={nameOf} typing={typeLast && i === lastGmIdx && i !== seen} />;
     if (e.k === 'dice') return <DiceEntry key={key} e={e} nameOf={nameOf} />;
-    if (e.k === 'acts') return <div key={key} className="rpg-e acts">{e.list.map(a => <span key={a.id}><b>{nameOf(a.id)}</b> {qLabel(a.q)?.e || '✍️'} {a.text || qLabel(a.q)?.n}</span>)}</div>;
+    if (e.k === 'acts') return <div key={key} className="rpg-e acts">{(e.list || []).map(a => <span key={a.id}><b>{nameOf(a.id)}</b> {qLabel(a.q)?.e || '✍️'} {a.text || qLabel(a.q)?.n}</span>)}</div>;
     if (e.k === 'spawn') return <div key={key} className={'rpg-e spawn' + (e.boss ? ' boss' : '')}>{e.boss ? '👑 บอสปรากฏตัว!' : '⚠️ ศัตรูโผล่มา!'} <span>{(e.list || []).map(u => r.enemies[u] ? enemyName(r, u) : '').filter(Boolean).join(', ') || '—'}</span></div>;
     if (e.k === 'scene') return <div key={key} className="rpg-e scene"><span>ฉาก {e.n}{e.n === SCENES ? ' — ศึกสุดท้าย' : ''}</span>{e.rest?.length ? <small>🔥 พักรอบกองไฟ: ทุกคนฟื้นพลัง</small> : null}</div>;
     return <div key={key} className="rpg-e sys">{fillNames(e.text, nameOf)}</div>;
@@ -292,7 +322,7 @@ function ActPanel({ r, myId, last, onSend }) {
     onSend({ q, target: L[0] || null, item: items[0]?.[0] || null });
   };
   return <div className="rpg-act">
-    {(last?.text || last?.npc?.length) && <div className="rpg-act-last">{last.text && <p>{last.text}</p>}<Npc list={last.npc} /></div>}
+    {(last?.text || last?.npc?.length) && <div className="rpg-act-last">{last.pic && <LivePic k={last.pic} />}{last.text && <Paras text={last.text} />}<Npc list={last.npc} /></div>}
     {mode === 'attack' || mode === 'skill' ? <><b className="rpg-act-h">{mode === 'skill' ? `✨ ${C.skill.n} ใส่ตัวไหน?` : '⚔️ โจมตีตัวไหน?'}</b>
       <div className="rpg-targets">{L.map(u => { const e = r.enemies[u]; return <button key={u} type="button" onClick={() => onSend({ q: mode, target: u })}><img src={monImg(e.m)} alt="" /><span>{enemyName(r, u)}<small>{e.hp}/{e.max}</small></span></button>; })}</div>
       <button className="link-btn" onClick={() => setMode(null)}>← กลับ</button></>

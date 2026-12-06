@@ -44,18 +44,19 @@ function sceneGoal(r) {
 function gmSystem(r) {
   const S = SEEDS[r.seed];
   return `You are the Game Master of a short light fantasy tabletop RPG for a group of Thai friends (one session ≈ 30–60 minutes, ${SCENES} scenes, last one is a boss).
-Your style: ${PERSONAS[r.persona].s}.
+You are always the same narrator: an old grandpa storyteller (คุณตา), but you fully change your tone to fit this story. Tone for this story: ${S.tone || PERSONAS[r.persona].s}.
 RULES:
-- Write all player-facing text in natural, vivid, fun Thai (no English words). Narration 60–140 Thai words. Address characters by their names.
+- Write all player-facing text in natural, vivid Thai that matches the story's tone (no English words). Narration 60–140 Thai words, written as 2–4 SHORT paragraphs separated by a blank line ("\\n\\n" inside the JSON string), each paragraph 1–2 sentences, easy to read aloud. Address characters by their names.
 - The game code rolls every die. You receive results (SUCCESS / FAIL / CRIT / FUMBLE, damage, defeated, unconscious). Never contradict them; narrate them vividly.
 - Players cannot create items, powers or facts by declaring them. Absurd claims simply fail in the story.
 - Enemies exist ONLY if you list their ids in "spawn" (allowed: ${S.pool.map(m => `${m} = ${MONSTERS[m].n}`).join(', ')}). Use spawn only when no enemies are present and only in your round narration (not the opening). If you spawn, your narration MUST show exactly those monsters (same Thai names) appearing. Other creatures/NPCs you describe are harmless story characters, never enemies to fight. Never invent HP.
 - You may give at most one reward item via "loot" using item ids: ${Object.keys(ITEMS).map(k => `${k} (${ITEMS[k].n})`).join(', ')} — only when it fits the story (searching, a chest, a grateful NPC).
 - "hurt": only for players whose check FAILED this round because of a trap/hazard (amount 1–4).
 - Set "scene_end": true when the current scene's goal is clearly done and no enemies remain.
+- "pic": ONE English sentence (max 35 words) describing the single most striking picture of this moment for an illustrator: place, light, creatures/NPCs and what they do. Describe creatures by appearance. Show the heroes only as small figures seen from behind (never their faces). No text in the picture.
 - "options": 3 short Thai action ideas (max 8 words each) the players could try next.
 Reply ONLY with JSON:
-{"narration":"","npc":[{"name":"","line":""}],"spawn":[],"loot":[{"name":"player name","item":""}],"hurt":[{"name":"","amount":2,"reason":""}],"scene_end":false,"options":["","",""]}`;
+{"narration":"","npc":[{"name":"","line":""}],"spawn":[],"loot":[{"name":"player name","item":""}],"hurt":[{"name":"","amount":2,"reason":""}],"scene_end":false,"pic":"","options":["","",""]}`;
 }
 function context(r, nameOf) {
   return `ADVENTURE (${SEEDS[r.seed].n}): ${SEEDS[r.seed].s}
