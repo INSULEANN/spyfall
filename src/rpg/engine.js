@@ -1,6 +1,6 @@
 // นิทานลูกเต๋า — กติกาทั้งหมด (pure functions, ไม่แตะ Firebase)
 // หลัก: โค้ดคุมตัวเลขทุกอย่าง (ทอย HP ศัตรู ของ) • AI แค่เล่าเรื่อง + เสนอ spawn/loot/จบฉาก ซึ่งโค้ดตรวจก่อนใช้
-import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, TWISTS, SCENES, ACT_MS, CREATE_MS, STATS } from './data.js';
+import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, TWISTS, SCENES, ACT_MS, CREATE_MS, STATS, RACES, RACE_IDS, BACKGROUNDS, BG_IDS, BG_BONUS, STAT_MIN, STAT_MAX, BUILD_TXT } from './data.js';
 export const WIN_PTS = 3;
 
 export const AI_PHASES = ['intro', 'resolve', 'narrate', 'ending'];
@@ -9,12 +9,25 @@ const LOG_MAX = 40;
 
 const pickRand = (a, rng) => a[Math.floor(rng() * a.length)];
 export const roll = (n, s, rng = Math.random) => { let t = 0; for (let i = 0; i < n; i++) t += 1 + Math.floor(rng() * s); return t; };
-const mod = (ch, st) => CLASSES[ch.cls]?.[st] ?? 0;
+const mod = (ch, st) => ch.st?.[st] ?? CLASSES[ch.cls]?.[st] ?? 0;
+const SK = Object.keys(STATS);
+const classSum = cls => SK.reduce((t, k) => t + (CLASSES[cls]?.[k] || 0), 0);
+// แต้มที่จัดเองใช้ได้ถ้าผลรวมเท่าของอาชีพ และแต่ละตัวอยู่ใน −1..+3
+export const validStats = (cls, st) => !!st && SK.every(k => Number.isInteger(st[k]) && st[k] >= STAT_MIN && st[k] <= STAT_MAX) && SK.reduce((t, k) => t + st[k], 0) === classSum(cls);
+export const raceStat = (race, base) => { const R = RACES[race]; if (!R) return null; return R.st === 'low' ? SK.reduce((lo, k) => base[k] < base[lo] ? k : lo, SK[0]) : R.st; };
+// สเตตสุดท้าย = แต้มที่จัด (หรือค่าอาชีพ) + เผ่า +1 แต่ไม่เกิน +3
+export function finalStats(cls, b = {}) {
+  const base = validStats(cls, b.stats) ? { ...b.stats } : Object.fromEntries(SK.map(k => [k, CLASSES[cls]?.[k] || 0]));
+  const rs = raceStat(b.race, base); if (rs) base[rs] = Math.min(STAT_MAX, base[rs] + 1);
+  return base;
+}
+// ศัตรูถึกขึ้นเล็กน้อย ชดเชยเผ่า/ภูมิหลัง/ของเริ่มต้น (จำลอง 2,000 เกม ให้อัตราชนะใกล้ v2.26)
+export const FOE_HP = 1.15;
 export const HERO = 2; // โบนัสฮีโร่ บวกทุกการทอย d20 ของผู้เล่น (เหมือนโบนัสความชำนาญ) — ไม่บวกดาเมจ
 
 export function fixR(r) {
   r.chars = r.chars || {}; r.picks = r.picks || {}; r.ready = r.ready || {}; r.enemies = r.enemies || {};
-  r.acts = r.acts || {}; r.cname = r.cname || {}; r.log = r.log || []; r.recent = r.recent || []; r.gone = r.gone || {};
+  r.acts = r.acts || {}; r.cname = r.cname || {}; r.build = r.build || {}; r.port = r.port || {}; r.lookEn = r.lookEn || {}; r.log = r.log || []; r.recent = r.recent || []; r.gone = r.gone || {};
   Object.values(r.chars).forEach(c => { c.items = c.items || {}; });
   return r;
 }
@@ -38,7 +51,21 @@ export function makeRpgRound(ids, set = {}, number = 1, t0 = Date.now(), rng = M
 
 export function rpgPick(cur, me, cls) {
   const r = cur.round && fixR(cur.round); if (!r) return; if (r.phase !== 'create' || !CLASSES[cls] || !r.ids.includes(me)) return;
+  if (r.picks[me] !== cls && r.build[me]) r.build = { ...r.build, [me]: { ...r.build[me], stats: null } }; // เปลี่ยนอาชีพ = จัดแต้มใหม่
   r.picks = { ...r.picks, [me]: cls }; if (r.ready) delete r.ready[me]; return cur;
+}
+// ปรับแต่งตัวละคร: race / bg / stats / look (รูปลักษณ์) / pers (นิสัย) / skn (ชื่อท่าไม้ตาย)
+const cleanTxt = (s, n) => String(s || '').replace(/[\u0000-\u001f<>{}"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+export function rpgBuild(cur, me, patch = {}) {
+  const r = cur.round && fixR(cur.round); if (!r) return; if (r.phase !== 'create' || !r.ids.includes(me)) return;
+  const b = { ...(r.build[me] || {}) };
+  if ('race' in patch) b.race = RACES[patch.race] ? patch.race : null;
+  if ('bg' in patch) b.bg = BACKGROUNDS[patch.bg] ? patch.bg : null;
+  if ('stats' in patch) b.stats = patch.stats && validStats(r.picks[me], patch.stats) ? Object.fromEntries(SK.map(k => [k, patch.stats[k]])) : null;
+  if ('look' in patch) b.look = cleanTxt(patch.look, BUILD_TXT) || null;
+  if ('pers' in patch) b.pers = cleanTxt(patch.pers, BUILD_TXT) || null;
+  if ('skn' in patch) b.skn = cleanCname(patch.skn) || null;
+  r.build = { ...r.build, [me]: b }; return cur;
 }
 // ชื่อตัวละคร (ตั้งได้ตอนเลือกอาชีพ) — AI และหน้าจอใช้ชื่อนี้แทนชื่อผู้ใช้
 export const cleanCname = s => String(s || '').replace(/[\u0000-\u001f<>{}"`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
@@ -52,15 +79,26 @@ export function rpgReady(cur, me, on, now) {
   if (r.ids.filter(id => !r.gone[id]).every(id => r.ready[id])) startIntro(r, now);
   return cur;
 }
-function startIntro(r, now) {
+function startIntro(r, now, rng = Math.random) {
   r.chars = {};
   const ids = r.ids.filter(id => !r.gone[id]); const n = ids.length;
   const boost = n === 1 ? 2.5 : n === 2 ? 1.4 : 1;   // ปาร์ตี้เล็ก = ตัวละครถึกขึ้น
   ids.forEach(id => {
-    const c = CLASSES[r.picks[id]] || CLASSES.warrior; const hp = Math.round(c.hp * boost);
-    r.chars[id] = { cls: r.picks[id] || 'warrior', hp, max: hp, ac: c.ac, cd: 0, items: { potion: n <= 2 ? 3 : 2 } };
+    const cls = CLASSES[r.picks[id]] ? r.picks[id] : 'warrior'; const c = CLASSES[cls];
+    const b = { ...(r.build[id] || {}) }; // ไม่ได้เลือกเผ่า/ภูมิหลัง = สุ่มให้
+    if (!RACES[b.race]) b.race = pickRand(RACE_IDS, rng); if (!BACKGROUNDS[b.bg]) b.bg = pickRand(BG_IDS, rng);
+    r.build = { ...r.build, [id]: b };
+    const hp = Math.round(c.hp * boost) + (b.race === 'dwarf' ? 3 : 0);
+    const items = { potion: n <= 2 ? 3 : 2 }; const bi = BACKGROUNDS[b.bg].item; items[bi] = (items[bi] || 0) + 1;
+    r.chars[id] = { cls, race: b.race, bg: b.bg, st: finalStats(cls, b), hp, max: hp, ac: c.ac + (b.race === 'kinnari' ? 1 : 0), cd: 0, items };
   });
   r.phase = 'intro'; r.at = now; r.until = 0; r.job = null;
+}
+
+// ภาพหน้าตัวละคร (เจ้าของห้องเจนแล้วบันทึก key)
+export function rpgPort(cur, id, key) {
+  const r = cur.round && fixR(cur.round); if (!r || !r.chars[id] || !/^[a-z0-9]{1,20}$/.test(String(key))) return;
+  r.port = { ...r.port, [id]: key }; return cur;
 }
 
 // ---------- แอ็กชันผู้เล่น ----------
@@ -105,22 +143,44 @@ export function rpgClaim(cur, me, jobId, now) {
 }
 const ownJob = (r, jobId) => r.job && r.job.id === jobId;
 
+// ตัวจับคำสำรอง: ใช้เมื่อ AI ผู้ช่วยไม่ตอบ (ข้อความที่พิมพ์เอง → แอ็กชัน) — ตรงกับข้อความในแถบไอเดีย
+const HAS = (t, re) => re.test(t);
+export function guessAction(r, id, text) {
+  const t = String(text || ''); const ch = r.chars[id]; const C = CLASSES[ch?.cls] || CLASSES.warrior; const L = liveEnemies(r);
+  const skn = r.build?.[id]?.skn || C.skill.n;
+  const foe = L.find(u => t.includes(enemyName(r, u))) || L.find(u => t.includes(MONSTERS[r.enemies[u].m].n)) || null;
+  if (HAS(t, /ยาฟื้น|ดื่มยา|ใช้ยา|กินยา|ป้อนยา|ให้ยา|กรอกยา|โพชั่น|potion/i)) return { type: 'item', item: 'potion' };
+  if (HAS(t, /ระเบิด/)) return { type: 'item', item: 'bomb', target: foe };
+  if (HAS(t, /ตะกรุด|เครื่องราง/)) return { type: 'item', item: 'charm' };
+  if (t.includes(skn) || HAS(t, /ท่าไม้ตาย|สกิล|ฟันกวาด|ลอบแทง|ลูกไฟ|แสงรักษา/)) return { type: 'skill', target: foe || L[0] || null };
+  if (HAS(t, /ป้องกัน|ตั้งการ์ด|ตั้งรับ|ยกโล่|บังให้|คุ้มกัน/)) return { type: 'defend' };
+  const hit = HAS(t, /ฟัน|ตี|แทง|ยิง|โจมตี|ฟาด|ต่อย|เตะ|ทุบ|สับ|จู่โจม|บุก/);
+  if (hit && (foe || (L.length && HAS(t, /มัน|ศัตรู|ตัวนั้น|ใส่เลย/)))) return { type: 'attack', target: foe || L[0] };
+  if (hit) return { type: 'check', stat: 'STR', dc: 11 };
+  if (HAS(t, /คุย|ถาม|พูด|เจรจา|ต่อรอง|โน้มน้าว|ขอร้อง|หลอก|ขู่|ปลอบ/)) return { type: 'check', stat: 'CHA', dc: 11 };
+  if (HAS(t, /ย่อง|แอบ|ซ่อน|หลบ|ปลดกับดัก|สะเดาะ|ล้วง/)) return { type: 'check', stat: 'DEX', dc: 11 };
+  if (HAS(t, /ปีน|ดัน|ผลัก|ยก|พัง|งัด|กระโดด|ว่าย/)) return { type: 'check', stat: 'STR', dc: 11 };
+  if (HAS(t, /สำรวจ|ค้น|หา|มอง|ดู|ตรวจ|อ่าน|จำ|คิด|ฟัง/)) return { type: 'check', stat: 'INT', dc: 11 };
+  return { type: 'check', stat: C.atk, dc: 11 };
+}
+
 // แปลงแอ็กชันเป็นแผนกลไก (ปุ่มลัด = โค้ดตัดสินเอง, พิมพ์อิสระ = ใช้ผลตีความจาก AI ผู้ช่วย)
 export function planOf(r, id, parsed) {
   const a = r.acts[id]; if (!a) return { type: 'idle' };
   const ch = r.chars[id]; const hasEnemy = liveEnemies(r).length > 0;
   let p;
   if (a.q === 'free') {
-    const x = parsed || {};
-    const type = ['attack', 'skill', 'defend', 'item', 'check', 'none'].includes(x.type) ? x.type : 'check';
+    const x = parsed || guessAction(r, id, a.text); // AI ผู้ช่วยไม่ตอบ → เดาจากคำสำคัญ
+    let type = ['attack', 'skill', 'defend', 'item', 'check', 'none'].includes(x.type) ? x.type : 'check';
+    if (type !== 'skill' && String(a.text || '').includes(r.build?.[id]?.skn || CLASSES[ch.cls].skill.n)) type = 'skill'; // เอ่ยชื่อท่าไม้ตายตรง ๆ = ใช้ท่า
     const t = String(x.target || '').trim();
     const target = r.enemies[t] && r.enemies[t].hp > 0 ? t : (t && liveEnemies(r).find(u => enemyName(r, u) === t || enemyName(r, u).includes(t) || t.includes(enemyName(r, u)))) || null;
     const dc = Math.max(5, Math.min(30, Math.round(+x.dc || 11)));
-    p = { type, stat: STATS[x.stat] ? x.stat : 'INT', dc, target, item: ITEMS[x.item] ? x.item : null, text: a.text, open: type === 'none' && !!x.open };
+    p = { type, stat: STATS[x.stat] ? x.stat : 'INT', dc, target, item: ITEMS[x.item] ? x.item : null, text: a.text, open: type === 'none' && !!x.open, bg: !!x.bg };
     // พิมพ์เองว่าตี/ใช้สกิลใส่สิ่งที่ไม่ใช่ศัตรูในฉาก (NPC สัตว์ สิ่งของ) → เป็นการทดสอบ ไม่ไปโดนศัตรูตัวอื่นแทน
-    if (!target && (type === 'attack' || (type === 'skill' && ch.cls !== 'cleric'))) p = { type: 'check', stat: STATS[x.stat] ? x.stat : CLASSES[ch.cls].atk, dc, text: a.text, note: 'not aimed at an enemy' };
-  } else if (a.q === 'explore') p = { type: 'check', stat: 'INT', dc: 12, text: a.text || 'explores the surroundings for clues' };
-  else if (a.q === 'talk') p = { type: 'check', stat: 'CHA', dc: 12, text: a.text || 'talks / negotiates' };
+    if (!target && (type === 'attack' || (type === 'skill' && ch.cls !== 'cleric'))) p = { type: 'check', stat: STATS[x.stat] ? x.stat : CLASSES[ch.cls].atk, dc, text: a.text, note: 'not aimed at an enemy', bg: !!x.bg };
+  } else if (a.q === 'explore') p = { type: 'check', stat: 'INT', dc: 12, text: a.text || 'explores the surroundings for clues', bg: !!BACKGROUNDS[ch.bg]?.q.includes('explore') };
+  else if (a.q === 'talk') p = { type: 'check', stat: 'CHA', dc: 12, text: a.text || 'talks / negotiates', bg: !!BACKGROUNDS[ch.bg]?.q.includes('talk') };
   else p = { type: a.q, target: a.target, item: a.item, text: a.text };
   if ((p.type === 'attack') && !hasEnemy) p = { type: 'check', stat: CLASSES[ch.cls].atk, dc: 10, text: a.text || 'practices / breaks an obstacle' };
   if (p.type === 'skill' && (ch.cd > 0 || (!hasEnemy && ch.cls !== 'cleric'))) p = hasEnemy ? { ...p, type: 'attack', note: 'skill on cooldown' } : { type: 'check', stat: CLASSES[ch.cls].atk, dc: 10, text: a.text || 'uses a skill' };
@@ -131,6 +191,8 @@ function pickTarget(r, want, rng) { const L = liveEnemies(r); if (!L.length) ret
 function hurtEnemy(r, u, dmg) { const e = r.enemies[u]; e.hp = Math.max(0, e.hp - dmg); return e.hp === 0; }
 function mostHurt(r) { const ids = Object.keys(r.chars).filter(id => !r.gone[id]); return ids.sort((a, b) => r.chars[a].hp / r.chars[a].max - r.chars[b].hp / r.chars[b].max)[0]; }
 function heal(r, id, amt) { const c = r.chars[id]; const before = c.hp; c.hp = Math.min(c.max, c.hp + amt); return c.hp - before; }
+// ดวงฮีโร่ (มนุษย์): ทอยได้ 1 ครั้งแรกของฉาก → ทอยใหม่
+function d20(ch, rng) { let nat = roll(1, 20, rng), luck = false; if (nat === 1 && ch.race === 'human' && !ch.luck) { ch.luck = true; luck = true; nat = roll(1, 20, rng); } return { nat, luck }; }
 const resOf = (nat, tot, dc) => nat === 20 ? 'CRIT' : nat === 1 ? 'FUMBLE' : tot >= dc ? 'SUCCESS' : 'FAIL';
 
 // คำนวณผลทั้งรอบ (ผู้เล่น → ศัตรู) — คืน dice (ให้ UI) + lines (ให้ GM, ภาษาอังกฤษ)
@@ -141,7 +203,7 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
   // ป้องกันก่อน (มีผลกับการโจมตีของศัตรูรอบนี้)
   Object.entries(plans).forEach(([id, p]) => { if (p.type === 'defend') r.chars[id].def = true; });
   for (const id of Object.keys(plans)) {
-    const p = plans[id]; const ch = r.chars[id]; const C = CLASSES[ch.cls]; const said = p.text ? ` ("${p.text}")` : '';
+    const p = plans[id]; const ch = r.chars[id]; const C = CLASSES[ch.cls]; const skn = r.build?.[id]?.skn || C.skill.n; const said = p.text ? ` ("${p.text}")` : '';
     if (p.type === 'idle') { lines.push(`${nm(id)} hesitates and does nothing.`); continue; }
     // ไม่ทำอะไร/ทำตัวเป็นเป้า (เช่น "ยืนให้มันฟัน") → ไม่ทอย; ถ้าเปิดตัวให้โดน ศัตรูจะเล็งและฟันโดนแน่ ๆ
     if (p.type === 'none') { if (p.open && liveEnemies(r).length) ch.open = true; dice.push({ id, kind: 'none', open: !!ch.open }); lines.push(`${nm(id)}${said} — no roll${ch.open ? '; they deliberately leave themselves wide open, so enemies target them and hit automatically' : ''}.`); continue; }
@@ -158,14 +220,14 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
     }
     if (p.type === 'skill' && ch.cls === 'cleric') {
       const t = mostHurt(r); const amt = heal(r, t, roll(1, 8, rng) + 3); ch.cd = C.skill.cd + 1;
-      dice.push({ id, kind: 'heal', to: t, amt, skill: true }); lines.push(`${nm(id)} casts Healing Light on ${nm(t)} (+${amt} HP${r.chars[t].hp === amt ? ', back on their feet' : ''}).`); continue;
+      dice.push({ id, kind: 'heal', to: t, amt, skill: true, skn }); lines.push(`${nm(id)} casts their healing skill "${skn}" on ${nm(t)} (+${amt} HP${r.chars[t].hp === amt ? ', back on their feet' : ''}).`); continue;
     }
     if (p.type === 'attack' || p.type === 'skill') {
       const st = C.atk; const sm = mod(ch, st); const m = sm + HERO; const isSkill = p.type === 'skill';
       if (isSkill) ch.cd = C.skill.cd + 1;
       const first = pickTarget(r, p.target, rng); if (!first) continue;
       const targets = isSkill && ch.cls === 'warrior' ? [first, ...liveEnemies(r).filter(u => u !== first).slice(0, 1)] : [first];
-      const nat = roll(1, 20, rng); const tot = nat + m;
+      const { nat, luck } = d20(ch, rng); const tot = nat + m;
       for (const u of targets) {
         const e = r.enemies[u]; const ac = MONSTERS[e.m].ac; const res = resOf(nat, tot, ac);
         let dmg = 0, dead = false, splash = null;
@@ -173,19 +235,21 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
           dmg = isSkill && ch.cls === 'mage' ? roll(2, 6, rng) + Math.max(0, sm) : roll(1, 8, rng) + Math.max(0, sm);
           if (isSkill && ch.cls === 'rogue') dmg *= 2;
           if (res === 'CRIT') dmg *= 2;
+          if (ch.race === 'yaksha') dmg += 1;
           dead = hurtEnemy(r, u, dmg);
           if (isSkill && ch.cls === 'mage') { const o = liveEnemies(r).find(x => x !== u); if (o) { const s = roll(1, 6, rng); const sd = hurtEnemy(r, o, s); splash = { target: o, tname: enemyName(r, o), dmg: s, dead: sd }; } }
         }
-        dice.push({ id, kind: isSkill ? 'skill' : 'attack', stat: st, nat, mod: m, tot, dc: ac, res, target: u, tname: enemyName(r, u), dmg, dead, splash, skill: isSkill ? C.skill.n : null });
-        lines.push(`${nm(id)} ${isSkill ? `uses ${C.skill.n} (special skill)` : 'attacks'} ${enemyName(r, u)}${said}: d20=${nat}${m >= 0 ? '+' : ''}${m}=${tot} vs armor ${ac} → ${res}${dmg ? `, ${dmg} damage` : ''}${dead ? ' — DEFEATED' : ''}${splash ? `; fire splashes ${splash.tname} for ${splash.dmg}${splash.dead ? ' — DEFEATED' : ''}` : ''}.`);
+        dice.push({ id, kind: isSkill ? 'skill' : 'attack', stat: st, nat, mod: m, tot, dc: ac, res, target: u, tname: enemyName(r, u), dmg, dead, splash, skill: isSkill ? skn : null, luck });
+        lines.push(`${nm(id)} ${isSkill ? `uses their special skill "${skn}"` : 'attacks'} ${enemyName(r, u)}${said}: d20=${nat}${m >= 0 ? '+' : ''}${m}=${tot} vs armor ${ac} → ${res}${dmg ? `, ${dmg} damage` : ''}${dead ? ' — DEFEATED' : ''}${splash ? `; fire splashes ${splash.tname} for ${splash.dmg}${splash.dead ? ' — DEFEATED' : ''}` : ''}.`);
       }
       continue;
     }
     // check
-    const m = mod(ch, p.stat) + HERO; const nat = roll(1, 20, rng); const tot = nat + m; let res = resOf(nat, tot, p.dc);
+    const bonus = (p.bg ? BG_BONUS : 0) + (ch.race === 'elf' ? 1 : 0);
+    const m = mod(ch, p.stat) + HERO + bonus; const { nat, luck } = d20(ch, rng); const tot = nat + m; let res = resOf(nat, tot, p.dc);
     if (res === 'FAIL' && tot >= p.dc - 2) res = 'PARTIAL'; // ขาดนิดเดียว = สำเร็จแต่มีราคาต้องจ่าย
-    dice.push({ id, kind: 'check', stat: p.stat, nat, mod: m, tot, dc: p.dc, res });
-    lines.push(`${nm(id)} tries: ${p.text || 'an action'} — ${p.stat} check d20=${nat}${m >= 0 ? '+' : ''}${m}=${tot} vs DC ${p.dc} → ${res}.`);
+    dice.push({ id, kind: 'check', stat: p.stat, nat, mod: m, tot, dc: p.dc, res, bg: p.bg || null, luck });
+    lines.push(`${nm(id)} tries: ${p.text || 'an action'} — ${p.stat} check d20=${nat}${m >= 0 ? '+' : ''}${m}=${tot} vs DC ${p.dc}${p.bg ? ' (their background expertise helps)' : ''} → ${res}.`);
   }
   // ศัตรูโต้กลับ
   const n = alive(r).length;
@@ -252,6 +316,7 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
   // ความจำของ GM: สรุป (จาก AI ผู้ช่วย) + เหตุการณ์ล่าสุด
   r.recent = [...r.recent, `${r.phase === 'intro' ? 'Opening' : `Round ${r.turn} (scene ${r.scene})`}: ${(r.pending?.lines || []).join(' ')} GM said: ${narration.slice(0, 260)}`].slice(-6);
   if (meta?.summary) { r.summary = meta.summary; r.recent = r.recent.slice(-2); }
+  if (meta?.looks && typeof meta.looks === 'object') Object.entries(meta.looks).forEach(([id, t]) => { if (r.chars[id] && typeof t === 'string') r.lookEn = { ...r.lookEn, [id]: t.slice(0, 220) }; });
   // ศัตรูใหม่ (เฉพาะฉาก 1–2 ไม่มีศัตรูค้าง ไม่เกิน 2 ระลอกต่อฉาก)
   const spawned = [];
   if (r.phase === 'narrate' && r.scene < SCENES && !liveEnemies(r).length && r.waves < 2 && Array.isArray(gm?.spawn) && gm.spawn.length) {
@@ -273,7 +338,7 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
   if (next) {
     r.scene++; r.sceneRounds = 0; r.waves = 0;
     // พักระหว่างฉาก: ฟื้น 30% คนสลบลุกขึ้นมา
-    const rest = []; Object.keys(r.chars).filter(id => !r.gone[id]).forEach(id => { const c = r.chars[id]; const amt = Math.max(1, Math.round(c.max * 0.3)); const got = heal(r, id, amt); if (got) rest.push({ id, amt: got }); });
+    const rest = []; Object.keys(r.chars).filter(id => !r.gone[id]).forEach(id => { const c = r.chars[id]; c.luck = null; const amt = Math.max(1, Math.round(c.max * (c.race === 'naga' ? 0.5 : 0.3))); const got = heal(r, id, amt); if (got) rest.push({ id, amt: got }); });
     push(r, { k: 'scene', n: r.scene, rest, t: now });
     if (r.scene === SCENES) spawnBoss(r, now);
   }
@@ -285,7 +350,7 @@ function addEnemy(r, m, boss) {
   const M = MONSTERS[m]; r.eseq = (r.eseq || 0) + 1; const u = 'e' + r.eseq;
   const same = Object.values(r.enemies).filter(e => e.m === m).length;
   const n = Math.max(1, alive(r).length);
-  const hp = boss ? Math.round(M.hp * Math.max(0.6, (n + (n >= 5 ? 2.5 : 1.5)) / 4)) : M.hp;
+  const hp = Math.round(FOE_HP * (boss ? M.hp * Math.max(0.6, (n + (n >= 5 ? 2.5 : 1.5)) / 4) : M.hp));
   r.enemies = { ...r.enemies, [u]: { m, hp, max: hp, label: same ? `${M.n} ${same + 1}` : null } };
   return u;
 }

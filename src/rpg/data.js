@@ -17,6 +17,32 @@ export const CLASSES = {
 };
 export const CLASS_IDS = Object.keys(CLASSES);
 
+// ---------- สร้างตัวละครเอง ----------
+// สเตต: ย้ายแต้มของอาชีพได้ (ผลรวมเท่าเดิม) ช่วง −1..+3 • เผ่าบวก +1 แต่สุดท้ายไม่เกิน +3 → การต่อสู้ไม่แรงเกินอาชีพเดิม
+export const STAT_MIN = -1, STAT_MAX = 3;
+// เผ่า: +1 สเตต + ความสามารถเล็ก ๆ (โค้ดคุมใน engine)
+export const RACES = {
+  human: { n: 'มนุษย์', e: '🧑', st: 'low', d: '+1 สเตตที่ต่ำสุด • ดวงฮีโร่: ทอยได้ 1 ครั้งแรกของแต่ละฉาก ได้ทอยใหม่', look: 'human' },
+  elf: { n: 'เอลฟ์', e: '🧝', st: 'INT', d: '+1 ปัญญา • ประสาทไว: ทอยทดสอบ (ไม่ใช่โจมตี) +1', look: 'elf with long pointed ears' },
+  dwarf: { n: 'คนแคระ', e: '🧔', st: 'STR', d: '+1 พลัง • ถึกทน: HP +3', look: 'short stocky dwarf with a thick braided beard' },
+  yaksha: { n: 'ลูกครึ่งยักษ์', e: '👹', st: 'STR', d: '+1 พลัง • แรงยักษ์: โจมตีโดน ดาเมจ +1', look: 'huge half-giant (yaksha) with greenish skin and small tusks' },
+  kinnari: { n: 'กินรี/กินนร', e: '🪽', st: 'DEX', d: '+1 ว่องไว • ปีกหลบ: เกราะ +1', look: 'kinnari, half-bird person with feathered wings and bird legs' },
+  naga: { n: 'ลูกครึ่งนาค', e: '🐍', st: 'CHA', d: '+1 เสน่ห์ • เกล็ดนาค: พักระหว่างฉากฟื้นเยอะขึ้น (50%)', look: 'half-naga with shimmering serpent scales on the cheeks and arms' },
+};
+export const RACE_IDS = Object.keys(RACES);
+// ภูมิหลัง: ทอยทดสอบเรื่องที่ตรงความถนัด +2 (AI ผู้ช่วยตัดสินว่าตรงไหม; ปุ่มลัด q ตรง = ได้เลย) + ของเริ่มต้น 1 ชิ้น
+export const BG_BONUS = 2;
+export const BACKGROUNDS = {
+  soldier: { n: 'อดีตทหารหลวง', e: '🎖️', good: 'สั่งการ วางแผนรบ ข่มขู่ อดทน', en: 'tactics, commanding, intimidation, enduring hardship', item: 'potion', q: [] },
+  thief: { n: 'หัวขโมยเมืองท่า', e: '🗝️', good: 'สะเดาะกุญแจ ปลดกับดัก ล้วงกระเป๋า ซ่อนตัว', en: 'locks, traps, pickpocketing, hiding, sneaking', item: 'bomb', q: ['explore'] },
+  novice: { n: 'ศิษย์สำนักอาคม', e: '📜', good: 'ตำนาน ภูตผี คำสาป อักขระโบราณ', en: 'lore, legends, spirits and ghosts, curses, ancient runes and magic', item: 'charm', q: [] },
+  merchant: { n: 'ลูกพ่อค้าใหญ่', e: '💰', good: 'ต่อรอง โน้มน้าว ประเมินของ พูดหลายภาษา', en: 'bargaining, persuasion, appraising items, languages, reading people', item: 'potion', q: ['talk'] },
+  hunter: { n: 'พรานป่า', e: '🏹', good: 'แกะรอย สัตว์ ธรรมชาติ เอาตัวรอด', en: 'tracking, animals, nature, survival, spotting danger', item: 'bomb', q: ['explore'] },
+  sailor: { n: 'กะลาสีเรือ', e: '⚓', good: 'ปีนป่าย ว่ายน้ำ ผูกเชือก อ่านลมฟ้า', en: 'climbing, swimming, ropes and knots, boats, reading the weather', item: 'potion', q: [] },
+};
+export const BG_IDS = Object.keys(BACKGROUNDS);
+export const BUILD_TXT = 90; // ความยาวข้อความรูปลักษณ์/นิสัย
+
 // ของในกระเป๋า (AI แจกได้แค่จากรายการนี้)
 export const ITEMS = {
   potion: { n: 'ยาฟื้นพลัง', e: '🧪', d: 'ฟื้น HP 2d4+2 (ใช้กับเพื่อนที่สลบได้)' },
@@ -90,7 +116,7 @@ export const TWISTS = [
 ];
 export const SCENES = 3;              // ฉาก 1–2 ทั่วไป, ฉาก 3 บอส
 export const ACT_MS = 90000;          // เวลาเลือกแอ็กชันต่อรอบ
-export const CREATE_MS = 60000;       // เวลาเลือกอาชีพ
+export const CREATE_MS = 240000;      // เวลาสร้างตัวละคร (หัวห้องกดเริ่มเลยได้)
 export const MIN = 1, MAX = 6;
 
 export const QUICK = [

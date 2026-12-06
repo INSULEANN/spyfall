@@ -258,3 +258,34 @@ html[data-rpg="fair"] { --rpg-bg: url(/rpg/s_fair.webp); --display: 'Sriracha', 
 .rpg-pop-tap { color: var(--muted); font-size: 12px; }
 @keyframes rpgRoll { from { transform: rotate(0) scale(.92); } 50% { transform: rotate(180deg) scale(1.05); } to { transform: rotate(360deg) scale(.92); } }
 @keyframes rpgLand { 0% { transform: scale(1.4); } 100% { transform: none; } }
+
+/* สร้างตัวละครเอง */
+.rpg-build { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--chip); border-radius: 14px; padding: 10px 12px; }
+.rpg-bsec { display: flex; flex-direction: column; gap: 5px; }
+.rpg-bsec > label { font-weight: 700; } .rpg-bsec > label small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.rpg-bsec input { font-size: 15px; }
+.rpg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rpg-chips button { padding: 6px 10px; border-radius: 999px; background: var(--chip); color: var(--text); border: 2px solid transparent; font-size: 14px; }
+.rpg-chips button.on { border-color: var(--accent); box-shadow: 0 0 10px #f0b54a44; }
+.rpg-statbox { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; }
+.rpg-stat { display: flex; align-items: center; gap: 6px; background: var(--chip); border-radius: 10px; padding: 4px 6px; }
+.rpg-stat > span { flex: 1; display: flex; align-items: center; gap: 3px; font-size: 13.5px; }
+.rpg-stat button { width: 28px; height: 28px; padding: 0; border-radius: 8px; font-size: 18px; line-height: 1; }
+.rpg-stat b { min-width: 34px; text-align: center; font-size: 16px; } .rpg-stat b i { font-style: normal; font-size: 11px; }
+.rpg-left { color: var(--soft); font-size: 12.5px; }
+.rpg-pprev { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--chip); border-radius: 14px; padding: 8px 12px; font-size: 14px; }
+.rpg-pprev > div { display: flex; align-items: center; gap: 6px; } .rpg-pprev small { color: var(--muted); }
+
+/* ส่งแอ็กชันแบบพิมพ์ + แถบไอเดีย */
+.rpg-free { flex-direction: column; }
+.rpg-free textarea { width: 100%; resize: none; font-size: 16px; line-height: 1.6; padding: 10px 12px; border-radius: 12px; font-family: inherit; }
+.rpg-free button { align-self: flex-end; display: flex; align-items: center; gap: 6px; padding: 8px 16px; }
+.rpg-free kbd { font-size: 11px; opacity: .75; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+.rpg-idea { display: flex; flex-direction: column; gap: 4px; } .rpg-idea > small { color: var(--muted); font-size: 12.5px; }
+.rpg-opts button:not(:disabled):hover { border-color: var(--accent); color: var(--text); background: #ffffff18; }
+.rpg-opts button:disabled { opacity: .4; }
+.rpg-mine { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--soft); }
+@media (min-width: 1000px) {
+  .asheet.full .rpg-free textarea { font-size: 18px; }
+  .asheet.full .rpg-opts button { font-size: 15px; padding: 7px 12px; }
+}

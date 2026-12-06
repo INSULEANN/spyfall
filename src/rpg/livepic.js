@@ -2,7 +2,7 @@
 // ต้องเปิด ComfyUI ด้วย C:\AI\start_comfy_rpg.bat (มี --enable-cors-header ให้เว็บเรียกได้)
 // ภาพที่ได้ย่อเป็น webp แล้วเก็บที่ rpgpic/{ห้อง}/{key} ให้ทุกคนโหลด (แยกจาก rooms/ เพื่อไม่ให้ห้องหนัก)
 import { ref, get, set, remove } from 'firebase/database';
-import { SEEDS, MONSTERS, CLASSES } from './data.js';
+import { SEEDS, MONSTERS, CLASSES, RACES } from './data.js';
 
 const COMFY = 'http://127.0.0.1:8188';
 const STYLE = 'painted storybook illustration, gouache, rich colours, soft brush texture, cinematic wide shot. ';
@@ -27,14 +27,32 @@ export function picPrompt(r, pic, monsterIds = []) {
   const S = SEEDS[r.seed] || {};
   const mons = [...new Set(monsterIds)].filter(m => MONSTERS[m]).map(m => `${MONSTERS[m].d}`).join('; ');
   // ลุคฮีโร่ตายตัวตามอาชีพ → ชุด/เกราะเหมือนเดิมทุกภาพ
-  const party = Object.keys(r.chars || {}).filter(id => !r.gone?.[id]).map(id => CLASSES[r.chars[id].cls]?.look).filter(Boolean);
+  const party = Object.keys(r.chars || {}).filter(id => !r.gone?.[id]).map(id => heroLook(r, id)).filter(Boolean);
   const heroes = party.length ? ` The heroes (small figures, seen from behind, faces hidden) are exactly: ${party.join('; ')}.` : '';
   return STYLE + `Setting: ${S.look || ''}. Scene: ${String(pic).slice(0, 400)}` + (mons ? ` Creatures look like: ${mons}.` : '') + heroes + END;
+}
+// ลุคฮีโร่ = เผ่า + ชุดตามอาชีพ + รูปลักษณ์ที่ผู้เล่นพิมพ์ (แปลอังกฤษแล้ว)
+export function heroLook(r, id) {
+  const c = r.chars?.[id]; const C = CLASSES[c?.cls]; if (!C) return '';
+  const race = RACES[c.race]?.look; const own = r.lookEn?.[id];
+  return (race && race !== 'human' ? `a ${race}: ` : '') + C.look + (own ? `, ${own}` : '');
+}
+// ภาพหน้าตัวละคร (แนวตั้ง) — เจนบนคอมเจ้าของห้องหลังเริ่มเรื่อง เก็บที่ rpgpic/{ห้อง}/p{n}
+export async function makePortrait(db, roomCode, r, id, n) {
+  try {
+    if (!(await comfyOk())) return null;
+    const prompt = STYLE.replace('cinematic wide shot', 'character portrait, upper body, facing the viewer') + `Fantasy hero: ${heroLook(r, id)}. Plain softly painted background.` + END;
+    const url = await genPic(prompt, { seed: picSeed(roomCode, r) + n, w: 512, h: 640, out: 320 });
+    if (!url) return null;
+    const key = 'p' + n + Date.now().toString(36);
+    await set(ref(db, `rpgpic/${roomCode}/${key}`), url); cache.set(`${roomCode}/${key}`, url);
+    return key;
+  } catch (e) { console.warn('portrait', e); return null; }
 }
 // seed เดียวตลอดเกม (ต่อห้อง/ต่อรอบเกม) → สไตล์ภาพนิ่งขึ้น
 export const picSeed = (roomCode, r) => { let h = 5381; for (const ch of `${roomCode}|${r.number}|${r.seed}`) h = (h * 33 + ch.charCodeAt(0)) % 2147483647; return h; };
 
-function workflow(prompt, seed) {
+function workflow(prompt, seed, W = 960, H = 640) {
   return {
     1: { class_type: 'UNETLoader', inputs: { unet_name: 'flux-2-klein-4b.safetensors', weight_dtype: 'default' } },
     2: { class_type: 'CLIPLoader', inputs: { clip_name: 'qwen_3_4b.safetensors', type: 'flux2', device: 'default' } },
@@ -53,9 +71,9 @@ function workflow(prompt, seed) {
 }
 
 // คืน data URL (webp) หรือ null ถ้าไม่ทัน/ไม่มี ComfyUI
-export async function genPic(prompt, { timeout = 20000, seed } = {}) {
+export async function genPic(prompt, { timeout = 20000, seed, w, h, out = 800 } = {}) {
   const t0 = Date.now();
-  const body = JSON.stringify({ prompt: workflow(prompt, seed ?? Math.floor(Math.random() * 2 ** 40)) });
+  const body = JSON.stringify({ prompt: workflow(prompt, seed ?? Math.floor(Math.random() * 2 ** 40), w, h) });
   const { prompt_id: pid } = await (await cfetch('/prompt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })).json();
   let img = null;
   while (Date.now() - t0 < timeout) {
@@ -70,7 +88,7 @@ export async function genPic(prompt, { timeout = 20000, seed } = {}) {
   const q = new URLSearchParams({ filename: img.filename, subfolder: img.subfolder || '', type: img.type || 'temp' });
   const blob = await (await cfetch('/view?' + q, {}, 8000)).blob();
   const bmp = await createImageBitmap(blob);
-  const c = document.createElement('canvas'); c.width = 800; c.height = Math.round(800 * bmp.height / bmp.width);
+  const c = document.createElement('canvas'); c.width = out; c.height = Math.round(out * bmp.height / bmp.width);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   return c.toDataURL('image/webp', 0.72);
 }
