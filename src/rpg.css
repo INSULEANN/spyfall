@@ -99,10 +99,12 @@
 .rpg-act-last p { margin: 0 0 4px; font-size: 17px; line-height: 1.8; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .rpg-act-h { font-size: 15px; }
 .rpg-quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.rpg-quick button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 4px; border-radius: 12px; background: var(--chip); border: 1px solid #ffffff14; color: var(--text); font-size: 13px; }
-.rpg-quick button span { font-size: 22px; }
-.rpg-quick button small { font-size: 10.5px; color: var(--muted); }
-.rpg-quick button:disabled { opacity: .35; }
+.rpg-quick button { position: relative; display: block; padding: 0; aspect-ratio: 16 / 11; overflow: hidden; border-radius: 12px; background: #0b0b10; border: 1px solid #ffffff1f; color: #fff; font-size: 13.5px; transition: transform .12s, border-color .12s; }
+.rpg-quick button img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rpg-quick button b { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 4px 5px; background: linear-gradient(transparent, #000d 70%); text-shadow: 0 1px 3px #000; font-weight: 700; line-height: 1.2; }
+.rpg-quick button small { display: block; font-size: 10.5px; font-weight: 400; color: #ddd; }
+.rpg-quick button:not(:disabled):hover { transform: translateY(-2px); border-color: var(--accent); }
+.rpg-quick button:disabled { opacity: .35; filter: grayscale(.8); }
 .rpg-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .rpg-opts button { font-size: 12.5px; padding: 5px 10px; border-radius: 99px; background: #ffffff10; border: 1px dashed #ffffff33; color: var(--soft); }
 .rpg-free { display: flex; gap: 6px; }
@@ -155,3 +157,44 @@
 .asheet-back.full .asheet.full { width: 100%; max-width: none; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; padding: 16px max(16px, calc((100vw - 760px) / 2)) calc(16px + env(safe-area-inset-bottom)); animation: vfade .2s; }
 .asheet.full .rpg-act-last { max-height: none; padding: 14px 16px; }
 .asheet.full .rpg-act-last p { font-size: 18px; }
+
+/* ===== ธีมตามเรื่อง: ทั้งหน้าเว็บเปลี่ยนสี ปุ่ม ฟอนต์ และพื้นหลัง (html[data-rpg] ตั้งจาก useRpgTheme) ===== */
+html[data-rpg] body::before { content: ""; position: fixed; inset: -24px; z-index: -1; pointer-events: none; background: var(--rpg-bg) center / cover no-repeat; filter: blur(7px) brightness(.32) saturate(1.15); }
+html[data-rpg] body { background: transparent; }
+html[data-rpg] .brand { font-family: 'Kanit', sans-serif; } /* โลโก้เว็บคงฟอนต์เดิม อ่านง่าย */
+html[data-rpg] .rpg-paras p, html[data-rpg] .rpg-npc span { font-family: var(--rpg-story); }
+html[data-rpg] .rpg-hero-t b, html[data-rpg] .asheet-tt b, html[data-rpg] .rpg-npc b { font-family: var(--display); }
+html[data-rpg] .primary { box-shadow: 0 5px 22px color-mix(in srgb, var(--accent) 30%, transparent); }
+html[data-rpg] .asheet.full { background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html[data-rpg] .rpg-act-last { background: color-mix(in srgb, var(--inset) 85%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent); }
+
+/* วัดร้างป่าหิมพานต์: เขียวหยก + ทอง ลายไทย */
+html[data-rpg="temple"] { --rpg-bg: url(/rpg/s_temple.webp); --display: 'Srisakdi', serif; --display-weight: 700; --rpg-story: 'Pridi', serif;
+  --bg: #07110c; --panel: #0f1f18f0; --inset: #0a1711; --chip: #183327; --glow: #1f4a35;
+  --text: #f1f5e8; --soft: #d3e0c8; --muted: #9db39a; --dim: #6c8269;
+  --accent: #d9b45a; --accent-hi: #f3d98a; --accent-2: #4fa36f; --on-accent: #10200f; --hero-1: #0a1a12; --hero-2: #1d3b2a; --hero-3: #5a4a1e; }
+/* ตลาดน้ำเมืองลอยฟ้า: ฟ้ายามเย็น ส้มโคมลอย ชมพู */
+html[data-rpg="sky"] { --rpg-bg: url(/rpg/s_sky.webp); --display: 'Mali', sans-serif; --display-weight: 700; --rpg-story: 'Mali', sans-serif;
+  --bg: #0e1330; --panel: #182048f0; --inset: #111836; --chip: #263064; --glow: #3a3f8f;
+  --text: #fff6ec; --soft: #f1dccb; --muted: #c0b0c8; --dim: #8a80a5;
+  --accent: #ffb347; --accent-hi: #ffd27f; --accent-2: #ff6f91; --on-accent: #2a1305; --hero-1: #141a44; --hero-2: #4a3170; --hero-3: #c0605a; }
+/* เหมืองคนแคระ: ทองแดง ถ่านหิน คริสตัลเขียวน้ำทะเล */
+html[data-rpg="mine"] { --rpg-bg: url(/rpg/s_mine.webp); --display: 'Chonburi', serif; --display-weight: 400; --rpg-story: 'Pridi', serif;
+  --bg: #0e0b09; --panel: #1c1611f0; --inset: #140f0c; --chip: #2e241b; --glow: #4a2f17;
+  --text: #f6eee4; --soft: #e2d2bf; --muted: #b19c85; --dim: #7d6a57;
+  --accent: #e08a3c; --accent-hi: #f7b46a; --accent-2: #3fc1b4; --on-accent: #1e1006; --hero-1: #140f0b; --hero-2: #3a2616; --hero-3: #1d5a55; }
+/* เรือสินค้ากลางพายุ: กรมท่าพายุ ทองเหลือง ฟ้าแลบ */
+html[data-rpg="ship"] { --rpg-bg: url(/rpg/s_ship.webp); --display: 'Trirong', serif; --display-weight: 800; --rpg-story: 'Trirong', serif;
+  --bg: #060c13; --panel: #0e1a26f0; --inset: #09131d; --chip: #172a3c; --glow: #1c3a55;
+  --text: #ecf2f7; --soft: #c9d6e2; --muted: #91a4b6; --dim: #5f7385;
+  --accent: #d1ab62; --accent-hi: #ecd08f; --accent-2: #4b94bd; --on-accent: #121a22; --hero-1: #08121c; --hero-2: #173048; --hero-3: #4a5a6a; }
+/* เมืองโบราณใต้สมุทร: ฟ้าน้ำทะเลลึก ทองคำ แสงจันทร์ */
+html[data-rpg="sunken"] { --rpg-bg: url(/rpg/s_sunken.webp); --display: 'Pridi', serif; --display-weight: 700; --rpg-story: 'Pridi', serif;
+  --bg: #031318; --panel: #08232bf0; --inset: #051a20; --chip: #0f3540; --glow: #0e4a55;
+  --text: #e9fbfb; --soft: #c4e6e6; --muted: #8ab8ba; --dim: #578486;
+  --accent: #e8c45c; --accent-hi: #f6de8e; --accent-2: #2cc8c4; --on-accent: #09211f; --hero-1: #04181e; --hero-2: #0b3a45; --hero-3: #5a6a2a; }
+/* งานวัดผีสิงตีสาม: ดำม่วง แดงเลือด ไฟนีออนงานวัด */
+html[data-rpg="fair"] { --rpg-bg: url(/rpg/s_fair.webp); --display: 'Sriracha', cursive; --display-weight: 400; --rpg-story: 'Pridi', serif;
+  --bg: #0b0510; --panel: #190c1df0; --inset: #120816; --chip: #2a1430; --glow: #4a1240;
+  --text: #f7ecf2; --soft: #e2c9d6; --muted: #b291a6; --dim: #7c5e72;
+  --accent: #ff4d6d; --accent-hi: #ff8aa0; --accent-2: #a855f7; --on-accent: #1f0610; --hero-1: #12061a; --hero-2: #3a0e2e; --hero-3: #6a1a2a; }

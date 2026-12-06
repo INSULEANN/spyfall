@@ -127,3 +127,10 @@ export function startAmbient(kind, { boss = false, level = 0.6 } = {}) {
     every(1150, 1250, () => { thump(0, 0.16, 70, bus); thump(0.22, 0.11, 70, bus); });
   }
 }
+
+// เสียงพึมพำตอนคำเล่าขึ้นทีละคำ (แบบตัวละครพูดภาษาตัวเอง) — gm = เสียงคุณตาทุ้ม ๆ, npc = แหลมกว่า
+export function babble(voice = 'gm') {
+  const npc = voice === 'npc'; const base = npc ? 290 : 140;
+  const f = base * (0.85 + Math.random() * 0.4);
+  tone(f, 0.07, { type: 'square', gain: npc ? 0.028 : 0.034, lp: npc ? 2200 : 1300, to: f * (0.88 + Math.random() * 0.24), attack: 0.005 });
+}

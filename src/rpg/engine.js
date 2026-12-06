@@ -210,7 +210,6 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
   const narration = clean(gm?.narration).slice(0, 1400) || '...';
   const npc = (Array.isArray(gm?.npc) ? gm.npc : []).slice(0, 3).map(x => ({ name: String(x?.name || '').slice(0, 40), line: clean(x?.line).slice(0, 300) })).filter(x => x.line);
   const entry = { k: 'gm', text: narration, npc, by: meta?.provider || null, model: meta?.model || null, t: now };
-  if (typeof meta?.voice === 'string' && /^[a-z0-9]{8,40}$/.test(meta.voice)) entry.voice = meta.voice; // เสียงพากย์ (worker /tts/{id})
   if (typeof meta?.pic === 'string' && /^[a-z0-9]{1,16}$/.test(meta.pic)) entry.pic = meta.pic; // ภาพสด (rpgpic/{ห้อง}/{key})
   if (r.phase === 'ending') {
     push(r, entry); r.phase = 'done'; r.at = now; r.job = null; cur.status = 'result';
@@ -263,7 +262,7 @@ export function rpgCommitGm(cur, jobId, gm, meta, now, idOfName = () => null) {
     if (r.scene === SCENES) spawnBoss(r, now);
   }
   r.options = (Array.isArray(gm?.options) ? gm.options : []).slice(0, 4).map(o => String(o).slice(0, 60));
-  r.phase = 'act'; r.at = now; r.until = r.actMs ? now + r.actMs : 0; r.acts = {}; r.job = null;
+  r.phase = 'act'; r.at = now; r.until = r.actMs ? now + r.actMs + readMs(narration, npc) : 0; r.acts = {}; r.job = null;
   return cur;
 }
 function addEnemy(r, m, boss) {
@@ -282,6 +281,8 @@ function spawnBoss(r, now) {
 function toEnding(r, win, now) { r.win = win; r.phase = 'ending'; r.at = now; r.until = 0; r.job = null; r.acts = {}; }
 
 // ตัดตัวอักษรภาษาอื่นที่ AI หลุดมา (จอร์เจีย ซีริลลิก จีน ญี่ปุ่น เกาหลี ฮีบรู อาหรับ ฯลฯ)
+// เวลาอ่านคำเล่า (คำขึ้นทีละคำ) บวกเพิ่มให้ตัวจับเวลา ไม่ให้กินเวลาคิด
+const readMs = (text, npc = []) => Math.min(30000, 2000 + (String(text).length + npc.reduce((a, x) => a + (x.line || '').length, 0)) * 28);
 const clean = t => String(t || '').replace(/[Ͱ-ۿऀ-෿຀-࿿Ⴀ-ჿ぀-ヿ㐀-鿿가-힯]+/g, '').replace(/[ 	]{2,}/g, ' ').trim();
 
 // GM ล้มทุกเจ้า → เล่าแทนด้วยโค้ด เกมจะได้ไม่ค้าง
