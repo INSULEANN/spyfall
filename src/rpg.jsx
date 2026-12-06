@@ -9,6 +9,7 @@ import { Avatar, WhoDone, Outcome, SecH, TimerRing, ActionSheet, Leaderboard } f
 import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art } from './rpg/data.js';
 import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg } from './rpg/engine.js';
 import { parseActions, narrate, summarize, RPG_API } from './rpg/ai.js';
+import { rpgSfx, playDiceLog, startAmbient, stopAmbient } from './rpg/sound.js';
 import './rpg.css';
 
 export { makeRpgRound, kickRpg, MIN as RPG_MIN, MAX as RPG_MAX };
@@ -119,7 +120,23 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   // ---------- เลื่อนบันทึกลงล่างสุด ----------
   const logRef = useRef(null); const lastT = r.log.length ? r.log[r.log.length - 1].t : 0;
   useEffect(() => { const el = logRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }, [lastT, r.phase]);
-  useEffect(() => { const L = r.log[r.log.length - 1]; if (!L) return; if (L.k === 'dice') { const l = L.list || []; sfx(sound, l.some(d => d.res === 'CRIT') ? 'right' : l.some(d => d.res === 'FUMBLE') ? 'wrong' : 'card'); } if (L.k === 'spawn') sfx(sound, L.boss ? 'tension' : 'reveal'); }, [lastT]);
+  // เสียงเหตุการณ์ใหม่ล่าสุดในบันทึก (เฉพาะของใหม่ ไม่เล่นย้อนตอนเปิดหน้า)
+  const heard = useRef(lastT);
+  useEffect(() => {
+    const fresh = r.log.filter(e => e.t > heard.current); heard.current = lastT; if (!fresh.length) return;
+    fresh.forEach(L => {
+      if (L.k === 'dice') playDiceLog(sound, L);
+      else if (L.k === 'spawn') rpgSfx(sound, L.boss ? 'bossRoar' : 'roar');
+      else if (L.k === 'scene') rpgSfx(sound, 'scene');
+      else if (L.k === 'gm') { rpgSfx(sound, 'page'); if (L.loot) setTimeout(() => rpgSfx(sound, 'loot'), 600); if (L.hurt) setTimeout(() => rpgSfx(sound, 'hurt'), 400); }
+    });
+  }, [lastT]);
+  // เสียงบรรยากาศประจำฉาก (ปิดได้ เก็บค่าไว้ในเครื่อง)
+  const [ambOn, setAmbOn] = useState(() => { try { return localStorage.getItem('rpg-amb') !== '0'; } catch { return true; } });
+  const bossNow = r.scene >= SCENES && !!r.bossUp && !res;
+  useEffect(() => { if (sound && ambOn && !res) startAmbient(r.seed, { boss: bossNow }); else stopAmbient(); }, [sound, ambOn, !!res, r.seed, bossNow]);
+  useEffect(() => () => stopAmbient(), []);
+  const toggleAmb = () => setAmbOn(v => { try { localStorage.setItem('rpg-amb', v ? '0' : '1'); } catch { /* */ } return !v; });
 
   useEffect(() => { if (res) sfx(sound, res.win ? 'win' : 'lose'); }, [!!res]);
   const S = SEEDS[r.seed] || SEEDS.temple; const P = PERSONAS[r.persona] || PERSONAS.fun;
@@ -128,7 +145,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   if (r.phase === 'create') {
     const ids = r.ids.filter(id => !r.gone[id]); const myPick = r.picks[myId];
     return <div className="rpg">
-      <Hero S={S} P={P} r={r} />
+      <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} />
       <div className="rpg-create-h"><div><b>เลือกอาชีพของคุณ</b><small>เลือกแล้วกด “พร้อม” — ครบทุกคนเริ่มผจญภัยเลย</small></div><TimerRing secs={secs(r.until - srvNow)} total={60} size={58} /></div>
       <div className="rpg-classes">{CLASS_IDS.map(k => { const C = CLASSES[k]; const who = ids.filter(id => r.picks[id] === k);
         return <button key={k} type="button" className={'rpg-class' + (myPick === k ? ' on' : '')} disabled={!r.ids.includes(myId)} onClick={() => { sfx(sound, 'select'); tx(c => rpgPick(c, myId, k)); }}>
@@ -149,7 +166,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   const lastGm = [...r.log].reverse().find(e => e.k === 'gm');
   if (res) {
     return <div className="rpg">
-      <Hero S={S} P={P} r={r} />
+      <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} />
       <Outcome art={res.win ? 'win' : 'lose'} tone={res.win ? 'good' : ''} title={res.win ? '🏆 ภารกิจสำเร็จ!' : '💀 ปาร์ตี้พ่ายแพ้…'}>{res.win ? `ปราบ ${MONSTERS[S.boss].n} ได้ใน ${r.turn} รอบ` : `ไปถึงฉาก ${r.scene}/${SCENES} ใน ${r.turn} รอบ`}</Outcome>
       {lastGm && <GmEntry e={lastGm} P={P} nameOf={nameOf} />}
       <SecH icon="🛡️">ปาร์ตี้</SecH>
@@ -164,7 +181,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   const acting = r.phase === 'act'; const myAct = r.acts[myId];
   const thinking = AI_PHASES.includes(r.phase);
   return <div className="rpg">
-    <Hero S={S} P={P} r={r} />
+    <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} />
     <Foes r={r} />
     <div className="rpg-log" ref={logRef}><Log r={r} P={P} nameOf={nameOf} typeLast />
       {thinking && <div className="rpg-think"><img src={art(P.img)} alt="" /><span>{r.phase === 'resolve' ? '🎲 กำลังทอยเต๋า…' : r.phase === 'ending' ? '📜 กำลังเขียนบทส่งท้าย…' : `${P.n} กำลังเล่าเรื่อง`}<i>•</i><i>•</i><i>•</i></span>
@@ -186,10 +203,11 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   </div>;
 }
 
-function Hero({ S, P, r }) {
+function Hero({ S, P, r, amb, onAmb }) {
   return <div className="rpg-hero" style={{ backgroundImage: `url(${art(S.img)})` }}>
     <div className="rpg-hero-t"><b>{S.n}</b>
       <span className="rpg-pips">{Array.from({ length: SCENES }, (_, i) => <i key={i} className={i + 1 < r.scene || (r.win && i + 1 === r.scene) ? 'done' : i + 1 === r.scene && r.phase !== 'create' ? 'now' : ''}>{i + 1 === SCENES ? '👑' : i + 1}</i>)}</span>
+      {amb != null && <button type="button" className="rpg-amb" onClick={onAmb}>{amb ? '🔊 เสียงบรรยากาศ: เปิด' : '🔇 เสียงบรรยากาศ: ปิด'}</button>}
       {r.phase !== 'create' && <small>รอบ {r.turn} • ฉาก {r.scene}/{SCENES}{r.scene === SCENES ? ' — บอส!' : ''}</small>}</div>
     <div className="rpg-gm"><img src={art(P.img)} alt="" /><small>{P.n}</small></div>
   </div>;

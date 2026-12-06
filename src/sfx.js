@@ -11,6 +11,7 @@ export function ac() {
 // เอฟเฟกต์ทุกเสียงผ่าน bus นี้ → ปรับความดังได้จากหลอดเสียง
 let sfxBus = null, sfxVol = 0.8;
 function out(c) { if (!sfxBus) { sfxBus = c.createGain(); sfxBus.gain.value = sfxVol; sfxBus.connect(c.destination); } return sfxBus; }
+export const sfxOut = c => out(c);   // ให้โมดูลอื่น (rpg/sound.js) ส่งเสียงผ่าน bus เดียวกัน ปรับดังเบาตามหลอดเสียง
 export const setSfxVolume = v => { sfxVol = v; if (sfxBus && ctx) sfxBus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); };
 // เบราว์เซอร์ยอมให้เล่นเสียงหลังผู้ใช้แตะจอครั้งแรก — ปลดล็อกไว้ก่อน เสียงจากเหตุการณ์ของคนอื่นจะได้ดังด้วย
 if (typeof window !== 'undefined') {

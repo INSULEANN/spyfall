@@ -10,6 +10,7 @@
 .rpg-hero-t { display: flex; flex-direction: column; gap: 4px; }
 .rpg-hero-t b { font-family: var(--display); font-size: 21px; color: #fff; text-shadow: 0 2px 8px #000; }
 .rpg-hero-t small { color: #e6dcff; font-size: 12px; }
+.rpg-amb { align-self: flex-start; font-size: 11px; padding: 2px 9px; border-radius: 99px; background: #0008; border: 1px solid #ffffff33; color: #fff; }
 .rpg-pips { display: flex; gap: 5px; }
 .rpg-pips i { font-style: normal; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #ffffff22; color: #fff; border: 1px solid #ffffff44; }
 .rpg-pips i.done { background: var(--accent-2); color: #08130f; border-color: transparent; }
