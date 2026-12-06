@@ -120,6 +120,32 @@ export function startAmbient(kind, { boss = false, level = 0.6 } = {}) {
     let step = 0; const mel = [659, 587, 523, 494, 440, 523, 494, 415];
     every(420, 520, () => { const f = mel[step++ % mel.length] * (Math.random() < 0.1 ? 0.97 : 1); tone(f, 0.9, { ...B, type: 'triangle', gain: 0.016 }); tone(f * 2, 0.5, { ...B, gain: 0.005 }); });
     every(9000, 18000, () => noise(1.5, { ...B, gain: 0.03, freq: 1200, to: 3000, type: 'bandpass', q: 4, attack: 0.5 }));
+  } else if (kind === 'frost') {    // หิมะ: ลมหวีดแรง เกล็ดน้ำแข็งกริ๊ง
+    bed(700, { type: 'bandpass', gain: 0.055, q: 1.6, lfo: 0.04, rate: 0.09 }); bed(3000, { type: 'highpass', gain: 0.01, lfo: 0.008, rate: 0.15 });
+    every(2500, 6000, () => { for (let i = 0; i < 3; i++) tone(2600 + Math.random() * 1600, 0.6, { ...B, at: i * 0.12, gain: 0.008 }); });
+  } else if (kind === 'vamp') {     // คฤหาสน์: ออร์แกนต่ำ นาฬิกาตีก ค้างคาว
+    drone(65, { type: 'sawtooth', gain: 0.01, lp: 300 }); drone(98, { type: 'triangle', gain: 0.008 });
+    every(1000, 1000, () => tone(1800, 0.03, { ...B, gain: 0.01 }));
+    every(8000, 16000, () => { for (let i = 0; i < 4; i++) tone(6000 + Math.random() * 2000, 0.03, { ...B, at: i * 0.06, gain: 0.008 }); });
+  } else if (kind === 'desert') {   // ทะเลทราย: ลมทราย ฟันกระทบ กลองไกล
+    bed(1500, { type: 'bandpass', gain: 0.03, q: 0.8, lfo: 0.025, rate: 0.05 });
+    every(6000, 12000, () => { [0, 0.3, 0.6].forEach(at => thump(at, 0.08, 110, bus)); });
+    every(4000, 9000, () => { const sc = [294, 311, 370, 392, 440]; tone(sc[Math.floor(Math.random() * 5)], 1.2, { ...B, type: 'triangle', gain: 0.012, vib: 4, vibRate: 5 }); });
+  } else if (kind === 'tower') {    // หอคอยพ่อมด: กระดิ่งเวทมนตร์ ฟองยาเดือด
+    bed(400, { gain: 0.02, lfo: 0.01, rate: 0.1 });
+    every(1500, 4000, () => { const f = pent[Math.floor(Math.random() * pent.length)] * 2; tone(f, 0.5, { ...B, gain: 0.014, to: f * 1.5 }); });
+    every(800, 2200, () => { const f = 300 + Math.random() * 400; tone(f, 0.06, { ...B, gain: 0.02, to: f * 2 }); });
+  } else if (kind === 'mushroom') { // ป่าเห็ด: พรมเสียงฝัน ระฆังแก้ว
+    drone(131, { gain: 0.008 }); drone(196, { gain: 0.006 }); bed(1200, { type: 'bandpass', gain: 0.015, lfo: 0.01, rate: 0.05 });
+    every(1200, 3200, () => { const f = [784, 880, 988, 1175, 1319][Math.floor(Math.random() * 5)]; tone(f, 2, { ...B, gain: 0.012, attack: 0.3 }); });
+  } else if (kind === 'dino') {     // ป่าดึกดำบรรพ์: แมลง เสียงคำรามไกล
+    bed(3500, { type: 'bandpass', gain: 0.02, q: 2, lfo: 0.015, rate: 0.3 });
+    every(9000, 18000, () => tone(90, 1.6, { ...B, type: 'sawtooth', gain: 0.03, lp: 400, to: 60, vib: 8, vibRate: 12, attack: 0.2 }));
+    every(2000, 5000, () => { const f = 1500 + Math.random() * 1500; tone(f, 0.15, { ...B, gain: 0.012, to: f * 1.3 }); });
+  } else if (kind === 'clock') {    // เมืองสตีมพังก์: ติ๊กต็อก ไอน้ำ ระฆังหอนาฬิกา
+    every(500, 500, () => tone(2400, 0.02, { ...B, gain: 0.012 }));
+    every(7000, 14000, () => noise(1.2, { ...B, gain: 0.03, freq: 3000, to: 1500, type: 'bandpass', q: 1, attack: 0.05 }));
+    every(20000, 35000, () => [0, 1.2].forEach(at => tone(220, 2.5, { ...B, at, gain: 0.02, type: 'triangle' })));
   } else {
     bed(600, { type: 'bandpass', gain: 0.03, lfo: 0.015 });
     every(3000, 7000, () => tone(pent[Math.floor(Math.random() * pent.length)], 1, { ...B, gain: 0.012 }));

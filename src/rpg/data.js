@@ -74,6 +74,36 @@ export const MONSTERS = {
   b_naga: { n: 'พญานาคราชใต้สมุทร', hp: 42, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'colossal multi-headed ancient sea naga king guarding a sunken city' },
   b_ringmaster: { n: 'นายโรงผีแห่งงานวัด', hp: 36, ac: 13, atk: 5, dmg: [2, 6, 1], boss: true, d: 'sinister ghost ringmaster who traps visitors in an endless haunted temple fair' },
   b_sky: { n: 'ราชันย์โจรเมฆา', hp: 38, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'sky pirate king riding a storm cloud' },
+  // แมพใหม่ v2.29
+  yeti: { n: 'มนุษย์หิมะ', hp: 11, ac: 11, atk: 3, dmg: [1, 8, 0], d: 'shaggy white yeti with icy claws' },
+  icewraith: { n: 'วิญญาณน้ำแข็ง', hp: 6, ac: 13, atk: 4, dmg: [1, 6, 0], d: 'translucent blue ghost made of swirling frost and snow' },
+  frostgob: { n: 'ก็อบลินหิมะ', hp: 6, ac: 12, atk: 3, dmg: [1, 6, 0], d: 'small blue-skinned goblin in furs with an ice spear' },
+  ghoul: { n: 'ผีดิบกินศพ', hp: 9, ac: 12, atk: 3, dmg: [1, 6, 1], d: 'gaunt grey ghoul with long claws and glowing eyes' },
+  gargoyle: { n: 'การ์กอยล์หิน', hp: 12, ac: 14, atk: 2, dmg: [1, 8, 0], d: 'winged stone gargoyle statue come alive' },
+  mummy: { n: 'มัมมี่', hp: 11, ac: 11, atk: 3, dmg: [1, 6, 1], d: 'shambling bandaged mummy with glowing eye sockets' },
+  scorpion: { n: 'แมงป่องยักษ์', hp: 8, ac: 13, atk: 4, dmg: [1, 4, 2], d: 'giant desert scorpion with a venomous tail' },
+  jackal: { n: 'นักรบหัวหมาใน', hp: 9, ac: 13, atk: 3, dmg: [1, 6, 1], d: 'jackal-headed tomb guardian warrior with a curved khopesh sword' },
+  imp: { n: 'ปีศาจจิ๋วจอมป่วน', hp: 5, ac: 13, atk: 4, dmg: [1, 4, 1], d: 'tiny mischievous red imp with bat wings, giggling' },
+  book: { n: 'ตำราเวทกัดได้', hp: 6, ac: 12, atk: 3, dmg: [1, 6, 0], d: 'flying spellbook with sharp teeth on its pages' },
+  slime: { n: 'สไลม์เวทมนตร์', hp: 10, ac: 10, atk: 2, dmg: [1, 6, 0], d: 'big wobbly purple magic slime with things floating inside' },
+  armor: { n: 'ชุดเกราะผีสิง', hp: 9, ac: 13, atk: 3, dmg: [1, 8, 0], d: 'empty haunted suit of armor with ghostly light inside the helmet' },
+  sporeling: { n: 'มนุษย์เห็ด', hp: 8, ac: 11, atk: 3, dmg: [1, 6, 0], d: 'walking mushroom creature puffing glowing spores' },
+  spider: { n: 'แมงมุมยักษ์', hp: 9, ac: 12, atk: 4, dmg: [1, 6, 0], d: 'giant hairy forest spider with many eyes' },
+  pixie: { n: 'ภูตจิ๋วเจ้าเล่ห์', hp: 5, ac: 14, atk: 4, dmg: [1, 4, 0], d: 'tiny glowing fairy with dragonfly wings and a wicked grin' },
+  raptor: { n: 'แรปเตอร์', hp: 8, ac: 13, atk: 3, dmg: [1, 6, 1], d: 'fast feathered raptor dinosaur with sickle claws' },
+  drone: { n: 'หุ่นสอดแนมต่างดาว', hp: 7, ac: 14, atk: 3, dmg: [1, 6, 0], d: 'floating silver alien drone with one red laser eye' },
+  lizard: { n: 'มนุษย์กิ้งก่า', hp: 10, ac: 12, atk: 3, dmg: [1, 6, 1], d: 'lizardfolk warrior with a bone spear and tribal paint' },
+  automaton: { n: 'หุ่นไขลาน', hp: 10, ac: 13, atk: 2, dmg: [1, 8, 0], d: 'brass clockwork automaton soldier with a wind-up key on its back' },
+  thug: { n: 'นักเลงตรอกหมอก', hp: 8, ac: 12, atk: 3, dmg: [1, 6, 1], d: 'Victorian street thug in a bowler hat with a brass knuckle' },
+  rat: { n: 'ฝูงหนูท่อระบาย', hp: 6, ac: 12, atk: 3, dmg: [1, 4, 1], d: 'swarm of red-eyed sewer rats' },
+  // บอสแมพใหม่
+  b_frost: { n: 'มังกรน้ำแข็งโบราณ', hp: 42, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'ancient white frost dragon breathing icy mist' },
+  b_vamp: { n: 'เคานต์แวมไพร์', hp: 38, ac: 14, atk: 5, dmg: [2, 6, 0], boss: true, d: 'elegant vampire count in a high-collared cape, red eyes, bats around him' },
+  b_pharaoh: { n: 'ฟาโรห์มัมมี่ผู้ตื่นคืนชีพ', hp: 40, ac: 13, atk: 5, dmg: [2, 6, 0], boss: true, d: 'giant undead mummy pharaoh with golden mask and crook, sand swirling' },
+  b_wizard: { n: 'พ่อมดเงาในกระจก', hp: 34, ac: 13, atk: 5, dmg: [2, 6, 1], boss: true, d: 'shadowy evil reflection of a wizard stepping out of a giant magic mirror' },
+  b_spore: { n: 'ราชินีสปอร์', hp: 40, ac: 13, atk: 4, dmg: [2, 6, 1], boss: true, d: 'huge glowing mushroom queen with a cap crown and vine arms' },
+  b_rex: { n: 'ไทแรนโนซอรัสไซบอร์ก', hp: 42, ac: 13, atk: 5, dmg: [2, 6, 0], boss: true, d: 'huge tyrannosaurus with alien cyborg armor plates and a glowing implant' },
+  b_clock: { n: 'แมงมุมจักรกลของด็อกเตอร์เฟือง', hp: 38, ac: 13, atk: 4, dmg: [2, 6, 1], boss: true, d: 'giant brass clockwork spider machine piloted by a mad inventor' },
 };
 
 // ร่าง GM: สไตล์การเล่า (ส่งให้ AI เป็นภาษาอังกฤษ)
@@ -101,9 +131,40 @@ export const SEEDS = {
     s: 'A magic pearl lets the party breathe underwater to explore a sunken ancient city. The sea-folk say the naga king guarding the city has stolen the moon reflection, and the tides have gone wrong. Recover it.' },
   fair: { n: 'งานวัดผีสิงตอนตีสาม', img: 's_fair', th: 'ตื่นมาตอนตีสามกลางงานวัดที่ควรปิดไปแล้ว ชิงช้าสวรรค์หมุนเอง ร้านขายของแลกด้วย “ความทรงจำ” เดินออกทางไหนก็วนกลับมาที่เดิม • ภารกิจ: หานายโรงผีแล้วทำลายวงวนก่อนฟ้าสาง • เจอ: ผีโคมลอย หุ่นกระบอกผีสิง ผีกระสือ • บอส: นายโรงผีแห่งงานวัด', pool: ['lantern', 'puppet', 'krasue', 'skeleton', 'wisp'], boss: 'b_ringmaster', look: 'haunted Thai temple fair at 3 a.m., strings of coloured bulbs, empty stalls, ferris wheel, eerie mist', tone: 'creepy uncanny horror; builds dread slowly with sounds, smells and things half-seen in the haunted fair, absolutely no jokes',
     s: 'The party wakes at 3 a.m. inside a village temple fair that should be closed. Rides spin by themselves, stalls sell strange things for "a memory", and the exits loop back. Find the ghost ringmaster and break the loop before sunrise.' },
+  frost: { n: 'หุบเขาน้ำแข็งกับมังกรหลับ', img: 's_frost', pool: ['yeti', 'icewraith', 'frostgob', 'wolf'], boss: 'b_frost', look: 'snowy northern mountain valley with a wooden viking-style village, pine trees, frozen waterfall and an ice cave, aurora in the sky', tone: 'epic Nordic saga; biting cold, lonely snowfields, brave oaths and campfire warmth, sparse dry humour',
+    s: 'A northern village is trapped in an endless winter. Legend says an ancient frost dragon wakes when its heart-crystal is stolen — and someone stole it. Goal: cross the frozen valley, find who took the crystal, and face the dragon in its ice cave.' },
+  vamp: { n: 'คฤหาสน์แวมไพร์คืนจันทร์สีเลือด', img: 's_vamp', pool: ['bat', 'ghoul', 'gargoyle', 'skeleton'], boss: 'b_vamp', look: 'gothic vampire mansion on a cliff under a huge blood-red moon, candlelit halls, portraits, crypts, thorny rose garden', tone: 'gothic horror with elegant menace; candlelight, old portraits, aristocratic dark wit, creeping dread',
+    s: 'The party is invited to a grand masquerade at a gothic mansion under a blood-red moon. Guests keep vanishing between dances. Goal: uncover the host\'s secret before dawn — the host is a vampire count who wants one of the heroes as his heir.' },
+  desert: { n: 'พีระมิดต้องสาปใต้ผืนทราย', img: 's_desert', pool: ['mummy', 'scorpion', 'jackal', 'cobra'], boss: 'b_pharaoh', look: 'endless golden desert dunes, a half-buried ancient pyramid, torch-lit tomb corridors with hieroglyphs, traps and treasure', tone: 'pulpy treasure-hunt adventure; booby traps, ancient puzzles, rival treasure hunters, witty banter and narrow escapes',
+    s: 'A sandstorm uncovered a pyramid that was lost for a thousand years. Rival treasure hunters are already inside, and they woke something. Goal: get through the trapped tomb, find the pharaoh\'s seal, and put the cursed pharaoh back to sleep.' },
+  tower: { n: 'หอคอยพ่อมดกลับหัว', img: 's_tower', pool: ['imp', 'book', 'slime', 'armor'], boss: 'b_wizard', look: 'whimsical upside-down wizard tower floating in the sky, stairs on the ceiling, floating books and potions, magical chaos, starry purple light', tone: 'whimsical comic fantasy; absurd magic, talking objects, silly puzzles, lots of jokes and chaos',
+    s: 'A famous wizard\'s tower suddenly flipped upside down and now floats over the town, raining spells. The wizard is missing and his shadow escaped from a magic mirror. Goal: climb (down) the tower, fix the magic, and defeat the evil reflection.' },
+  mushroom: { n: 'ป่าเห็ดเรืองแสงของราชินีสปอร์', img: 's_mushroom', pool: ['sporeling', 'spider', 'pixie', 'wolf'], boss: 'b_spore', look: 'enchanted forest of giant glowing mushrooms at night, floating spores like stars, fairy lights, twisted roots, misty blue and pink glow', tone: 'dreamy fairy tale with a creepy edge; riddles, tricky fae bargains, beauty that hides danger',
+    s: 'People from nearby villages walk into the glowing mushroom forest in their sleep and never come back. Fairies whisper that the Spore Queen is growing a kingdom of sleepers. Goal: follow the sleepwalkers, bargain with the tricky fae, and wake everyone by defeating the queen.' },
+  dino: { n: 'เกาะไดโนเสาร์กับยานต่างดาว', img: 's_dino', pool: ['raptor', 'drone', 'lizard'], boss: 'b_rex', look: 'prehistoric jungle island with volcano, giant ferns and dinosaurs, a crashed silver alien spaceship smoking in the trees', tone: 'pulpy B-movie action adventure; roaring dinosaurs, weird alien tech, big set pieces, over-the-top fun',
+    s: 'The party\'s ship wrecks on an island where dinosaurs still live — and an alien spaceship has crashed in the jungle. The aliens are turning dinosaurs into cyborgs. Goal: survive the jungle, reach the crashed ship, and stop the cyborg tyrant before it leaves the island.' },
+  clock: { n: 'เมืองหมอกกับปริศนาหุ่นไขลาน', img: 's_clock', pool: ['automaton', 'thug', 'rat'], boss: 'b_clock', look: 'foggy Victorian steampunk city at night, gas lamps, brass gears, airships, narrow cobbled alleys and a giant clock tower', tone: 'steampunk detective mystery; fog, clues, suspicious gentlemen, clever deductions, clanking machines, a bit of noir',
+    s: 'In a foggy steampunk city, the great clock tower keeps stopping and each time a famous inventor disappears. Clockwork soldiers patrol the alleys at night. Goal: follow the clues, find the kidnapped inventors, and stop the mad Doctor Gear and his giant clockwork spider.' },
 };
 
 // จุดหักมุมสุ่มต่อเกม — ให้ GM สอดแทรก ทำให้แต่ละรอบไม่ซ้ำ
+// ข้อมูลแสดงในล็อบบี้: แนว ความยาก เนื้อเรื่องย่อ ภารกิจ และ 3 ด่าน (GM ใช้ด่านเป็นแนวเล่าด้วย)
+export const SEED_INFO = {
+  temple: { tag: 'ตำนานไทย • ลึกลับ', diff: 2, hook: 'วัดเก่ากลางป่าหิมพานต์ ชาวบ้านลือว่ารุกขเทวดาผู้เฝ้าป่าคลุ้มคลั่ง ใครเข้าป่าไม่ได้กลับออกมา', goal: 'ฝ่าเข้าไปถึงศาลชั้นใน หาสาเหตุ แล้วถอนคำสาป', stages: ['ชายป่าหิมพานต์ หมอกหนา มีเสียงหอนในความมืด', 'วัดร้างกับเจดีย์พัง ร่องรอยพิธีกรรม', 'ศาลชั้นในใต้ต้นไทรยักษ์'] },
+  sky: { tag: 'ปล้นชิง • สนุกสดใส', diff: 1, hook: 'คริสตัลที่ทำให้เกาะลอยฟ้าถูกขโมยไปกลางงานลอยโคม เกาะเริ่มจมลงทีละเกาะ', goal: 'ไล่ล่าหัวขโมยข้ามเรือข้ามเกาะ ชิงคริสตัลคืน', stages: ['ตลาดน้ำกลางงานลอยโคม ขโมยหนีไปต่อหน้า', 'ไล่กวดบนสะพานเชือกและเรือลอยฟ้า', 'เรือธงของราชันย์โจรเมฆากลางพายุ'] },
+  mine: { tag: 'สืบสวน • อึดอัดในความมืด', diff: 2, hook: 'เมืองเหมืองของคนแคระเงียบผิดปกติ เครื่องมือตกเกลื่อน คนหายหมด และมีเสียงขุดอยู่ใต้ดินลึก', goal: 'ตามหาคนงานที่หายไป แล้วหยุดสิ่งที่อยู่ข้างล่าง', stages: ['เมืองเหมืองร้าง ประตูเปิดค้าง', 'อุโมงค์ลึกกับรางรถเข็น เสียงขุดใกล้เข้ามา', 'โพรงยักษ์ใต้โลก รังของหนอนหิน'] },
+  ship: { tag: 'ฆาตกรรมปริศนา • พายุ', diff: 1, hook: 'เรือสินค้าติดพายุเวทมนตร์ ทุกคืนลูกเรือที่จมน้ำตายปีนขึ้นมาบนดาดฟ้า และผู้โดยสารคนหนึ่งคือแม่มดทะเลปลอมตัว', goal: 'เอาตัวรอดและหาตัวแม่มดก่อนเรือจม', stages: ['ดาดฟ้ากลางพายุ ผีลูกเรือปีนขึ้นมา', 'ห้องโดยสาร สืบหาว่าใครคือแม่มด', 'ศึกกลางพายุบนเสากระโดงเรือ'] },
+  sunken: { tag: 'ตำนานไทย • มหากาพย์', diff: 3, hook: 'ไข่มุกวิเศษทำให้หายใจใต้น้ำได้ ลงไปเมืองโบราณที่จมอยู่ก้นทะเล พญานาคขโมยเงาจันทร์ไป น้ำขึ้นน้ำลงผิดเพี้ยน', goal: 'ชิงเงาจันทร์คืน', stages: ['ดำลงสู่แนวปะการังและซากเรือ', 'เมืองทองคำใต้สมุทร มนุษย์ปลาเฝ้าประตู', 'วังพญานาคราช'] },
+  fair: { tag: 'สยองขวัญ • ห้ามขำ', diff: 2, hook: 'ตื่นมาตอนตีสามกลางงานวัดที่ควรปิดไปแล้ว ชิงช้าสวรรค์หมุนเอง ร้านค้าแลกของด้วยความทรงจำ เดินไปทางไหนก็วนกลับที่เดิม', goal: 'หานายโรงผีแล้วทำลายวงวนก่อนฟ้าสาง', stages: ['ซุ้มงานวัดร้าง ไฟกะพริบ เสียงเพลงเพี้ยน', 'โรงหุ่นกระบอกกับชิงช้าสวรรค์ผีสิง', 'เวทีลิเกของนายโรงผี'] },
+  frost: { tag: 'ไวกิ้ง • มหากาพย์หิมะ', diff: 3, hook: 'หมู่บ้านทางเหนือติดอยู่ในฤดูหนาวไม่รู้จบ ตำนานว่ามังกรน้ำแข็งจะตื่นเมื่อผลึกหัวใจถูกขโมย และมีคนขโมยไปแล้ว', goal: 'ข้ามหุบเขาน้ำแข็ง หาคนขโมยผลึก แล้วเผชิญมังกรในถ้ำน้ำแข็ง', stages: ['หมู่บ้านไวกิ้งกลางพายุหิมะ ก็อบลินบุกปล้น', 'ทุ่งหิมะกับน้ำตกเยือกแข็ง รอยเท้ายักษ์', 'ถ้ำน้ำแข็งของมังกรโบราณ'] },
+  vamp: { tag: 'โกธิกสยอง • หรูหราน่ากลัว', diff: 1, hook: 'ได้รับเชิญไปงานเต้นรำสวมหน้ากากที่คฤหาสน์บนหน้าผา ใต้พระจันทร์สีเลือด แขกหายไปทีละคนระหว่างเพลง', goal: 'เปิดโปงความลับของเจ้าภาพก่อนรุ่งสาง', stages: ['ห้องบอลรูมกับแขกสวมหน้ากาก', 'ห้องสมุดลับกับสุสานใต้คฤหาสน์', 'หอคอยใต้จันทร์สีเลือด ห้องของท่านเคานต์'] },
+  desert: { tag: 'ล่าสมบัติ • กับดักเพียบ', diff: 2, hook: 'พายุทรายเปิดเผยพีระมิดที่หายไปพันปี นักล่าสมบัติคู่แข่งเข้าไปก่อนแล้ว และปลุกบางอย่างขึ้นมา', goal: 'ผ่านสุสานที่เต็มไปด้วยกับดัก หาตราฟาโรห์ แล้วทำให้ฟาโรห์หลับไปอีกครั้ง', stages: ['ทะเลทรายกับค่ายนักล่าสมบัติคู่แข่ง', 'ทางเดินในพีระมิด กับดักและอักษรภาพ', 'ห้องเก็บพระศพของฟาโรห์'] },
+  tower: { tag: 'เวทมนตร์ป่วน • ฮาที่สุด', diff: 1, hook: 'หอคอยพ่อมดชื่อดังพลิกกลับหัวลอยอยู่เหนือเมือง โปรยคาถามั่วไปทั่ว พ่อมดหายตัว และเงาของเขาหลุดออกมาจากกระจก', goal: 'ไต่ (ลง) หอคอย ซ่อมเวทมนตร์ แล้วปราบเงาชั่วร้าย', stages: ['ห้องโถงกลับหัว บันไดอยู่บนเพดาน', 'ห้องสมุดเวทกับห้องทดลองยาพิษ', 'ห้องกระจกวิเศษที่ยอด (หรือก้น) หอคอย'] },
+  mushroom: { tag: 'เทพนิยาย • สวยแต่อันตราย', diff: 1, hook: 'ชาวบ้านละเมอเดินเข้าป่าเห็ดเรืองแสงแล้วไม่กลับมา ภูตกระซิบว่าราชินีสปอร์กำลังสร้างอาณาจักรของคนหลับ', goal: 'ตามคนละเมอ ต่อรองกับภูตเจ้าเล่ห์ แล้วปลุกทุกคนด้วยการปราบราชินี', stages: ['ชายป่าเห็ดยามค่ำ คนละเมอเดินเป็นแถว', 'หมู่บ้านภูตจิ๋วกับข้อเสนอแปลก ๆ', 'วังเห็ดยักษ์ของราชินีสปอร์'] },
+  dino: { tag: 'แอ็กชันมันส์ • ไดโนเสาร์ + เอเลี่ยน', diff: 3, hook: 'เรือแตกติดเกาะที่ไดโนเสาร์ยังมีชีวิต และมียานต่างดาวตกอยู่กลางป่า เอเลี่ยนกำลังแปลงไดโนเสาร์เป็นไซบอร์ก', goal: 'เอาตัวรอดในป่า ไปถึงยานที่ตก แล้วหยุดทีเร็กซ์ไซบอร์กก่อนมันออกจากเกาะ', stages: ['ชายหาดกับป่าเฟิร์นยักษ์ แรปเตอร์ล่าเป็นฝูง', 'หมู่บ้านมนุษย์กิ้งก่ากับซากหุ่นต่างดาว', 'ซากยานอวกาศข้างภูเขาไฟ'] },
+  clock: { tag: 'สตีมพังก์ • นักสืบ', diff: 2, hook: 'เมืองหมอกที่หอนาฬิกายักษ์หยุดเดินเป็นระยะ และทุกครั้งจะมีนักประดิษฐ์ชื่อดังหายตัวไป หุ่นไขลานเดินตรวจตรอกยามค่ำ', goal: 'ตามเบาะแส หานักประดิษฐ์ที่ถูกลักพาตัว แล้วหยุดด็อกเตอร์เฟืองกับแมงมุมจักรกล', stages: ['ตรอกหมอกกับร้านเหล้าของพวกนักเลง', 'ท่อระบายน้ำและโรงงานลับ', 'ภายในหอนาฬิกายักษ์'] },
+};
+
 export const TWISTS = [
   'One friendly NPC the party meets early is secretly helping the villain.',
   'A talking animal companion wants to join the party and has a hidden secret.',

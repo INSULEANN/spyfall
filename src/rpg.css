@@ -289,3 +289,112 @@ html[data-rpg="fair"] { --rpg-bg: url(/rpg/s_fair.webp); --display: 'Sriracha', 
   .asheet.full .rpg-free textarea { font-size: 18px; }
   .asheet.full .rpg-opts button { font-size: 15px; padding: 7px 12px; }
 }
+
+/* ===== แมพใหม่ v2.29 ===== */
+/* หุบเขาน้ำแข็ง: ฟ้าน้ำแข็ง ขาวหิมะ แสงออโรร่า */
+html[data-rpg="frost"] { --rpg-bg: url(/rpg/s_frost.webp); --display: 'Chonburi', serif; --display-weight: 400; --rpg-story: 'Pridi', serif;
+  --bg: #071019; --panel: #0e1c2af0; --inset: #0a1620; --chip: #18304a; --glow: #1e4a6a;
+  --text: #eef7ff; --soft: #cfe3f2; --muted: #93adc2; --dim: #61798d;
+  --accent: #7fd6ff; --accent-hi: #bdeaff; --accent-2: #8af0c8; --on-accent: #06202c; --hero-1: #08131d; --hero-2: #1b3a55; --hero-3: #2e6a6a; }
+/* คฤหาสน์แวมไพร์: ดำ ไวน์แดง ทองเก่า */
+html[data-rpg="vamp"] { --rpg-bg: url(/rpg/s_vamp.webp); --display: 'Trirong', serif; --display-weight: 800; --rpg-story: 'Trirong', serif;
+  --bg: #0c0507; --panel: #1b0b10f0; --inset: #13070b; --chip: #2e1018; --glow: #551426;
+  --text: #f8ecee; --soft: #e6c9cf; --muted: #b38f97; --dim: #7a5a62;
+  --accent: #d4384f; --accent-hi: #f0788a; --accent-2: #c9a45a; --on-accent: #1e0408; --hero-1: #12060a; --hero-2: #3a0c18; --hero-3: #5a4a20; }
+/* พีระมิด: ทรายทอง ฟ้าลาพิส */
+html[data-rpg="desert"] { --rpg-bg: url(/rpg/s_desert.webp); --display: 'Chonburi', serif; --display-weight: 400; --rpg-story: 'Pridi', serif;
+  --bg: #140d05; --panel: #22170bf0; --inset: #1a1208; --chip: #3a2812; --glow: #5a3a12;
+  --text: #fff6e6; --soft: #f0dcb8; --muted: #c2a57c; --dim: #8a7050;
+  --accent: #f2b33d; --accent-hi: #ffd47a; --accent-2: #3a7bd5; --on-accent: #241604; --hero-1: #160e06; --hero-2: #4a3010; --hero-3: #1d3e6e; }
+/* หอคอยพ่อมด: ม่วงดาว ชมพูเวทมนตร์ */
+html[data-rpg="tower"] { --rpg-bg: url(/rpg/s_tower.webp); --display: 'Mali', sans-serif; --display-weight: 700; --rpg-story: 'Mali', sans-serif;
+  --bg: #0f0a1e; --panel: #1b1236f0; --inset: #140d2a; --chip: #2c1f55; --glow: #4a2f8f;
+  --text: #f6f0ff; --soft: #ddd0f5; --muted: #aa9ccb; --dim: #776a99;
+  --accent: #c27dff; --accent-hi: #e0b8ff; --accent-2: #ff7ac6; --on-accent: #1a0830; --hero-1: #120a26; --hero-2: #3a2470; --hero-3: #7a2a6a; }
+/* ป่าเห็ดเรืองแสง: น้ำเงินกลางคืน ชมพู ฟ้าเรือง */
+html[data-rpg="mushroom"] { --rpg-bg: url(/rpg/s_mushroom.webp); --display: 'Sriracha', cursive; --display-weight: 400; --rpg-story: 'Mali', sans-serif;
+  --bg: #070d1a; --panel: #0f1830f0; --inset: #0a1224; --chip: #1a2a50; --glow: #2a3a80;
+  --text: #f0f6ff; --soft: #d2e0f5; --muted: #9aaecb; --dim: #66789a;
+  --accent: #6ef0d8; --accent-hi: #b0fff0; --accent-2: #ff8ad8; --on-accent: #052420; --hero-1: #08101e; --hero-2: #1a2a5a; --hero-3: #6a2a6a; }
+/* เกาะไดโนเสาร์: เขียวป่า ส้มลาวา เงินเอเลี่ยน */
+html[data-rpg="dino"] { --rpg-bg: url(/rpg/s_dino.webp); --display: 'Chakra Petch', sans-serif; --display-weight: 700; --rpg-story: 'Prompt', sans-serif;
+  --bg: #08110a; --panel: #102014f0; --inset: #0b180e; --chip: #1c3622; --glow: #2a5a30;
+  --text: #f0faee; --soft: #d0e8cc; --muted: #98b894; --dim: #66825f;
+  --accent: #ff7a2f; --accent-hi: #ffad7a; --accent-2: #4ee0ff; --on-accent: #2a0e02; --hero-1: #0a160c; --hero-2: #224a26; --hero-3: #6a3a12; }
+/* เมืองหมอกสตีมพังก์: ทองเหลือง น้ำตาล ไฟแก๊ส */
+html[data-rpg="clock"] { --rpg-bg: url(/rpg/s_clock.webp); --display: 'Chakra Petch', sans-serif; --display-weight: 700; --rpg-story: 'Trirong', serif;
+  --bg: #0d0b09; --panel: #1b1712f0; --inset: #13100c; --chip: #2e271c; --glow: #4a3a1c;
+  --text: #f5efe4; --soft: #e0d4c0; --muted: #ada08a; --dim: #786c58;
+  --accent: #d9a441; --accent-hi: #f2c87a; --accent-2: #6fb7a8; --on-accent: #201604; --hero-1: #120f0b; --hero-2: #3a2e1a; --hero-3: #2a4a44; }
+
+/* ===== ล็อบบี้แมพ (เน้นคอม: ซ้ายรายการแมพ ขวารายละเอียด) ===== */
+.rpg-lobby2 { display: flex; flex-direction: column; gap: 14px; }
+.rpg-maps-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; } .rpg-maps-h b { font-size: 18px; } .rpg-maps-h small { color: var(--muted); }
+.rpg-mapgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.rpg-map { position: relative; display: flex; flex-direction: column; gap: 3px; padding: 6px; border-radius: 14px; background: var(--panel); border: 2px solid var(--chip); color: var(--text); text-align: left; transition: transform .12s, border-color .12s; }
+.rpg-map:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.rpg-map img, .rpg-map-q { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px; }
+.rpg-map-q { display: grid; place-items: center; font-size: 40px; background: var(--inset); }
+.rpg-map b { font-size: 14px; line-height: 1.3; } .rpg-map small { color: var(--muted); font-size: 12px; }
+.rpg-map.peek { border-color: var(--soft); }
+.rpg-map.on { border-color: var(--accent); box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent); }
+.rpg-map-pin { position: absolute; top: 10px; left: 10px; font-style: normal; font-size: 12px; font-weight: 700; background: var(--accent); color: var(--on-accent); border-radius: 99px; padding: 2px 8px; }
+.rpg-mi { border-radius: 16px; overflow: hidden; background: var(--panel); border: 1px solid var(--chip); animation: rpgIn .3s ease-out; }
+.rpg-mi-cover { aspect-ratio: 16 / 8; background: center / cover; display: flex; align-items: flex-end; }
+.rpg-mi-cover > div { width: 100%; padding: 40px 16px 12px; background: linear-gradient(transparent, #000c 65%); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.rpg-mi-cover h3 { width: 100%; margin: 0; font-family: var(--display); font-size: 26px; color: #fff; text-shadow: 0 2px 6px #000; }
+.rpg-mi-cover span { color: #eee; font-size: 14px; }
+.rpg-diff { font-size: 12.5px !important; padding: 2px 9px; border-radius: 99px; background: #ffffff22; } .rpg-diff.d1 { color: #9ff0b0 !important; } .rpg-diff.d3 { color: #ffb0a0 !important; }
+.rpg-diff.on { background: var(--accent); color: var(--on-accent) !important; font-weight: 700; }
+.rpg-mi-b { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.rpg-mi-b h3 { margin: 0; } .rpg-mi-b h4 { margin: 0 0 4px; font-size: 14.5px; color: var(--accent); }
+.rpg-mi-b p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--soft); }
+.rpg-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rpg-stages li { display: flex; gap: 10px; align-items: center; background: var(--inset); border-radius: 10px; padding: 7px 10px; font-size: 14.5px; }
+.rpg-stages li b { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--chip); color: var(--accent); }
+.rpg-stages li.boss { border: 1px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+.rpg-mi-foes { display: flex; flex-wrap: wrap; gap: 8px; }
+.rpg-mi-foes span { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 78px; text-align: center; font-size: 12px; color: var(--soft); }
+.rpg-mi-foes img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; border: 1px solid var(--chip); }
+.rpg-mi-foes .boss { width: 96px; } .rpg-mi-foes .boss img { width: 84px; height: 84px; border: 2px solid var(--accent); }
+.rpg-mi-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 6px; } .rpg-mi-thumbs img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; }
+.rpg-mi-note { color: var(--muted); }
+.rpg-mi-set { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+@media (min-width: 1000px) {
+  .rpg-lobby2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 0.9fr); gap: 20px; align-items: start; }
+  .rpg-mapinfo { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 8px; }
+}
+
+/* เนื้อเรื่อง: เบาะแส การเดินทาง ใจบอส */
+.rpg-e.clue { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+.rpg-e.clue small, .rpg-clues small { color: var(--muted); }
+.rpg-e.move { color: var(--soft); font-size: 14.5px; text-align: center; padding: 4px; }
+.rpg-clues { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--chip); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.rpg-will { color: #ffd27a; letter-spacing: 1px; }
+.rpg-mi-npcs { display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; color: var(--soft); }
+
+/* แผนที่ + ความสัมพันธ์ NPC */
+.rpg-story { display: grid; gap: 8px; }
+@media (min-width: 1000px) { .rpg-story { grid-template-columns: 1.2fr 1fr; align-items: start; } .rpg-story > .rpg-clues { grid-column: 1 / -1; } }
+.rpg-map-box, .rpg-rels { display: flex; flex-direction: column; gap: 4px; background: var(--panel); border: 1px solid var(--chip); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.rpg-map-box small, .rpg-rels small { color: var(--muted); }
+.rpg-mapsvg { width: 100%; max-height: 240px; }
+.rpg-mapsvg line { stroke: var(--muted); stroke-width: 3; stroke-dasharray: 6 6; opacity: .7; }
+.rpg-mapsvg circle { fill: var(--inset); stroke: var(--soft); stroke-width: 2.5; }
+.rpg-mapsvg .seen circle { fill: var(--chip); }
+.rpg-mapsvg .new circle { stroke-dasharray: 4 3; }
+.rpg-mapsvg .here circle { fill: var(--accent); stroke: var(--accent-hi); animation: rpgPulse 1.6s infinite; }
+.rpg-mapsvg .ic { font-size: 14px; } .rpg-mapsvg .lb { font-size: 13px; fill: var(--text); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.rpg-e.rel { font-size: 14.5px; padding: 6px 10px; border-radius: 10px; background: var(--panel); border-left: 3px solid var(--muted); }
+.rpg-e.rel.up { border-left-color: #6fd38f; } .rpg-e.rel.down { border-left-color: #ff6b6b; } .rpg-e.rel small { color: var(--muted); }
+/* นาฬิกาหายนะ + ความอันตราย */
+.rpg-doom { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; font-size: 13px; color: #ffe2b8; }
+.rpg-doom .pips { display: inline-flex; gap: 3px; }
+.rpg-doom .pips b { width: 18px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; position: relative; }
+.rpg-doom .pips b.on { background: #ff6a4d; }
+.rpg-doom .pips b.next::after { content: ''; position: absolute; inset: 0; width: var(--p, 0%); background: #ffb04d; }
+.rpg-doom.s3 span { color: #ff8f7a; font-weight: 700; }
+.rpg-doom small { color: #e6dcff; }
+.rpg-e.doom { border-left: 3px solid #ff6a4d; background: rgba(255,106,77,.08); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.rpg-e-sub { display: block; color: var(--muted); margin-top: 2px; }
+.rpg-grey { background: rgba(140,140,150,.15); border: 1px dashed #9a9aa8; border-radius: 12px; padding: 8px 12px; font-size: 14px; }

@@ -6,10 +6,11 @@ import { ref, runTransaction, get } from 'firebase/database';
 import { RotateCcw, Send, SkipForward } from 'lucide-react';
 import { play as sfx } from './sfx.js';
 import { Avatar, WhoDone, Outcome, SecH, TimerRing, ActionSheet, Leaderboard } from './ui.jsx';
-import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art, RACES, RACE_IDS, BACKGROUNDS, BG_IDS, BG_BONUS, STAT_MIN, STAT_MAX, BUILD_TXT, CREATE_MS } from './rpg/data.js';
+import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, SEED_INFO, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art, RACES, RACE_IDS, BACKGROUNDS, BG_IDS, BG_BONUS, STAT_MIN, STAT_MAX, BUILD_TXT, CREATE_MS } from './rpg/data.js';
 import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgCname, rpgBuild, rpgPort, finalStats, validStats, raceStat, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg } from './rpg/engine.js';
-import { parseActions, narrate, summarize, translateLooks, RPG_API } from './rpg/ai.js';
+import { parseActions, narrate, summarize, translateLooks, verifyClues, RPG_API } from './rpg/ai.js';
 import { makePic, makePortrait, clearPics, loadPic } from './rpg/livepic.js';
+import { STORY, CLUE_FX, LINKS, MAP_XY, relOf, storyOf, doomStage, DOOM_AT, DANGER, GREY_TH } from './rpg/story.js';
 import { babble, rpgSfx, playDiceLog, startAmbient, stopAmbient } from './rpg/sound.js';
 import './rpg.css';
 
@@ -52,22 +53,51 @@ function useRpgTheme(seed) {
 
 export function RpgLobby({ db, roomCode, room, isHost, sound }) {
   const set = room.settings?.rpg || {};
-  useRpgTheme(set.seed);
+  const [peek, setPeek] = useState(null); // ดูรายละเอียดแมพอื่น (ไม่เปลี่ยนที่หัวห้องเลือก)
+  const show = peek || set.seed || null;
+  useRpgTheme(show);
   const save = patch => runTransaction(ref(db, `rooms/${roomCode}/settings/rpg`), c => ({ ...(c || {}), ...patch })).catch(() => {});
-  const pick = (k, v) => { sfx(sound, 'select'); save({ [k]: v }); };
-  return <div className="rpg-lobby">
-    <label>📖 เรื่องที่จะผจญภัย {isHost ? '' : '(หัวหน้าห้องเลือก)'}</label>
-    <div className="rpg-pickrow">
-      <button type="button" className={'rpg-pk' + (!set.seed ? ' on' : '')} disabled={!isHost} onClick={() => pick('seed', null)}><span className="rpg-pk-q">🎲</span><b>สุ่มเรื่อง</b></button>
-      {Object.entries(SEEDS).map(([k, s]) => <button key={k} type="button" className={'rpg-pk' + (set.seed === k ? ' on' : '')} disabled={!isHost} onClick={() => pick('seed', k)}><img src={art(s.img)} alt="" loading="lazy" /><b>{s.n}</b></button>)}
+  const pick = k => { sfx(sound, 'select'); setPeek(null); if (isHost) save({ seed: k }); else setPeek(k); };
+  return <div className="rpg-lobby2">
+    <div className="rpg-maps">
+      <div className="rpg-maps-h"><b>🗺️ เลือกแมพผจญภัย</b><small>{isHost ? 'แตะเพื่อเลือก' : 'หัวหน้าห้องเป็นคนเลือก • แตะเพื่อดูรายละเอียด'}</small></div>
+      <div className="rpg-mapgrid">
+        <button type="button" className={'rpg-map rand' + (!set.seed ? ' on' : '') + (show === null ? ' peek' : '')} onClick={() => pick(null)}>
+          <span className="rpg-map-q">🎲</span><b>สุ่มแมพ</b><small>ลุ้นกันตอนเริ่ม</small></button>
+        {Object.entries(SEEDS).map(([k, S]) => { const I = SEED_INFO[k] || {};
+          return <button key={k} type="button" className={'rpg-map' + (set.seed === k ? ' on' : '') + (show === k ? ' peek' : '')} onClick={() => pick(k)}>
+            <img src={art(S.img)} alt="" loading="lazy" />{set.seed === k && <i className="rpg-map-pin">✓ เลือกแล้ว</i>}
+            <b>{S.n}</b><small>{I.tag}</small></button>; })}
+      </div>
     </div>
-    <p className="rpg-desc">{set.seed && SEEDS[set.seed] ? <><b>📖 {SEEDS[set.seed].n}</b>{SEEDS[set.seed].th}</> : <><b>🎲 สุ่มเรื่อง</b>ระบบจะสุ่ม 1 ใน {Object.keys(SEEDS).length} เรื่องตอนเริ่มเกม ลุ้นกันว่าจะได้ไปผจญภัยที่ไหน</>}</p>
-    <label>⏱️ เวลาคิดแอ็กชันต่อรอบ</label>
-    <select value={set.act || 90} disabled={!isHost} onChange={e => save({ act: +e.target.value })}>
-      {[60, 90, 120, 180].map(s => <option key={s} value={s}>{s} วินาที</option>)}
-      <option value={-1}>ไม่จำกัด (รอจนทุกคนส่ง)</option>
-    </select>
-    {!RPG_API && <div className="warn">⚠️ ยังไม่ได้ตั้งเซิร์ฟเวอร์ AI — GM จะเล่าแบบสั้น ๆ แทน</div>}
+    <div className="rpg-mapinfo">
+      {show && SEEDS[show] ? <MapInfo k={show} chosen={set.seed === show} /> : <div className="rpg-mi rand"><div className="rpg-mi-b"><h3>🎲 สุ่มแมพ</h3>
+        <p>ระบบจะสุ่ม 1 ใน {Object.keys(SEEDS).length} แมพตอนเริ่มเกม ไม่มีใครรู้ว่าจะได้ไปไหน</p>
+        <div className="rpg-mi-thumbs">{Object.values(SEEDS).map(S => <img key={S.img} src={art(S.img)} alt="" title={S.n} loading="lazy" />)}</div></div></div>}
+      {peek && peek !== set.seed && <small className="rpg-mi-note">👀 กำลังดูอยู่เฉย ๆ — แมพที่เลือกคือ {set.seed ? SEEDS[set.seed]?.n : 'สุ่มแมพ'}</small>}
+      <div className="rpg-mi-set"><label>⏱️ เวลาคิดแอ็กชันต่อรอบ</label>
+        <select value={set.act || 90} disabled={!isHost} onChange={e => save({ act: +e.target.value })}>
+          {[60, 90, 120, 180].map(s => <option key={s} value={s}>{s} วินาที</option>)}
+          <option value={-1}>ไม่จำกัด (รอจนทุกคนส่ง)</option>
+        </select></div>
+      {!RPG_API && <div className="warn">⚠️ ยังไม่ได้ตั้งเซิร์ฟเวอร์ AI — GM จะเล่าแบบสั้น ๆ แทน</div>}
+    </div>
+  </div>;
+}
+const DIFF = ['', 'ง่าย', 'ปานกลาง', 'ยาก'];
+function MapInfo({ k, chosen }) {
+  const S = SEEDS[k]; const I = SEED_INFO[k] || {}; const B = MONSTERS[S.boss];
+  return <div className="rpg-mi" key={k}>
+    <div className="rpg-mi-cover" style={{ backgroundImage: `url(${art(S.img)})` }}><div><h3>{S.n}</h3><span>{I.tag}</span>
+      {I.diff ? <span className={'rpg-diff d' + I.diff}>{'★'.repeat(I.diff)}{'☆'.repeat(3 - I.diff)} {DIFF[I.diff]}</span> : null}{chosen && <span className="rpg-diff on">✓ แมพที่เลือก</span>}</div></div>
+    <div className="rpg-mi-b">
+      <section><h4>📖 เนื้อเรื่อง</h4><p>{I.hook}</p></section>
+      <section><h4>🎯 ภารกิจ</h4><p>{I.goal}</p></section>
+      {STORY[k] && <section><h4>👥 คนที่อาจได้พบ</h4><div className="rpg-mi-npcs">{Object.values(STORY[k].npcs).map(n => <span key={n.n}><b>{n.n}</b> — {n.pub}</span>)}</div></section>}
+      <section><h4>🗺️ แผนที่</h4><p>ไม่มีใครรู้เส้นทาง — ต้องเดินสำรวจ คุยกับผู้คน และหาเบาะแสเอง • บอสคุยได้: ทำให้ใจอ่อนหรือด่าจนหมดใจสู้ก็ได้ • ตอนจบมีหลายแบบ ขึ้นกับสิ่งที่พวกคุณค้นพบ</p></section>
+      <section><h4>👹 ศัตรูที่อาจเจอ</h4><div className="rpg-mi-foes">{S.pool.map(m => <span key={m}><img src={monImg(m)} alt="" loading="lazy" />{MONSTERS[m].n}</span>)}
+        <span className="boss"><img src={monImg(S.boss)} alt="" loading="lazy" />👑 {B.n}</span></div></section>
+    </div>
   </div>;
 }
 
@@ -128,6 +158,10 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
       if (rr.scene >= SCENES && rr.phase !== 'ending') mons.push(S0(rr).boss);
       return makePic(db, roomCode, rr, out.gm.pic, mons);
     })();
+    // ตรวจเบาะแส + ความสัมพันธ์ +1 ที่ GM เสนอ (AI ผู้ช่วยครั้งเดียว) • −1 ผ่านเลย
+    if (out.gm && rr.phase === 'narrate' && ((Array.isArray(out.gm.clues) && out.gm.clues.length) || (Array.isArray(out.gm.npcs) && out.gm.npcs.some(x => +x?.change > 0)))) {
+      const v = await verifyClues(rr, out.gm.clues, out.gm.npcs); out.gm.clues = v.clues; out.gm.npcs = v.npcs;
+    }
     const pic = await picP;
     const summary = await sumP;
     const idOfName = s => { const t = String(s || '').trim(); const ids = Object.keys(rr.chars); return ids.find(id => nm(id) === t) || ids.find(id => t && (t.includes(nm(id)) || nm(id).includes(t))) || null; };
@@ -207,10 +241,13 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
   if (res) {
     return <div className="rpg">
       <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} talk={talkOn} onTalk={toggleTalk} />
-      <Outcome art={res.win ? 'win' : 'lose'} tone={res.win ? 'good' : ''} title={res.win ? '🏆 ภารกิจสำเร็จ!' : '💀 ปาร์ตี้พ่ายแพ้…'}>{res.win ? `ปราบ ${MONSTERS[S.boss].n} ได้ใน ${r.turn} รอบ` : `ไปถึงฉาก ${r.scene}/${SCENES} ใน ${r.turn} รอบ`}</Outcome>
+      <Outcome art={res.win ? 'win' : 'lose'} tone={res.win ? 'good' : ''} title={res.ending?.th ? `${res.win ? '🏆' : '💀'} ฉากจบ: ${res.ending.th}` : res.win ? '🏆 ภารกิจสำเร็จ!' : '💀 ปาร์ตี้พ่ายแพ้…'}>{res.win ? `ปราบ ${MONSTERS[S.boss].n} ได้ใน ${r.turn} รอบ` : `ไปถึงฉาก ${r.scene}/${SCENES} ใน ${r.turn} รอบ`}</Outcome>
       {lastGm && <GmEntry e={lastGm} P={P} nameOf={nameOf} />}
       <SecH icon="🛡️">ปาร์ตี้</SecH>
       <Party r={r} av={av} nameOf={nameOf} myId={myId} />
+      {res.ending?.grey && <div className="rpg-grey">🌫️ {GREY_TH}</div>}
+      {res.ending?.npcs?.some(x => x.met) && <div className="rpg-rels"><b>👥 ชะตากรรมของผู้คน</b>{res.ending.npcs.filter(x => x.met).map(x => { const N = storyOf(r)?.npcs?.[x.id]; const [e, t] = relOf(x.v, x.dead); return <span key={x.id}>{e} <b>{N?.n}</b> <small>{t}</small></span>; })}</div>}
+      <StoryPanel r={r} />
       <SecH icon="🏅">คะแนนสะสม {res.win ? '(ชนะได้คนละ +3)' : ''}</SecH><Leaderboard players={players} scores={scores} points={res.points || {}} myId={myId} av={av} />
       <details className="rpg-full"><summary>📜 อ่านเรื่องย้อนหลัง</summary><Log r={r} P={P} nameOf={nameOf} /></details>
       {isHost ? <button className="primary wide" onClick={onBack}><RotateCcw size={17} /> กลับห้องรอแล้วผจญภัยใหม่</button> : <div className="waiting">รอหัวหน้าห้องเริ่มการผจญภัยใหม่…</div>}
@@ -236,6 +273,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     {acting && !myAlive && me && <div className="rpg-sent down">😵 คุณสลบอยู่ — รอเพื่อนใช้ยาหรือแสงรักษาช่วย</div>}
     <SecH icon="🛡️">ปาร์ตี้</SecH>
     <Party r={r} av={av} nameOf={nameOf} myId={myId} />
+    <StoryPanel r={r} />
     {isHost && r.ids.filter(id => !room.players?.[id] && !r.gone[id]).map(id => <button key={id} className="secondary" onClick={() => tx(c => kickRpg(c, id, nowRef.current))}>🚪 ตัด {nameOf(id)} ออก (หลุดไปแล้ว)</button>)}
     {isHost && (acting || (thinking && r.job && srvNow - r.job.at > 25000)) && <button className="link-btn" onClick={() => tx(c => rpgForce(c, nowRef.current))}><SkipForward size={14} /> {acting ? 'ไม่รอแล้ว ไปต่อเลย' : 'AI ค้าง — ลองใหม่'}</button>}
     <ActionSheet full open={acting && myAlive && !myAct} k={r.turn} icon="🎲" title={`รอบ ${r.turn + 1} — จะทำอะไร?`} sub={`${CLASSES[me?.cls]?.n || ''} • HP ${me?.hp}/${me?.max}`} secs={r.until ? secs(r.until - srvNow) : null} total={r.until ? r.actMs / 1000 : 0}>
@@ -325,21 +363,53 @@ function Hero({ S, P, r, amb, onAmb, talk, onTalk }) {
       {amb != null && <button type="button" className="rpg-amb" onClick={onAmb}>{amb ? '🔊 เสียงบรรยากาศ: เปิด' : '🔇 เสียงบรรยากาศ: ปิด'}</button>}
       {amb == null && <small className="rpg-mute">🔇 เสียงเว็บปิดอยู่ — เปิดที่ปุ่มลำโพงมุมขวาบน</small>}
       {onTalk && <button type="button" className="rpg-amb" onClick={onTalk}>{talk ? '🗣️ เสียงพึมพำ: เปิด' : '🔇 เสียงพึมพำ: ปิด'}</button>}
-      {r.phase !== 'create' && <small>รอบ {r.turn} • ฉาก {r.scene}/{SCENES}{r.scene === SCENES ? ' — บอส!' : ''}</small>}</div>
+      {r.phase !== 'create' && <small>รอบ {r.turn} • ฉาก {r.scene}/{SCENES}{r.scene === SCENES ? ' — บอส!' : ''}{storyOf(r)?.nodes[r.node] ? ` • 📍 ${storyOf(r).nodes[r.node].n}` : ''}</small>}
+      {r.phase !== 'create' && <Doom r={r} />}</div>
     <div className="rpg-gm"><img src={art(P.img)} alt="" /><small>{P.n}</small></div>
   </div>;
 }
 
+// นาฬิกาหายนะ + ความอันตรายของจุดที่อยู่
+function Doom({ r }) {
+  const ST = storyOf(r); if (!ST?.doom) return null; const s = doomStage(r.doom); const dg = ST.nodes[r.node]?.dg;
+  const next = DOOM_AT[s]; const prev = s ? DOOM_AT[s - 1] : 0; const p = next ? Math.round(100 * (r.doom - prev) / (next - prev)) : 100;
+  return <div className={'rpg-doom s' + s} title="นาฬิกาหายนะ: เดินทุกรอบ (ค้างที่เดิมนาน = เดินเร็วขึ้น) ยิ่งสูง บอสยิ่งแข็ง">
+    <span>{ST.doom[0]} {ST.doom[s + 1]}</span>
+    <i className="pips">{[1, 2, 3].map(k => <b key={k} className={k <= s ? 'on' : k === s + 1 ? 'next' : ''} style={k === s + 1 ? { '--p': p + '%' } : null} />)}</i>
+    {dg != null && !r.bossUp && <small>{DANGER[dg][0]} {DANGER[dg][1]}</small>}
+  </div>;
+}
 function Foes({ r }) {
   const L = liveEnemies(r); if (!L.length) return null;
   return <div className="rpg-foes">{L.map(u => { const e = r.enemies[u]; const M = MONSTERS[e.m];
-    return <div key={u} className={'rpg-foe' + (M.boss ? ' boss' : '')}><img src={monImg(e.m)} alt="" /><b>{M.boss ? '👑 ' : ''}{enemyName(r, u)}</b><Bar v={e.hp} max={e.max} cls="foe" /><small>{e.hp}/{e.max} • <Ico k="AC" />{M.ac}</small></div>; })}</div>;
+    return <div key={u} className={'rpg-foe' + (M.boss ? ' boss' : '')}><img src={monImg(e.m)} alt="" /><b>{M.boss ? '👑 ' : ''}{enemyName(r, u)}</b><Bar v={e.hp} max={e.max} cls="foe" /><small>{e.hp}/{e.max} • <Ico k="AC" />{M.ac - (e.shaken || 0)}</small>
+      {M.boss && e.will != null && <small className="rpg-will" title="คุยให้ใจอ่อน หรือด่าให้เสียขวัญ จนใจหมด = จบโดยไม่ต้องฆ่า">💬 ใจ {'●'.repeat(e.will)}{e.shaken ? ' 😰' : ''}{e.rage ? ' 😡' : ''}</small>}</div>; })}</div>;
 }
 
 function PortImg({ k, fb }) {
   const [u, setU] = useState(null);
   useEffect(() => { let on = true; setU(null); if (k && picRoom) loadPic(picRoom.db, picRoom.roomCode, k).then(x => on && setU(x)); return () => { on = false; }; }, [k]);
   return <img src={u || fb} alt="" />;
+}
+// แผนที่ (เห็นเฉพาะจุดที่รู้แล้ว) + ความสัมพันธ์กับ NPC + เบาะแส
+function StoryPanel({ r }) {
+  const ST = storyOf(r); if (!ST) return null;
+  const known = Object.keys(LINKS).filter(x => r.known?.[x] || x === r.node);
+  const edges = []; known.forEach(a => LINKS[a].forEach(b => { if (known.includes(b)) edges.push([a, b]); }));
+  const met = Object.entries(ST.npcs).filter(([, n]) => r.visited?.[n.at]);
+  const got = Object.keys(r.flags || {}).filter(k => r.flags[k] && ST.clues[k]);
+  return <div className="rpg-story">
+    <div className="rpg-map-box"><b>🗺️ แผนที่</b>{known.length < 2 ? <small>ยังไม่รู้เส้นทาง — ลองถามทางคนแถวนี้ สอดแนม หรือหาแผนที่ดู</small> :
+      <svg viewBox="0 0 405 220" className="rpg-mapsvg">
+        {edges.map(([a, b], i) => <line key={i} x1={MAP_XY[a][0]} y1={MAP_XY[a][1]} x2={MAP_XY[b][0]} y2={MAP_XY[b][1]} />)}
+        {known.map(x => { const [cx, cy] = MAP_XY[x]; const here = x === r.node; const lair = x === 'e';
+          return <g key={x} className={(here ? 'here ' : '') + (r.visited?.[x] ? 'seen' : 'new')}><circle cx={cx} cy={cy} r={here ? 17 : 13} /><text x={cx} y={cy + 5} textAnchor="middle" className="ic">{here ? '📍' : lair ? '👑' : r.visited?.[x] ? '✓' : '?'}</text>
+            <text x={cx} y={cy + (cy > 110 ? 34 : -22)} textAnchor="middle" className="lb">{ST.nodes[x].n.length > 16 ? ST.nodes[x].n.slice(0, 15) + '…' : ST.nodes[x].n}</text></g>; })}
+      </svg>}</div>
+    {met.length > 0 && <div className="rpg-rels"><b>👥 ผู้คนที่พบ</b>{met.map(([id, n]) => { const [e, t] = relOf(r.rel?.[id] || 0, r.dead?.[id]);
+      return <span key={id} title={n.pub}>{e} <b>{n.n}</b> <small>{t}</small></span>; })}</div>}
+    {got.length > 0 && <div className="rpg-clues"><b>📜 บันทึกเบาะแส</b>{got.map(k => <span key={k}>🔑 {ST.clues[k].th} <small>({CLUE_FX[k]})</small></span>)}</div>}
+  </div>;
 }
 function Party({ r, av, nameOf, myId }) {
   return <div className="rpg-party">{Object.keys(r.chars).filter(id => !r.gone[id]).map(id => { const c = r.chars[id]; const C = CLASSES[c.cls];
@@ -427,7 +497,7 @@ function GmEntry({ e, P, nameOf, typing }) {
     </div></div>;
 }
 // ป๊อปอัพเต็มจอ: เต๋าหมุน (เลขสุ่มวิ่ง) แล้วค่อยหยุดที่เลขจริง + ผล • แตะเพื่อปิด
-const ROLLED = d => d.kind === 'attack' || d.kind === 'skill' || d.kind === 'check';
+const ROLLED = d => d.kind === 'attack' || d.kind === 'skill' || d.kind === 'check' || d.kind === 'social';
 function RollPop({ e, nameOf, onClose }) {
   const list = e.list || []; const dice = list.filter(ROLLED); const other = list.filter(d => !ROLLED(d) && d.kind !== 'none');
   const SPIN = 1100, STEP = 450; const landAt = i => SPIN + i * STEP;
@@ -441,13 +511,14 @@ function RollPop({ e, nameOf, onClose }) {
     <div className={'rpg-pop-dice' + (dice.length > 2 ? ' many' : '')}>{dice.map((d, i) => {
       const landed = t >= landAt(i); const fake = 1 + Math.floor(Math.random() * 20);
       return <div key={i} className={'rpg-pop-die' + (landed ? ' landed ' + d.res : ' spin')}>
-        <b className="who">{nameOf(d.id)} {d.skill ? `✨${d.skill}` : d.kind === 'attack' ? '⚔️' : ''}</b>
+        <b className="who">{nameOf(d.id)} {d.skill ? `✨${d.skill}` : d.kind === 'attack' ? '⚔️' : d.kind === 'social' ? (d.mode === 'sway' ? '💬' : '😤') : ''}</b>
         <D20 n={landed ? d.nat : fake} res={landed ? d.res : 'FAIL'} />
         {landed ? <>
           <div className="res">{RES_TH[d.res]}</div>
           <small><Ico k={d.stat} />{STATS[d.stat]} {d.nat}{d.mod >= 0 ? '+' : ''}{d.mod} = <b>{d.tot}</b> vs {d.kind === 'check' ? 'ยาก ' : 'เกราะ '}{d.dc}</small>
           {(d.bg || d.luck) && <small>{d.bg ? '📖 ภูมิหลังช่วย +2 ' : ''}{d.luck ? '🍀 ดวงฮีโร่: ได้ทอยใหม่' : ''}</small>}
-          {d.tname && <small>→ {d.tname}{d.dmg ? <> • <b className="dmg">−{d.dmg}</b></> : ''}{d.dead ? ' 💀 ล้ม!' : ''}</small>}
+          {d.kind === 'social' ? <small>→ {d.tname} ใจเหลือ {d.will}{d.yielded ? (d.mode === 'sway' ? ' 🕊️ ใจอ่อนแล้ว!' : ' 💔 หมดใจสู้!') : ''}</small>
+            : d.tname && <small>→ {d.tname}{d.dmg ? <> • <b className="dmg">−{d.dmg}</b></> : ''}{d.dead ? ' 💀 ล้ม!' : ''}</small>}
         </> : <div className="res">กำลังทอย…</div>}
       </div>;
     })}</div>
@@ -460,6 +531,10 @@ function RollPop({ e, nameOf, onClose }) {
 function DiceEntry({ e, nameOf }) {
   return <div className="rpg-e dice">
     <div className="rpg-dice">{(e.list || []).map((d, i) => {
+      if (d.kind === 'ally') return <div key={i} className="rpg-die plain" style={{ animationDelay: i * 0.12 + 's' }}>🤝 {d.who} ช่วยฟาด {d.tname} −{d.dmg}{d.dead ? ' 💀' : ''}</div>;
+      if (d.kind === 'social') return <div key={i} className={'rpg-die ' + d.res} style={{ animationDelay: i * 0.12 + 's' }}><D20 n={d.nat} res={d.res} />
+        <div><b>{nameOf(d.id)} {d.mode === 'sway' ? '💬 เกลี้ยกล่อม' : '😤 ด่าทอ'}</b> {RES_TH[d.res]}<small>เสน่ห์ {d.nat}{d.mod >= 0 ? '+' : ''}{d.mod} = {d.tot} vs {d.dc}</small>
+          <small>→ {d.tname} ใจเหลือ {d.will}{d.yielded ? (d.mode === 'sway' ? ' 🕊️ ใจอ่อนแล้ว!' : ' 💔 หมดใจสู้!') : ''}</small></div></div>;
       if (d.kind === 'attack' || d.kind === 'skill' || d.kind === 'check') return <div key={i} className={'rpg-die ' + d.res} style={{ animationDelay: i * 0.12 + 's' }}>
         <D20 n={d.nat} res={d.res} />
         <div><b>{nameOf(d.id)} {d.skill ? `✨${d.skill}` : d.kind === 'attack' ? '⚔️' : ''}</b> {RES_TH[d.res]}
@@ -479,8 +554,16 @@ function Log({ r, P, nameOf, typeLast }) {
     if (e.k === 'gm') return <GmEntry key={key} e={e} P={P} nameOf={nameOf} typing={typeLast && i === lastGmIdx} />;
     if (e.k === 'dice') return <DiceEntry key={key} e={e} nameOf={nameOf} />;
     if (e.k === 'acts') return <div key={key} className="rpg-e acts">{(e.list || []).map(a => <span key={a.id}><b>{nameOf(a.id)}</b> {qLabel(a.q)?.e || '✍️'} {a.text || qLabel(a.q)?.n}</span>)}</div>;
-    if (e.k === 'spawn') return <div key={key} className={'rpg-e spawn' + (e.boss ? ' boss' : '')}>{e.boss ? '👑 บอสปรากฏตัว!' : '⚠️ ศัตรูโผล่มา!'} <span>{(e.list || []).map(u => r.enemies[u] ? enemyName(r, u) : '').filter(Boolean).join(', ') || '—'}</span></div>;
-    if (e.k === 'scene') return <div key={key} className="rpg-e scene"><span>ฉาก {e.n}{e.n === SCENES ? ' — ศึกสุดท้าย' : ''}</span>{e.rest?.length ? <small>🔥 พักรอบกองไฟ: ทุกคนฟื้นพลัง</small> : null}</div>;
+    if (e.k === 'spawn') return <div key={key} className={'rpg-e spawn' + (e.boss ? ' boss' : '')}>{e.boss ? '👑 บอสปรากฏตัว!' : '⚠️ ศัตรูโผล่มา!'} <span>{(e.list || []).map(u => r.enemies[u] ? enemyName(r, u) : '').filter(Boolean).join(', ') || '—'}</span>
+      {e.boss && e.doom > 0 && <small className="rpg-e-sub">{storyOf(r)?.doom?.[0]} หายนะขั้น {e.doom}/3 — บอสแข็งแกร่งขึ้น</small>}
+      {e.boss && e.warned?.length > 0 && <small className="rpg-e-sub">😠 {e.warned.map(id => storyOf(r)?.npcs?.[id]?.n || id).join(', ')} แอบไปเตือนบอสไว้ก่อน — บอสใจแข็งขึ้นและพาลูกน้องมาเพิ่ม</small>}</div>;
+    if (e.k === 'doom') return <div key={key} className="rpg-e doom">{storyOf(r)?.doom?.[0]} <b>หายนะขั้น {e.s}/3:</b> {storyOf(r)?.doom?.[e.s + 1]} <small>(บอสจะแข็งแกร่งขึ้น — รีบหน่อย!)</small></div>;
+    if (e.k === 'clue') { const C = storyOf(r)?.clues?.[e.id]; return <div key={key} className="rpg-e clue">🔑 <b>พบเบาะแส{e.how === 'fear' ? ' (ด้วยการข่มขู่)' : e.how === 'force' ? ' (ด้วยกำลัง)' : ''}:</b> {C?.th || e.id} <small>({CLUE_FX[e.id]})</small></div>; }
+    if (e.k === 'kill') { const N = storyOf(r)?.npcs?.[e.npc]; return <div key={key} className="rpg-e rel down">💀 <b>{N?.n || e.npc}</b> ถูกพวกเราฆ่า — ข่าวแพร่ไปทั่ว ผู้คนเริ่มไม่ไว้ใจ</div>; }
+    if (e.k === 'rel') { const N = storyOf(r)?.npcs?.[e.npc]; const [em, t] = relOf(e.v); return <div key={key} className={'rpg-e rel ' + (e.d > 0 ? 'up' : 'down')}>{em} <b>{N?.n || e.npc}</b> {e.d > 0 ? 'รู้สึกดีกับพวกเรามากขึ้น' : 'ไม่พอใจพวกเรา'} <small>(ตอนนี้: {t})</small></div>; }
+    if (e.k === 'reveal') return <div key={key} className="rpg-e move">🗺️ รู้เส้นทางใหม่: <b>{(e.nodes || []).map(x => storyOf(r)?.nodes[x]?.n || x).join(', ')}</b></div>;
+    if (e.k === 'move') return <div key={key} className="rpg-e move">📍 เดินทางไป <b>{storyOf(r)?.nodes[e.node]?.n || e.node}</b></div>;
+    if (e.k === 'scene') return <div key={key} className="rpg-e scene"><span>ฉาก {e.n}{e.n === SCENES ? ' — ศึกสุดท้าย' : ''}{e.node && storyOf(r)?.nodes[e.node] ? ` • ${storyOf(r).nodes[e.node].n}` : ''}</span>{e.rest?.length ? <small>🔥 พักรอบกองไฟ: ทุกคนฟื้นพลัง</small> : null}</div>;
     return <div key={key} className="rpg-e sys">{fillNames(e.text, nameOf)}</div>;
   })}</>;
 }
@@ -494,18 +577,32 @@ function ideasOf(r, myId) {
   if (c.cls === 'cleric') fight.push({ e: '✨', t: `ใช้${skn}รักษาเพื่อน`, off: c.cd > 0 && `อีก ${c.cd} รอบ` });
   else L.forEach(u => fight.push({ e: '✨', t: `ใช้${skn}ใส่${enemyName(r, u)}`, off: c.cd > 0 && `อีก ${c.cd} รอบ` }));
   if (L.length) fight.push({ e: '🛡️', t: 'ตั้งการ์ดป้องกันเพื่อน' });
+  const boss = L.find(u => MONSTERS[r.enemies[u].m].boss);
+  if (boss) { fight.push({ e: '💬', t: `เกลี้ยกล่อม${enemyName(r, boss)}ให้หยุดเถอะ` }); fight.push({ e: '😤', t: `ด่า${enemyName(r, boss)}ให้เสียขวัญ` }); }
   Object.entries(c.items || {}).filter(([, n]) => n > 0).forEach(([k, n]) => {
     if (k === 'potion') bag.push({ e: '🧪', t: 'ดื่มยาฟื้นพลัง', n });
     else if (k === 'bomb') (L.length ? L : [null]).slice(0, 3).forEach(u => bag.push({ e: '💣', t: u ? `ปาระเบิดเพลิงใส่${enemyName(r, u)}` : 'ปาระเบิดเพลิง', n, off: !u && 'ไม่มีศัตรู' }));
     else if (k === 'charm') bag.push({ e: '📿', t: 'ผูกตะกรุดกันภัย', n });
   });
   other.push({ e: '🔍', t: 'สำรวจรอบ ๆ หาเบาะแส' }); other.push({ e: '💬', t: L.length ? 'ตะโกนข่มขู่ศัตรู' : 'คุยถามข่าวกับคนแถวนี้' });
-  return { fight, bag, other, skn };
+  // ตามสถานการณ์: NPC ที่อยู่ตรงนี้ • ค้นจุดนี้ • ทางที่รู้แล้ว (ข้อความตรงกับตัวจับคำใน guessAction)
+  const ST = storyOf(r); const people = [], go = [];
+  if (ST) {
+    const allyId = r.flags?.ally && !r.dead?.[ST.clues.ally.at] ? ST.clues.ally.at : null;
+    Object.entries(ST.npcs).filter(([id, n]) => !r.dead?.[id] && (n.at === r.node || id === allyId)).forEach(([id, n]) => {
+      people.push({ e: '💬', t: `คุยกับ${n.n}` });
+      if (id !== allyId) people.push({ e: '🤝', t: `ขอให้${n.n}ช่วยเรา` });
+      if (!L.length) people.push({ e: '😠', t: `ข่มขู่${n.n}ให้บอกความลับ` });
+    });
+    if (!L.length) go.push({ e: '🔎', t: `ค้นให้ทั่ว${ST.nodes[r.node].n}` });
+    if (!L.length) (LINKS[r.node] || []).filter(x => r.known?.[x]).forEach(x => go.push({ e: x === 'e' ? '👑' : '🧭', t: `เดินทางไป${ST.nodes[x].n}` }));
+  }
+  return { fight, bag, other, skn, people, go };
 }
 function ActPanel({ r, myId, last, sound, onSend }) {
   const c = r.chars[myId]; const C = CLASSES[c.cls]; const L = liveEnemies(r); const B = BACKGROUNDS[c.bg];
   const [text, setText] = useState(''); const box = useRef(null);
-  const { fight, bag, other, skn } = ideasOf(r, myId);
+  const { fight, bag, other, skn, people, go } = ideasOf(r, myId);
   const fill = t => { sfx(sound, 'select'); setText(t); setTimeout(() => { const el = box.current; if (el) { el.focus(); el.setSelectionRange(t.length, t.length); } }, 0); };
   const send = () => { const t = text.trim(); if (t) onSend({ q: 'free', text: t, target: L[0] || null }); };
   useEffect(() => { const t = setTimeout(() => box.current?.focus(), 300); return () => clearTimeout(t); }, []);
@@ -523,6 +620,8 @@ function ActPanel({ r, myId, last, sound, onSend }) {
       <div className="rpg-mine"><span>✨ {skn}{c.cd > 0 ? ` (อีก ${c.cd} รอบ)` : ' พร้อมใช้'}</span>{B && <span>{B.e} ถนัด: {B.good}</span>}</div>
       <Chips h="⚔️ ต่อสู้" list={fight} />
       <Chips h="🎒 ของในกระเป๋า" list={bag} />
+      <Chips h="👥 ผู้คนตรงนี้" list={people} />
+      <Chips h="🗺️ ค้น / เดินทาง" list={go} />
       <Chips h="💡 GM แนะนำ" list={(r.options || []).map(o => ({ e: '💡', t: o }))} />
       <Chips h="🧭 อื่น ๆ" list={other} />
     </div>
