@@ -37,6 +37,18 @@ export const alive = r => Object.keys(r.chars).filter(id => !r.gone[id] && r.cha
 export const actors = r => alive(r);
 export const liveEnemies = r => Object.keys(r.enemies).filter(u => r.enemies[u].hp > 0);
 export const enemyName = (r, u) => { const e = r.enemies[u]; return e ? (e.label || MONSTERS[e.m]?.n || '?') : '?'; };
+// หาศัตรูจากข้อความ: ชื่อตรงเป๊ะก่อน → ชื่อยาวสุดที่อยู่ในข้อความ (กัน "หมาป่าเงา 2" ไปโดนตัวแรก "หมาป่าเงา")
+export function enemyIn(r, text) {
+  const t = String(text || '').trim(); if (!t) return null; const L = liveEnemies(r);
+  const ex = L.find(u => enemyName(r, u) === t); if (ex) return ex;
+  const hit = L.filter(u => t.includes(enemyName(r, u))).sort((a, b) => enemyName(r, b).length - enemyName(r, a).length)[0]; if (hit) return hit;
+  return L.find(u => enemyName(r, u).includes(t)) || L.find(u => t.includes(MONSTERS[r.enemies[u].m].n)) || null;
+}
+// เพื่อนที่ถูกเอ่ยชื่อในข้อความ (ชื่อยาวสุดก่อน) — ใช้เลือกคนรับยา/แสงรักษา
+function friendIn(r, text, nameOf) {
+  const t = String(text || ''); if (!t) return null;
+  return Object.keys(r.chars).filter(x => !r.gone[x]).map(x => [x, String(nameOf(x) || '')]).filter(([, n]) => n && t.includes(n)).sort((a, b) => b[1].length - a[1].length)[0]?.[0] || null;
+}
 
 // ---------- เริ่มรอบ ----------
 export function makeRpgRound(ids, set = {}, number = 1, t0 = Date.now(), rng = Math.random) {
@@ -175,7 +187,7 @@ const HAS = (t, re) => re.test(t);
 export function guessAction(r, id, text) {
   const t = String(text || ''); const ch = r.chars[id]; const C = CLASSES[ch?.cls] || CLASSES.warrior; const L = liveEnemies(r);
   const skn = r.build?.[id]?.skn || C.skill.n;
-  const foe = L.find(u => t.includes(enemyName(r, u))) || L.find(u => t.includes(MONSTERS[r.enemies[u].m].n)) || null;
+  const foe = enemyIn(r, t);
   const ST = storyOf(r); const bare = ST ? Object.values(ST.npcs).reduce((x, n) => x.split(n.n).join(' '), t) : t; // ตัดชื่อ NPC ออกก่อน (เช่น "ขอให้ยาย…" ไม่ใช่ "ให้ยา")
   if (HAS(bare, /ยาฟื้น|ดื่มยา|ใช้ยา|กินยา|ป้อนยา|ให้ยา|กรอกยา|โพชั่น|potion/i)) return { type: 'item', item: 'potion' };
   const boss = L.find(u => MONSTERS[r.enemies[u].m].boss);
@@ -200,6 +212,15 @@ export function guessAction(r, id, text) {
   return { type: 'check', stat: C.atk, dc: 11 };
 }
 
+// ไอเท็มที่ตั้งใจใช้: รหัสจาก AI (อาจสะกดผิด เช่น fire_bomb / ระเบิดเพลิง) → ถ้าไม่ตรง ดูจากข้อความที่ผู้เล่นพิมพ์
+const ITEM_RAW = [['bomb', /bomb|grenade|explos|ระเบิด/i], ['charm', /charm|amulet|talisman|ตะกรุด|เครื่องราง/i], ['potion', /potion|elixir|heal|ยา/i]];
+const ITEM_TXT = [['bomb', /ระเบิด|bomb/i], ['charm', /ตะกรุด|เครื่องราง|amulet|charm/i], ['potion', /ยาฟื้น|ดื่มยา|ใช้ยา|กินยา|ป้อนยา|ให้ยา|กรอกยา|โพชั่น|potion/i]];
+export function itemOf(raw, text) {
+  if (ITEMS[raw]) return raw;
+  const s = String(raw || ''); if (s) for (const [k, re] of ITEM_RAW) if (re.test(s)) return k;
+  for (const [k, re] of ITEM_TXT) if (re.test(String(text || ''))) return k;
+  return null;
+}
 // แปลงแอ็กชันเป็นแผนกลไก (ปุ่มลัด = โค้ดตัดสินเอง, พิมพ์อิสระ = ใช้ผลตีความจาก AI ผู้ช่วย)
 export function planOf(r, id, parsed) {
   const a = r.acts[id]; if (!a) return { type: 'idle' };
@@ -212,9 +233,9 @@ export function planOf(r, id, parsed) {
     if ((x.social === 'sway' || x.social === 'taunt') && boss) return { type: 'social', mode: x.social, stat: 'CHA', dc: x.social === 'sway' ? 15 : 13, target: boss, text: a.text };
     if (type !== 'skill' && String(a.text || '').includes(r.build?.[id]?.skn || CLASSES[ch.cls].skill.n)) type = 'skill'; // เอ่ยชื่อท่าไม้ตายตรง ๆ = ใช้ท่า
     const t = String(x.target || '').trim();
-    const target = r.enemies[t] && r.enemies[t].hp > 0 ? t : (t && liveEnemies(r).find(u => enemyName(r, u) === t || enemyName(r, u).includes(t) || t.includes(enemyName(r, u)))) || null;
+    const target = r.enemies[t] && r.enemies[t].hp > 0 ? t : enemyIn(r, t) || enemyIn(r, a.text);
     const dc = Math.max(5, Math.min(30, Math.round(+x.dc || 11)));
-    p = { type, stat: STATS[x.stat] ? x.stat : 'INT', dc, target, item: ITEMS[x.item] ? x.item : null, text: a.text, open: type === 'none' && !!x.open, bg: !!x.bg };
+    p = { type, stat: STATS[x.stat] ? x.stat : 'INT', dc, target, item: type === 'item' ? itemOf(x.item, a.text) : null, text: a.text, open: type === 'none' && !!x.open, bg: !!x.bg };
     // พิมพ์เองว่าตี/ใช้สกิลใส่สิ่งที่ไม่ใช่ศัตรูในฉาก (NPC สัตว์ สิ่งของ) → เป็นการทดสอบ ไม่ไปโดนศัตรูตัวอื่นแทน
     if (!target && (type === 'attack' || (type === 'skill' && ch.cls !== 'cleric'))) p = { type: 'check', stat: STATS[x.stat] ? x.stat : CLASSES[ch.cls].atk, dc, text: a.text, note: 'not aimed at an enemy', bg: !!x.bg };
   } else if (a.q === 'explore') p = { type: 'check', stat: 'INT', dc: 12, text: a.text || 'explores the surroundings for clues', bg: !!BACKGROUNDS[ch.bg]?.q.includes('explore') };
@@ -248,16 +269,24 @@ export function applyRound(r, parsedMap = {}, rng = Math.random, nameOf = id => 
     if (p.type === 'defend') { dice.push({ id, kind: 'defend' }); lines.push(`${nm(id)} takes a defensive stance, guarding allies${said}.`); continue; }
     if (p.type === 'item') {
       const have = Object.keys(ch.items).filter(k => ch.items[k] > 0);
-      const it = p.item && ch.items[p.item] > 0 ? p.item : have.includes('potion') && ch.hp < ch.max ? 'potion' : have[0];
+      // ตั้งใจใช้ไอเท็มไหนแล้วของหมด = ไม่สลับไปใช้ของอื่นเอง (เคยปาระเบิดแล้วกลายเป็นกินยา)
+      if (p.item && !(ch.items[p.item] > 0)) { dice.push({ id, kind: 'noitem', item: p.item }); lines.push(`${nm(id)} reaches for a ${p.item === 'bomb' ? 'fire bomb' : p.item === 'charm' ? 'protective amulet' : 'healing potion'} but has none left.`); continue; }
+      const it = p.item || (have.includes('potion') && ch.hp < ch.max ? 'potion' : have[0]);
       if (!it) { dice.push({ id, kind: 'noitem' }); lines.push(`${nm(id)} searches the bag but has no usable item.`); continue; }
+      // ยา: คนที่ถูกเอ่ยชื่อก่อน → ตัวเอง (เลือด < 60%) → คนเจ็บสุด • ไม่มีใครต้องรักษา = ไม่เสียยา
+      const pt = it === 'potion' ? friendIn(r, p.text, nameOf) || ((ch.hp < ch.max * 0.6 || (/ดื่ม|กิน|drink/i.test(p.text || '') && ch.hp < ch.max)) ? id : mostHurt(r)) : null;
+      if (it === 'potion' && r.chars[pt].hp >= r.chars[pt].max) { dice.push({ id, kind: 'full', to: pt }); lines.push(`${nm(id)} wants to use a healing potion, but ${nm(pt)} is already at full health (potion kept).`); continue; }
+      if (it === 'bomb' && !liveEnemies(r).length) { dice.push({ id, kind: 'notarget' }); lines.push(`${nm(id)} has nothing to throw a bomb at (bomb kept).`); continue; }
       ch.items = { ...ch.items, [it]: ch.items[it] - 1 };
-      if (it === 'potion') { const t = ch.hp < ch.max * 0.6 ? id : mostHurt(r); const amt = heal(r, t, roll(2, 4, rng) + 2); dice.push({ id, kind: 'heal', to: t, amt, item: it }); lines.push(`${nm(id)} uses a healing potion on ${nm(t)} (+${amt} HP).`); }
+      if (it === 'potion') { const t = pt; const amt = heal(r, t, roll(2, 4, rng) + 2); dice.push({ id, kind: 'heal', to: t, amt, item: it }); lines.push(`${nm(id)} uses a healing potion on ${nm(t)} (+${amt} HP).`); }
       else if (it === 'bomb') { const u = pickTarget(r, p.target, rng); if (!u) { ch.items[it]++; lines.push(`${nm(id)} has nothing to throw a bomb at.`); continue; } const dmg = roll(2, 6, rng); const dead = hurtEnemy(r, u, dmg); dice.push({ id, kind: 'bomb', target: u, tname: enemyName(r, u), dmg, dead }); lines.push(`${nm(id)} throws a fire bomb at ${enemyName(r, u)}: ${dmg} damage${dead ? ' — it is DEFEATED' : ''}.`); }
       else if (it === 'charm') { ch.ac += 2; dice.push({ id, kind: 'charm' }); lines.push(`${nm(id)} ties on a protective amulet (+2 armor, permanent).`); }
       continue;
     }
     if (p.type === 'skill' && ch.cls === 'cleric') {
-      const t = mostHurt(r); const amt = heal(r, t, roll(1, 8, rng) + 3); ch.cd = C.skill.cd + 1;
+      const t = friendIn(r, p.text, nameOf) || mostHurt(r);
+      if (r.chars[t].hp >= r.chars[t].max) { dice.push({ id, kind: 'full', to: t, skill: true, skn }); lines.push(`${nm(id)} prepares "${skn}", but ${nm(t)} is not hurt — the skill is saved (no cooldown).`); continue; }
+      const amt = heal(r, t, roll(1, 8, rng) + 3); ch.cd = C.skill.cd + 1;
       dice.push({ id, kind: 'heal', to: t, amt, skill: true, skn }); lines.push(`${nm(id)} casts their healing skill "${skn}" on ${nm(t)} (+${amt} HP${r.chars[t].hp === amt ? ', back on their feet' : ''}).`); continue;
     }
     if (p.type === 'attack' || p.type === 'skill') {

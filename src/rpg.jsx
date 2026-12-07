@@ -604,7 +604,7 @@ function DiceEntry({ e, nameOf }) {
           <small><Ico k={d.stat} />{STATS[d.stat]} {d.nat}{d.mod >= 0 ? '+' : ''}{d.mod} = {d.tot} vs {d.kind === 'check' ? 'ยาก ' : 'เกราะ '}{d.dc}{d.bg ? ' 📖ถนัด' : ''}{d.luck ? ' 🍀ทอยใหม่' : ''}</small>
           {d.tname && <small>→ {d.tname}{d.dmg ? <> • <b className="dmg">−{d.dmg}</b></> : ''}{d.dead ? ' 💀 ล้ม!' : ''}{d.splash ? ` • 🔥${d.splash.tname} −${d.splash.dmg}${d.splash.dead ? ' 💀' : ''}` : ''}</small>}
         </div></div>;
-      const txt = d.kind === 'heal' ? `💚 ${nameOf(d.id)} ${d.skill ? (d.skn || 'แสงรักษา') : '🧪 ยา'} → ${nameOf(d.to)} +${d.amt}` : d.kind === 'defend' ? `🛡️ ${nameOf(d.id)} ตั้งการ์ดป้องกัน` : d.kind === 'bomb' ? `💣 ${nameOf(d.id)} ปาระเบิดใส่ ${d.tname} −${d.dmg}${d.dead ? ' 💀' : ''}` : d.kind === 'charm' ? `📿 ${nameOf(d.id)} ผูกตะกรุด เกราะ +2` : d.kind === 'none' ? (d.open ? `🎯 ${nameOf(d.id)} เปิดตัวให้ศัตรูฟัน (โดนแน่!)` : `💭 ${nameOf(d.id)} ไม่ทอย (แค่สวมบทบาท)`) : `🎒 ${nameOf(d.id)} ค้นกระเป๋า แต่ไม่มีของ`;
+      const txt = d.kind === 'heal' ? `💚 ${nameOf(d.id)} ${d.skill ? (d.skn || 'แสงรักษา') : '🧪 ยา'} → ${nameOf(d.to)} +${d.amt}` : d.kind === 'defend' ? `🛡️ ${nameOf(d.id)} ตั้งการ์ดป้องกัน` : d.kind === 'bomb' ? `💣 ${nameOf(d.id)} ปาระเบิดใส่ ${d.tname} −${d.dmg}${d.dead ? ' 💀' : ''}` : d.kind === 'charm' ? `📿 ${nameOf(d.id)} ผูกตะกรุด เกราะ +2` : d.kind === 'none' ? (d.open ? `🎯 ${nameOf(d.id)} เปิดตัวให้ศัตรูฟัน (โดนแน่!)` : `💭 ${nameOf(d.id)} ไม่ทอย (แค่สวมบทบาท)`) : d.kind === 'full' ? `💚 ${nameOf(d.to)} เลือดเต็มอยู่แล้ว — ${d.skill ? `${nameOf(d.id)} ไม่ต้องใช้${d.skn || 'แสงรักษา'} (ไม่เสียคูลดาวน์)` : `${nameOf(d.id)} เก็บยาไว้ก่อน`}` : d.kind === 'notarget' ? `💣 ${nameOf(d.id)} ไม่มีเป้าให้ปาระเบิด (เก็บไว้ก่อน)` : d.item ? `🎒 ${nameOf(d.id)} ควานหา${d.item === 'bomb' ? 'ระเบิด' : d.item === 'charm' ? 'ตะกรุด' : 'ยา'} แต่หมดแล้ว` : `🎒 ${nameOf(d.id)} ค้นกระเป๋า แต่ไม่มีของ`;
       return <div key={i} className="rpg-die plain" style={{ animationDelay: i * 0.12 + 's' }}>{txt}</div>;
     })}</div>
     {(e.foes || []).length > 0 && <div className="rpg-foehits">{e.foes.map((f, i) => <span key={i} className={f.hit ? 'hit' : ''}>👹 {f.name} → {nameOf(f.to)}: {f.hit ? <b>−{f.dmg}{f.down ? ' 😵 สลบ!' : ''}</b> : 'พลาด'}</span>)}</div>}
@@ -634,17 +634,22 @@ function Log({ r, P, nameOf, typeLast }) {
 
 // ส่งแอ็กชันด้วยการพิมพ์อย่างเดียว • แถบไอเดีย = แตะแล้วเติมข้อความลงช่อง (แก้ต่อได้) • Enter ส่ง
 const VERB = { warrior: 'ฟัน', rogue: 'แทง', mage: 'ยิงเวทใส่', cleric: 'ฟาดกระบองใส่' };
-function ideasOf(r, myId) {
+function ideasOf(r, myId, nameOf) {
   const c = r.chars[myId]; const C = CLASSES[c.cls]; const L = liveEnemies(r); const skn = r.build?.[myId]?.skn || C.skill.n;
   const fight = [], bag = [], other = [];
   L.forEach(u => fight.push({ e: '⚔️', t: `${VERB[c.cls] || 'โจมตี'}${enemyName(r, u)}` }));
-  if (c.cls === 'cleric') fight.push({ e: '✨', t: `ใช้${skn}รักษาเพื่อน`, off: c.cd > 0 && `อีก ${c.cd} รอบ` });
+  const nm = id => (nameOf ? nameOf(id) : r.cname?.[id]) || null; // ชื่อเดียวกับที่โค้ดใช้จับในข้อความ (เลือกคนรับยา/แสงรักษา)
+  const hurt = Object.keys(r.chars).filter(id => !r.gone?.[id] && r.chars[id].hp < r.chars[id].max).sort((a, b) => r.chars[a].hp / r.chars[a].max - r.chars[b].hp / r.chars[b].max);
+  if (c.cls === 'cleric') { const who = hurt.filter(id => nm(id)).slice(0, 3);
+    if (who.length) who.forEach(id => fight.push({ e: '✨', t: `ใช้${skn}ให้${id === myId ? 'ตัวเอง ' + nm(id) : nm(id)}${r.chars[id].hp <= 0 ? ' (สลบอยู่)' : ''}`, off: c.cd > 0 && `อีก ${c.cd} รอบ` }));
+    else fight.push({ e: '✨', t: `ใช้${skn}รักษาเพื่อน`, off: (c.cd > 0 && `อีก ${c.cd} รอบ`) || (!hurt.length && 'ทุกคนเลือดเต็ม') }); }
   else L.forEach(u => fight.push({ e: '✨', t: `ใช้${skn}ใส่${enemyName(r, u)}`, off: c.cd > 0 && `อีก ${c.cd} รอบ` }));
   if (L.length) fight.push({ e: '🛡️', t: 'ตั้งการ์ดป้องกันเพื่อน' });
   const boss = L.find(u => MONSTERS[r.enemies[u].m].boss);
   if (boss) { fight.push({ e: '💬', t: `เกลี้ยกล่อม${enemyName(r, boss)}ให้หยุดเถอะ` }); fight.push({ e: '😤', t: `ด่า${enemyName(r, boss)}ให้เสียขวัญ` }); }
   Object.entries(c.items || {}).filter(([, n]) => n > 0).forEach(([k, n]) => {
-    if (k === 'potion') bag.push({ e: '🧪', t: 'ดื่มยาฟื้นพลัง', n });
+    if (k === 'potion') { bag.push({ e: '🧪', t: 'ดื่มยาฟื้นพลัง', n, off: c.hp >= c.max && 'เลือดเต็ม' });
+      hurt.filter(id => id !== myId && nm(id)).slice(0, 3).forEach(id => bag.push({ e: '🧪', t: `ป้อนยาให้${nm(id)}${r.chars[id].hp <= 0 ? 'ที่สลบอยู่' : ''}`, n })); }
     else if (k === 'bomb') (L.length ? L : [null]).slice(0, 3).forEach(u => bag.push({ e: '💣', t: u ? `ปาระเบิดเพลิงใส่${enemyName(r, u)}` : 'ปาระเบิดเพลิง', n, off: !u && 'ไม่มีศัตรู' }));
     else if (k === 'charm') bag.push({ e: '📿', t: 'ผูกตะกรุดกันภัย', n });
   });
@@ -686,7 +691,7 @@ const AskEntry = ({ e, nameOf }) => <div className={'rpg-e ask' + (e.ok ? '' : '
 function ActPanel({ r, myId, last, sound, onSend, onAsk, nameOf }) {
   const c = r.chars[myId]; const C = CLASSES[c.cls]; const L = liveEnemies(r); const B = BACKGROUNDS[c.bg];
   const [text, setText] = useState(''); const box = useRef(null);
-  const { fight, bag, other, skn, people, go } = ideasOf(r, myId);
+  const { fight, bag, other, skn, people, go } = ideasOf(r, myId, nameOf);
   const fill = t => { sfx(sound, 'select'); setText(t); setTimeout(() => { const el = box.current; if (el) { el.focus(); el.setSelectionRange(t.length, t.length); } }, 0); };
   const send = () => { const t = text.trim(); if (t) onSend({ q: 'free', text: t, target: L[0] || null }); };
   useEffect(() => { const t = setTimeout(() => box.current?.focus(), 300); return () => clearTimeout(t); }, []);
