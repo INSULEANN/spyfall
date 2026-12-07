@@ -14,7 +14,7 @@ import { DrawPad } from './draw/pad.jsx';
 import { comfyOk, genFromSketch, savePic, loadPic, seedOf } from './ai/comfy.js';
 import './draw.css';
 
-export const DR_MIN = 3, DR_MAX = 10;
+export const DR_MIN = 2, DR_MAX = 10;
 export const DR_SCORE = { guess: 2, early: 1, draw: 1 };
 const GRACE = 6000, AI_MS = 150000, REVEAL_MS = 8000;
 export const DR_DEF = { secs: 60, rounds: 2, decoys: 5, show: 'ai', gsec: 25 };
@@ -30,7 +30,7 @@ const clampSet = (s = {}) => ({
   secs: s.secs === 0 ? 0 : Math.max(15, Math.min(180, +s.secs || DR_DEF.secs)),
   rounds: Math.max(1, Math.min(5, +s.rounds || DR_DEF.rounds)),
   decoys: Math.max(2, Math.min(11, +s.decoys || DR_DEF.decoys)),
-  show: s.show === 'both' ? 'both' : 'ai',
+  show: s.show === 'both' || s.show === 'end' ? s.show : 'ai',
   gsec: Math.max(10, Math.min(60, +s.gsec || DR_DEF.gsec)),
 });
 const fix = r => { r.ids = r.ids || []; r.words = r.words || {}; r.sk = r.sk || {}; r.ai = r.ai || {}; r.sty = r.sty || {}; r.ch = r.ch || {}; r.order = r.order || []; r.ans = r.ans || {}; r.pts = r.pts || {}; r.hist = r.hist || []; r.used = r.used || []; r.gone = r.gone || {}; return r; };
@@ -241,7 +241,7 @@ export function DrGame({ db, room, roomCode, myId, players, isHost, scores, soun
 
   // ---- ทาย / เฉลย ----
   const o = ownerOf(r); const word = r.words[o]; const half = r.at + r.set.gsec * 500;
-  const hasAi = aiOk(r, o); const showSk = !hasAi || r.set.show === 'both' || r.phase === 'reveal' || srvNow >= half;
+  const hasAi = aiOk(r, o); const showSk = !hasAi || r.set.show === 'both' || r.phase === 'reveal' || (r.set.show === 'ai' && srvNow >= half);
   const myAns = r.ans[myId]; const isOwner = o === myId; const canGuess = r.phase === 'guess' && mine && !isOwner && !myAns;
   const L = r.last || {};
   return <div className="dr-game">
@@ -251,7 +251,8 @@ export function DrGame({ db, room, roomCode, myId, players, isHost, scores, soun
     <div className={'dr-stage' + (showSk && hasAi ? ' two' : '')}>
       {hasAi && <div className="dr-frame"><Pic db={db} room={roomCode} k={r.ai[o]} cls="big" /><small>🤖 AI แต่งแบบ{DR_STYLES[r.sty[o] % DR_STYLES.length][1]}</small></div>}
       {showSk ? <div className="dr-frame sk"><Pic db={db} room={roomCode} k={r.sk[o]} cls={hasAi ? 'big' : 'big solo'} /><small>✏️ ภาพร่างต้นฉบับ</small></div>
-        : <div className="dr-frame lock"><div><b>🔒 ภาพร่าง</b><small>เปิดใน {secs(half - srvNow)} วิ</small><small>ทายก่อนเปิดได้ +{DR_SCORE.early} โบนัส</small></div></div>}
+        : <div className="dr-frame lock"><div><b>🔒 ภาพร่าง</b>{r.set.show === 'end' ? <small>เปิดตอนเฉลย</small>
+          : <><small>เปิดใน {secs(half - srvNow)} วิ</small><small>ทายก่อนเปิดได้ +{DR_SCORE.early} โบนัส</small></>}</div></div>}
     </div>
     {r.phase === 'reveal' && <div className="dr-reveal">
       <div className="dr-owner"><Avatar id={o} av={av} size={40} /><div><small>ภาพนี้วาดโดย</small><b>{nameOf(o)}</b></div>{L.gain?.[o] ? <span className="dr-plus">+{L.gain[o]}</span> : null}</div>
@@ -305,6 +306,7 @@ export function DrLobby({ db, roomCode, room, isHost, sound }) {
     <div className="dr-mode">
       <button type="button" className={s.show === 'ai' ? 'on' : ''} disabled={!isHost} onClick={() => { sfx(sound, 'select'); save({ show: 'ai' }); }}><b>🤖 ภาพ AI ก่อน</b><small>ภาพร่างเปิดตอนเวลาผ่านไปครึ่งหนึ่ง • ทายก่อนเปิดได้โบนัส +{DR_SCORE.early}</small></button>
       <button type="button" className={s.show === 'both' ? 'on' : ''} disabled={!isHost} onClick={() => { sfx(sound, 'select'); save({ show: 'both' }); }}><b>🖼️ เห็นทั้งสองภาพ</b><small>ภาพ AI กับภาพร่างคู่กันตั้งแต่แรก ทายง่ายกว่า</small></button>
+      <button type="button" className={s.show === 'end' ? 'on' : ''} disabled={!isHost} onClick={() => { sfx(sound, 'select'); save({ show: 'end' }); }}><b>🙈 เฉลยภาพร่างตอนจบ</b><small>ทายจากภาพ AI อย่างเดียว ภาพร่างเปิดตอนเฉลย ยากสุด</small></button>
     </div>
   </div>;
 }

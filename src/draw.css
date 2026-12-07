@@ -95,7 +95,7 @@
 .dr-comfy.no{background:color-mix(in srgb,#e74c3c 25%,var(--chip))}
 .dr-slider label b{color:var(--accent)}
 .dr-slider input{width:100%;accent-color:var(--accent)}
-.dr-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dr-mode{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dr-mode button{text-align:left;padding:10px;border-radius:12px;background:var(--panel);border:2px solid var(--chip);color:var(--text);cursor:pointer}
 .dr-mode button.on{border-color:var(--accent);background:var(--glow)}
 .dr-mode small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
