@@ -152,7 +152,7 @@ export function TimerRing({ secs, total, size = 78, label }) {
   const txt = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : String(secs);
   return <div className={'tring' + (low ? ' low' : '')} style={{ width: size, height: size }}>
     <svg viewBox="0 0 76 76"><circle cx="38" cy="38" r={R} className="tr-bg" /><circle cx="38" cy="38" r={R} className="tr-fg" strokeDasharray={C} strokeDashoffset={C * (1 - p)} /></svg>
-    <b>{txt}</b>{label && <small>{label}</small>}
+    <b className={txt.length >= 4 ? 'n4' : txt.length === 3 ? 'n3' : undefined}>{txt}</b>{label && <small>{label}</small>}
   </div>;
 }
 

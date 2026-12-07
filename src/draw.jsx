@@ -18,13 +18,10 @@ export const DR_MIN = 2, DR_MAX = 10;
 export const DR_SCORE = { guess: 2, early: 1, draw: 1 };
 const GRACE = 6000, AI_MS = 150000, REVEAL_MS = 8000;
 export const DR_DEF = { secs: 60, rounds: 2, decoys: 5, show: 'ai', gsec: 25 };
-// สไตล์ภาพที่สุ่มให้แต่ละภาพ (prompt บอกแค่สไตล์ ห้ามบอกเนื้อหา)
-export const DR_STYLES = [
-  ['watercolor painting', 'สีน้ำ'], ['bright cartoon illustration', 'การ์ตูน'], ['3D clay animation render', 'ดินปั้น 3 มิติ'],
-  ['oil painting with thick brush strokes', 'สีน้ำมัน'], ['anime illustration', 'อนิเมะ'], ['colored pencil drawing', 'สีไม้'],
-  ['vintage comic book art', 'คอมิกยุคเก่า'], ['paper cut-out collage', 'กระดาษตัดแปะ'], ['pixel art', 'พิกเซลอาร์ต'], ["soft pastel children's book art", 'สีพาสเทล'],
-];
-const stylePrompt = i => `Redraw this rough sketch as a ${DR_STYLES[i % DR_STYLES.length][0]}, full color. Keep exactly the same shapes, outline and composition.`;
+// สไตล์ภาพ (prompt บอกแค่สไตล์ ห้ามบอกเนื้อหา) • ผู้ใช้ขอให้เป็นภาพสมจริงอย่างเดียว
+export const DR_STYLES = [['photorealistic photograph', 'สมจริง']];
+// ให้ AI เดาว่าภาพร่างคืออะไร แล้วสร้างภาพใหม่ทั้งภาพ (ไม่ใช่แค่ลงสีตามเส้น) ยึดแค่ท่าทาง/ตำแหน่งคร่าวๆ
+const stylePrompt = i => `This is a rough child-like sketch. Work out what it shows, then create a brand-new ${DR_STYLES[i % DR_STYLES.length][0]} of that subject, like a real high-quality camera photo, with natural lighting, real textures and a realistic background. Do not just color in the sketch lines. Keep only the rough pose and layout.`;
 
 const clampSet = (s = {}) => ({
   secs: s.secs === 0 ? 0 : Math.max(15, Math.min(180, +s.secs || DR_DEF.secs)),
