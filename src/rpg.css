@@ -460,3 +460,44 @@ html[data-rpg="clock"] { --rpg-bg: url(/rpg/s_clock.webp); --display: 'Chakra Pe
 .rpg-e.ask { display: flex; flex-direction: column; gap: 3px; background: var(--inset); border-left: 3px solid #7fb4ff; border-radius: 10px; padding: 8px 12px; font-size: 14.5px; }
 .rpg-e.ask .q { color: var(--muted); } .rpg-e.ask .a { line-height: 1.7; }
 .rpg-e.ask.no { border-left-color: #9a9aa8; } .rpg-e.ask.no .a { color: var(--soft); font-style: italic; }
+.rpg-e.ask .roll { font-size: 13.5px; color: var(--muted); } .rpg-e.ask .roll.CRIT b, .rpg-e.ask .roll.SUCCESS b { color: #6fd38f; } .rpg-e.ask .roll.PARTIAL b { color: #e3c35a; } .rpg-e.ask .roll.FAIL b, .rpg-e.ask .roll.FUMBLE b { color: #ff8a8a; }
+
+/* ===== มินิแมพแบบกระดาน VTT (v2.33) ===== */
+.rpg-story { grid-template-columns: 1fr !important; }
+.rpg-board { display: flex; flex-direction: column; gap: 12px; }
+@media (min-width: 1000px) {
+  .rpg-board { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(360px, 1fr); align-items: start; }
+  .rpg-board > .rpg-vtt { position: sticky; top: 12px; }
+}
+.rpg-vtt { display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--chip); border-radius: 14px; padding: 8px; }
+.rpg-vtt.ph { visibility: hidden; min-height: 120px; }
+.rpg-vtt-h { display: flex; align-items: baseline; gap: 8px; padding: 0 4px; }
+.rpg-vtt-h b { font-size: 15px; } .rpg-vtt-h small { flex: 1; color: var(--soft); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpg-vtt-b { position: relative; aspect-ratio: 405 / 224; border-radius: 10px; overflow: hidden; background: #06080d; box-shadow: inset 0 0 0 2px #0008; }
+.rpg-vtt-b svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rpg-vtt-b .hole { transition: r 1.2s ease; }
+.rpg-vtt-b .road { stroke: #fff6dccc; stroke-width: 2.2; stroke-dasharray: 2 5; stroke-linecap: round; filter: drop-shadow(0 0 2px #000); }
+.rpg-vtt-pin { position: absolute; width: 0; height: 0; display: flex; justify-content: center; }
+.rpg-vtt-pin .lb { position: absolute; top: 22px; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: #fff; background: #000b; padding: 1px 7px; border-radius: 99px; border: 1px solid #ffffff33; pointer-events: none; }
+.rpg-vtt-pin.new .lb { color: #ffe9a8; border-style: dashed; }
+.rpg-vtt-pin.here .lb { background: var(--accent); color: var(--on-accent, #000); border-color: var(--accent-hi, #fff); top: 30px; z-index: 3; }
+.rpg-vtt-pin.lair .lb { border-color: #ff6b6b; }
+.rpg-vtt-pin .npc { position: absolute; top: -34px; left: 10px; width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 2px solid #8fd3ff; box-shadow: 0 2px 4px #000a; }
+.rpg-vtt-pin .npc + .npc { left: 30px; } .rpg-vtt-pin .npc.dead { filter: grayscale(1); opacity: .6; }
+.rpg-vtt-party { position: absolute; width: 0; height: 0; z-index: 2; transition: left 1.4s ease-in-out, top 1.4s ease-in-out; }
+.rpg-vtt-party .tok { position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; border: 2.5px solid #f0b54a; box-shadow: 0 2px 6px #000c; background: #222; transition: transform .4s; }
+.rpg-vtt-party .tok img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rpg-vtt-party .tok.me { border-color: #7dff9a; z-index: 2; animation: rpgTok 1.6s infinite; }
+.rpg-vtt-party .tok.down { filter: grayscale(1) brightness(.6); }
+.rpg-vtt-party .tok.foe { width: 26px; height: 26px; border-color: #ff5555; }
+.rpg-vtt-party .tok.foe.boss { width: 36px; height: 36px; border-width: 3px; }
+@keyframes rpgTok { 50% { box-shadow: 0 0 0 5px #7dff9a55, 0 2px 6px #000c; } }
+.rpg-vtt-tip { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; font-size: 12.5px; color: var(--soft); background: #000a; border-radius: 8px; padding: 4px 8px; }
+/* ขยายเต็มจอ */
+.rpg-vtt.big { position: fixed; inset: 0; z-index: 950; border-radius: 0; background: #000d; justify-content: center; align-items: center; padding: 24px; cursor: zoom-out; }
+.rpg-vtt.big .rpg-vtt-h { width: min(100%, 1400px); } .rpg-vtt.big .rpg-vtt-h b { font-size: 20px; } .rpg-vtt.big .rpg-vtt-h small { font-size: 16px; }
+.rpg-vtt.big .rpg-vtt-b { width: min(100%, 1400px, calc((100vh - 90px) * 405 / 224)); cursor: default; }
+.rpg-vtt.big .rpg-vtt-pin .lb { font-size: 15px; top: 34px; } .rpg-vtt.big .rpg-vtt-pin.here .lb { top: 50px; }
+.rpg-vtt.big .tok { width: 52px; height: 52px; } .rpg-vtt.big .tok.foe { width: 44px; height: 44px; } .rpg-vtt.big .tok.foe.boss { width: 60px; height: 60px; }
+.rpg-vtt.big .rpg-vtt-pin .npc { width: 38px; height: 38px; top: -56px; } .rpg-vtt.big .rpg-vtt-pin .npc + .npc { left: 52px; }
+@media (prefers-reduced-motion: reduce) { .rpg-vtt-party, .rpg-vtt-b .hole { transition: none; } }

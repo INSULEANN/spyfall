@@ -119,11 +119,21 @@ export const ASK_MAX = 120, ASK_N = 3;
 // r.asked[id] = [รอบ, จำนวนที่ถามแล้วในรอบนั้น]
 export const askLeft = (r, me) => { const a = (r.asked || {})[me]; return Array.isArray(a) && a[0] === r.turn ? Math.max(0, ASK_N - a[1]) : ASK_N; };
 export const canAsk = (r, me) => r.phase === 'act' && alive(r).includes(me) && askLeft(r, me) > 0;
-export function rpgAsk(cur, me, q, a, ok, now) {
+// out = { ok, answer } หรือ { roll: { stat, dc, pass, fail } } = GM ให้ทอยก่อน (โค้ดทอย แล้วเลือกคำตอบตามผล) — ไม่มีผลต่อเกม
+export function rpgAsk(cur, me, q, out, now, rng = Math.random) {
   const r = cur.round && fixR(cur.round); if (!r || !canAsk(r, me)) return;
-  const qq = cleanTxt(q, ASK_MAX); const aa = clean(a).slice(0, 500); if (!qq || !aa) return;
+  const qq = cleanTxt(q, ASK_MAX); if (!qq) return;
+  let aa, ok = out?.ok !== false, rl = null;
+  if (out?.roll && STATS[out.roll.stat]) {
+    const ch = r.chars[me]; const dc = Math.max(5, Math.min(20, Math.round(+out.roll.dc || 12)));
+    const m = mod(ch, out.roll.stat) + HERO + (ch.race === 'elf' ? 1 : 0); const nat = roll(1, 20, rng); const tot = nat + m;
+    let res = resOf(nat, tot, dc); if (res === 'FAIL' && tot >= dc - 2) res = 'PARTIAL';
+    const pass = res === 'SUCCESS' || res === 'CRIT' || res === 'PARTIAL';
+    rl = { stat: out.roll.stat, nat, mod: m, tot, dc, res }; ok = pass; aa = clean(pass ? out.roll.pass : out.roll.fail).slice(0, 500);
+  } else aa = clean(out?.answer).slice(0, 500);
+  if (!aa) return;
   r.asked = { ...(r.asked || {}), [me]: [r.turn, ASK_N - askLeft(r, me) + 1] };
-  push(r, { k: 'ask', id: me, q: qq, a: aa, ok: !!ok, turn: r.turn, t: now });
+  push(r, { k: 'ask', id: me, q: qq, a: aa, ok: !!ok, roll: rl, turn: r.turn, t: now });
   // ความจำ GM: เก็บคำถามล่าสุดแค่ 2 ข้อ ไม่ให้ดันเหตุการณ์จริงหลุด
   const qs = (r.recent || []).filter(x => x.startsWith('A player asked')); const drop = new Set(qs.slice(0, Math.max(0, qs.length - 1)));
   r.recent = [...(r.recent || []).filter(x => !drop.has(x)), `A player asked the GM "${qq}" and was told: ${aa.slice(0, 200)}`].slice(-6); // GM จำได้ เล่าให้ตรงกัน

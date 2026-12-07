@@ -4,6 +4,7 @@
 import { ref, get, set, remove } from 'firebase/database';
 import { SEEDS, MONSTERS, CLASSES, RACES } from './data.js';
 import { storyOf } from './story.js';
+import { npcLook, nodeLook } from './looks.js';
 
 const COMFY = 'http://127.0.0.1:8188';
 const STYLE = 'painted storybook illustration, gouache, rich colours, soft brush texture, cinematic wide shot. ';
@@ -26,13 +27,35 @@ export async function comfyOk() {
 // prompt ภาษาอังกฤษ: สไตล์ + สถานที่ตอนนี้ (มาก่อน — FLUX ให้น้ำหนักคำต้น ๆ) + ภาพที่ AI ขอ + มอนสเตอร์ + ฮีโร่ + บรรยากาศรวมของแมพ (ท้ายสุด)
 // node = จุดที่ภาพควรอยู่ (ถ้ารอบนี้เดินทาง = ปลายทาง)
 export function picPrompt(r, pic, monsterIds = [], node) {
-  const S = SEEDS[r.seed] || {}; const N = storyOf(r)?.nodes?.[node || r.node];
+  const S = SEEDS[r.seed] || {}; const ST = storyOf(r); const at = node || r.node; const N = ST?.nodes?.[at];
   const mons = [...new Set(monsterIds)].filter(m => MONSTERS[m]).map(m => `${MONSTERS[m].d}`).join('; ');
   // ลุคฮีโร่ตายตัวตามอาชีพ → ชุด/เกราะเหมือนเดิมทุกภาพ
   const party = Object.keys(r.chars || {}).filter(id => !r.gone?.[id]).map(id => heroLook(r, id)).filter(Boolean);
-  const heroes = party.length ? ` The heroes (adult adventurers, seen from behind, faces hidden) are exactly: ${party.join('; ')}.` : '';
-  const where = N ? `Location: ${N.d} ` : `Setting: ${S.look || ''}. `;
-  return STYLE + where + `Scene: ${String(pic).slice(0, 400)}` + (mons ? ` Creatures look like: ${mons}.` : '') + heroes + END; // รู้สถานที่แล้ว = ไม่ใส่ฉากรวมของแมพ (กันภาพหลุดไปที่อื่น เช่น ดาดฟ้ากลางพายุ)
+  const heroes = partyText(party);
+  const where = N ? `Location: ${nodeLook(r.seed, at) || N.d} ` : `Setting: ${S.look || ''}. `;
+  // NPC ที่อยู่จุดนี้ (+ พันธมิตรที่เดินทางด้วย) → หน้าตาตายตัว ไม่สลับเพศ
+  const allyId = r.flags?.ally && ST?.clues?.ally?.at; const people = ST ? Object.entries(ST.npcs || {}).filter(([id, n]) => !r.dead?.[id] && (n.at === at || id === allyId) && npcLook(r.seed, id)) : [];
+  const npcs = people.length ? ` If any of these people appear, draw them exactly as: ${people.map(([id]) => npcLook(r.seed, id)).join('; ')}.` : '';
+  return STYLE + where + `Scene: ${String(pic).slice(0, 400)}` + npcs + (mons ? ` Creatures look like: ${mons}.` : '') + heroes + END; // รู้สถานที่แล้ว = ไม่ใส่ฉากรวมของแมพ (กันภาพหลุดไปที่อื่น เช่น ดาดฟ้ากลางพายุ)
+}
+// ฮีโร่แต่ละคนมีช่องของตัวเอง (จำนวน + ตำแหน่งซ้าย/ขวา) แล้วบอกว่าลักษณะเด่น (ผิวสี เขา เขี้ยว ปีก เกล็ด) เป็นของใครคนเดียว
+// คนอื่นในฉาก = คนธรรมดาผิวปกติ — กันโมเดลเอาผิวม่วง/เขาของฮีโร่ไปแปะให้ฝูงชนทั้งภาพ (ใช้คำบอกตรง ๆ ไม่ใช้ "no purple" ซึ่งมักทำให้สีโผล่)
+const POS = { 1: ['center'], 2: ['left', 'right'], 3: ['left', 'center', 'right'], 4: ['far left', 'center-left', 'center-right', 'far right'] };
+const TRAIT = /\b(?:[a-z]+(?:ish)?[- ])?(?:skin(?:ned)?|scales?|scaled)\b|\b(?:[a-z]+ )?(?:horns?|tusks?|fangs?|wings?|tail|beak|claws|antlers)\b|\bpointed ears\b|\bbird legs\b/gi;
+const COMMON = /^(?:the|a|an|and|with|small|big|two|thick|long|on|of|his|her|their)\s+/i;
+export function heroTraits(look) {
+  const out = []; for (const m of String(look).matchAll(TRAIT)) { const t = m[0].toLowerCase().replace(COMMON, ''); if (!out.includes(t)) out.push(t); } return out.slice(0, 5);
+}
+export function partyText(party) {
+  if (!party.length) return '';
+  const pos = POS[party.length] || party.map((_, i) => `position ${i + 1} from the left`);
+  const list = party.map((h, i) => `Hero ${i + 1} (${pos[i]}): ${h}`).join('; ');
+  const tr = party.map(heroTraits);
+  const own = tr.map((t, i) => [t, i]).filter(([t]) => t.length).map(([t, i]) => { const x = t.join(', '); return `${x[0].toUpperCase() + x.slice(1)} belong ONLY to Hero ${i + 1}`; });
+  // ทดสอบ A/B แล้ว: บอกสีผิวคนอื่นแบบเจาะจง "ก่อน" บล็อกฮีโร่ = หลุดน้อยสุด
+  const extra = [...new Set(tr.flat().filter(t => !/skin|scale/.test(t)).map(t => t.split(' ').pop()))];
+  const crowd = own.length ? ` All background people are plain humans with pale, tan or brown human skin${extra.length ? `, normal hair and no ${extra.join(', no ')}` : ''}.` : '';
+  return crowd + ` Exactly ${party.length} ${party.length > 1 ? 'heroes' : 'hero'} (adult adventurers) in the foreground, seen from behind, faces hidden. ${list}.` + (own.length ? ` ${own.join('. ')}.` : '');
 }
 // ลุคฮีโร่ = เผ่า + ชุดตามอาชีพ + รูปลักษณ์ที่ผู้เล่นพิมพ์ (แปลอังกฤษแล้ว)
 export function heroLook(r, id) {

@@ -2,6 +2,7 @@
 import { CLASSES, ITEMS, MONSTERS, SEEDS, SEED_INFO, PERSONAS, TWISTS, SCENES, STAT_EN, RACES, BACKGROUNDS } from './data.js';
 import { alive, liveEnemies, enemyName } from './engine.js';
 import { LINKS, NODE_SCENE, storyOf, doomStage, DOOM_AT } from './story.js';
+import { npcLook, nodeLook } from './looks.js';
 
 const LOCAL = typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1|192\.168\.|10\.)/.test(location.hostname);
 const PROD_API = 'https://rpg-gm.rpg-gm-worker.workers.dev';
@@ -45,14 +46,15 @@ function storyText(r) {
   const exits = (LINKS[r.node] || []).map(x => `"${x}" = ${ST.nodes[x].n} (${ST.nodes[x].d}) [${DG[ST.nodes[x].dg] || DG[1]}]${NODE_SCENE[x] === 3 ? ' [THE BOSS LAIR — final battle]' : ''}${r.known?.[x] ? ' [route already known to players]' : ' [route unknown to players]'}`).join('; ');
 const att = id => { if (r.dead?.[id]) return 'DEAD (killed by the heroes; their body/belongings can be searched)'; const v = r.rel?.[id] || 0; return `attitude ${v > 0 ? '+' : ''}${v} (${v <= -2 ? 'HOSTILE: refuses to help, may lie, sabotage or warn the villain' : v < 0 ? 'distrustful' : v === 0 ? 'neutral, guarded' : v === 1 ? 'trusts them' : 'close friend, will take risks for them'})`; };
   const allyId = r.flags?.ally && !r.dead?.[ST.clues.ally.at] ? ST.clues.ally.at : null; // พันธมิตรเดินทางไปกับปาร์ตี้
-  const here = Object.entries(ST.npcs).filter(([id, n]) => n.at === r.node || id === allyId).map(([id, n]) => `id "${id}" ${n.n} — ${att(id)}: ${n.d}`).join(' | ') || 'none';
+  const here = Object.entries(ST.npcs).filter(([id, n]) => n.at === r.node || id === allyId).map(([id, n]) => `id "${id}" ${n.n} — ${att(id)}: ${n.d}${npcLook(r.seed, id) ? ` LOOKS (fixed, never change gender or appearance): ${npcLook(r.seed, id)}.` : ''}`).join(' | ') || 'none';
   const elsewhere = Object.entries(ST.npcs).filter(([id, n]) => n.at !== r.node && id !== allyId).map(([id, n]) => `${n.n} (at ${ST.nodes[n.at].n}, ${att(id)}${r.visited?.[n.at] ? '' : ', not met yet'})`).join(', ');
   const open = Object.entries(ST.clues).filter(([k, c]) => !r.flags?.[k] && (c.at === r.node || ST.npcs[c.at]?.at === r.node)).map(([k, c]) => `"${k}": ${c.d}`).join(' | ') || 'none here';
   const got = Object.keys(r.flags || {}).filter(k => r.flags[k] && ST.clues[k]).map(k => `${k} (${ST.clues[k].d})`).join('; ') || 'none yet';
   const ds = doomStage(r.doom); const doom = ST.doom ? `DOOM CLOCK: stage ${ds}/3 (${r.doom} ticks; next stage at ${DOOM_AT[ds] ?? 'max'}) — now: "${ST.doom[ds + 1]}". It rises every round (faster when the party lingers). Weave this growing threat into the narration; at higher stages the boss is stronger. Never give exact numbers.` : '';
   const hate = Object.keys(ST.npcs).filter(id => !r.dead?.[id] && (r.rel?.[id] || 0) <= -2);
   return `SECRET STORY MAP (players do NOT see it; they must explore):
-CURRENT LOCATION: ${N.n} — ${N.d}
+CURRENT LOCATION: ${N.n} — ${N.d}${nodeLook(r.seed, r.node) ? ` What it looks like: ${nodeLook(r.seed, r.node)}` : ''}
+NPC CONSISTENCY: every NPC keeps the SAME gender, age and appearance as written in their LOOKS for the whole game. Use matching Thai pronouns (e.g. เธอ for a woman, เขา for a man) and never describe them differently.
 DANGER HERE: ${DG[N.dg] || DG[1]}${N.dg === 0 ? ' — do NOT spawn enemies here; spawn is ignored' : N.dg === 1 ? ' — spawn at most 1–2 enemies, once' : ''}.
 ${doom}${hate.length ? `
 HOSTILE NPCs (${hate.map(id => ST.npcs[id].n).join(', ')}) will warn the villain: the boss will be forewarned (stronger will, an extra minion). Hint at this.` : ''}
@@ -89,7 +91,7 @@ RULES:
 - "killed": ids of NPCs present that the heroes actually killed this round (only if a player's action was clearly to kill them and succeeded). Killing is permanent.
 - "reveal": location ids from WAYS ONWARD whose route the players learned this round (an NPC tells the way, or a successful scouting/search). The players then see it on their map. A map clue ("map") reveals everything.
 - Make the world feel alive: NPCs have names, wants and secrets, react to how the heroes treat them, remember past events, and can change the story's ending.
-- "pic": ONE English sentence (max 40 words) describing the single most striking picture of this moment for an illustrator. START with the exact place where the heroes are NOW (after any "move": the destination), saying indoors or outdoors, e.g. "Inside the dark flooded cargo hold below deck, …" — never describe a different place. Then light, creatures/NPCs and what they do. Describe creatures by appearance. Show the heroes only as small figures seen from behind (never their faces) and never describe their clothing, armor or gear (the game adds that). No text in the picture.
+- "pic": ONE English sentence (max 40 words) describing the single most striking picture of this moment for an illustrator. START with the exact place where the heroes are NOW (after any "move": the destination), saying indoors or outdoors, e.g. "Inside the dark flooded cargo hold below deck, …" — never describe a different place. Then light, creatures/NPCs and what they do. Describe creatures by appearance; when an NPC appears, name them and copy their gender and LOOKS exactly (e.g. "Lily the young woman gardener with short dark bob hair and a green jacket"). Show the heroes only as small figures seen from behind (never their faces) and never describe their clothing, armor or gear (the game adds that). No text in the picture.
 - SPOTLIGHT: every character is a main character. Use their race, background, personality and looks in the story; NPCs react to them. Rotate attention: each round, give the character who did least recently a moment, a hook or a problem only they fit (e.g. a lock for the thief, a legend for the scholar, a stubborn merchant for the talker). Play personality quirks for fun.
 - DESCRIBE THE PLACE: the players only know what you tell them. In the opening, and whenever the party arrives somewhere new (you set "move"), give one paragraph of what they see, hear and smell there: the layout, notable objects (crates, doors, chests, altars…), people present and the ways onward. Then end on what happens next.
 - "options": 3 short Thai action ideas (max 8 words each) the players could try next — make them suit different characters in the party. Options may ONLY mention people, objects and places already described to the players in your narration (now or earlier) — never introduce new things in options.
@@ -176,15 +178,18 @@ ${(r.pending?.lines || []).join(' || ')}`, { timeout: 20000 });
 export async function askGm(r, nameOf, id, q) {
   const last = [...(r.log || [])].reverse().find(e => e.k === 'gm');
   const sys = `You are the Game Master (an old grandpa storyteller) of a light Thai tabletop RPG. Tone: ${SEEDS[r.seed]?.tone || 'warm adventure'}. A player asks you a question between turns.
-Decide yourself whether to answer:
-- ANSWER (answered: true) questions about what their character can perceive or reasonably know right now at the current location: what they see, hear and smell, obvious objects, people present and visible ways onward, what an NPC looks like, or how the rules work. Describe vividly but briefly, and stay consistent with what you narrated before and with the secret story map.
-- DECLINE (answered: false) if the answer would reveal secrets, NPC hidden motives, clue contents, hidden routes, the twist or the future, or would give something for free. Decline in character, playfully, and hint at an action they could try (search, ask that person, scout…).
-Answering never changes the game: never grant items, clues, routes or results, and never say a roll succeeded.
-Write in natural Thai (no English), 1–3 short sentences, max 60 Thai words. Reply ONLY JSON {"answered":true,"answer":""}.`;
+Decide yourself how to respond (mode):
+- "answer": questions about what their character can perceive or reasonably know right now at the current location: what they see, hear and smell, obvious objects, people present and visible ways onward, what an NPC looks like, or how the rules work. Describe vividly but briefly, and stay consistent with what you narrated before and with the secret story map.
+- "roll": when knowing the answer needs skill or luck — noticing something hidden or subtle, recalling lore, judging if someone is lying, reading old script, spotting a trap, guessing an NPC's mood. Pick the stat (STR body/force, DEX eyes/reflexes/stealth, INT knowledge/searching/noticing details, CHA reading people) and dc (8 easy, 11 medium, 14 hard, 17 very hard), and write BOTH outcomes: "pass" = what they learn (still never a secret, clue content or the twist — only useful perceivable detail or a hint toward an action) and "fail" = they notice nothing useful or misjudge it (in character, still atmospheric). Use roll for maybe 1 in 3 questions, not for obvious things.
+- "decline": if the answer would reveal secrets, NPC hidden motives, clue contents, hidden routes, the twist or the future, or would give something for free. Decline in character, playfully, and hint at an action they could try (search, ask that person, scout…).
+Your reply never changes the game: never grant items, clues, routes or results.
+Write in natural Thai (no English), 1–3 short sentences, max 60 Thai words. Reply ONLY JSON {"mode":"answer|roll|decline","answer":"(for answer/decline)","stat":"INT","dc":12,"pass":"","fail":""}.`;
   const x = await chat('gm', sys, `${context(r, nameOf)}\n\nLAST NARRATION: ${String(last?.text || '').slice(0, 900)}\n\nQUESTION from ${nameOf(id)}: ${String(q).slice(0, 160)}`, { timeout: 30000 });
-  const answer = String(x.data?.answer || '').trim();
+  const d = x.data || {}; const mode = String(d.mode || (d.answered === false ? 'decline' : 'answer')).toLowerCase();
+  if (mode === 'roll' && d.pass && d.fail) return { roll: { stat: ['STR', 'DEX', 'INT', 'CHA'].includes(d.stat) ? d.stat : 'INT', dc: +d.dc || 12, pass: String(d.pass), fail: String(d.fail) } };
+  const answer = String(d.answer || d.pass || '').trim();
   if (!answer) throw new Error('GM ไม่ตอบ');
-  return { ok: x.data?.answered !== false, answer };
+  return { ok: mode !== 'decline', answer };
 }
 
 export async function narrate(r, nameOf) {

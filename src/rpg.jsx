@@ -248,6 +248,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
       <Party r={r} av={av} nameOf={nameOf} myId={myId} />
       {res.ending?.grey && <div className="rpg-grey">🌫️ {GREY_TH}</div>}
       {res.ending?.npcs?.some(x => x.met) && <div className="rpg-rels"><b>👥 ชะตากรรมของผู้คน</b><div className="rpg-npcs">{res.ending.npcs.filter(x => x.met).map(x => <NpcCard key={x.id} seed={r.seed} id={x.id} n={storyOf(r)?.npcs?.[x.id]} v={x.v} dead={x.dead} />)}</div></div>}
+      <MiniMap r={r} myId={myId} />
       <StoryPanel r={r} />
       <SecH icon="🏅">คะแนนสะสม {res.win ? '(ชนะได้คนละ +3)' : ''}</SecH><Leaderboard players={players} scores={scores} points={res.points || {}} myId={myId} av={av} />
       <details className="rpg-full"><summary>📜 อ่านเรื่องย้อนหลัง</summary><Log r={r} P={P} nameOf={nameOf} /></details>
@@ -262,10 +263,10 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     <Hero S={S} P={P} r={r} amb={sound ? ambOn : null} onAmb={toggleAmb} talk={talkOn} onTalk={toggleTalk} />
     <Foes r={r} />
     {pop && <RollPop key={pop.t} e={pop} nameOf={nameOf} onClose={() => setPop(null)} />}
-    <div className="rpg-log" ref={logRef}><Log r={r} P={P} nameOf={nameOf} typeLast={!(acting && myAlive && !myAct)} />
+    <div className="rpg-board"><div className="rpg-log" ref={logRef}><Log r={r} P={P} nameOf={nameOf} typeLast={!(acting && myAlive && !myAct)} />
       {thinking && <div className="rpg-think"><img src={art(P.img)} alt="" /><span>{r.phase === 'resolve' ? '🎲 กำลังทอยเต๋า…' : r.phase === 'ending' ? '📜 กำลังเขียนบทส่งท้าย…' : `${P.n} กำลังเล่าเรื่อง`}<i>•</i><i>•</i><i>•</i></span>
         {r.job && srvNow - r.job.at > 20000 && <small>ช้ากว่าปกติ… {srvNow - r.job.at > JOB_STALE ? 'กำลังให้เครื่องอื่นรับช่วงต่อ' : 'รอ AI ตอบอยู่'}</small>}</div>}
-    </div>
+    </div><MiniMap r={r} myId={myId} /></div>
     {acting && <div className="rpg-actbar">
       <WhoDone ids={alive(r)} done={id => r.acts[id]} av={av} nameOf={nameOf} label="ตัดสินใจแล้ว" />
       {r.until ? <TimerRing secs={secs(r.until - srvNow)} total={r.actMs / 1000} size={52} /> : <span className="rpg-nolimit">⏳ ไม่จำกัดเวลา</span>}
@@ -278,7 +279,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
     {isHost && r.ids.filter(id => !room.players?.[id] && !r.gone[id]).map(id => <button key={id} className="secondary" onClick={() => tx(c => kickRpg(c, id, nowRef.current))}>🚪 ตัด {nameOf(id)} ออก (หลุดไปแล้ว)</button>)}
     {isHost && (acting || (thinking && r.job && srvNow - r.job.at > 25000)) && <button className="link-btn" onClick={() => tx(c => rpgForce(c, nowRef.current))}><SkipForward size={14} /> {acting ? 'ไม่รอแล้ว ไปต่อเลย' : 'AI ค้าง — ลองใหม่'}</button>}
     <ActionSheet full open={acting && myAlive && !myAct} k={r.turn} icon="🎲" title={`รอบ ${r.turn + 1} — จะทำอะไร?`} sub={`${CLASSES[me?.cls]?.n || ''} • HP ${me?.hp}/${me?.max}`} secs={r.until ? secs(r.until - srvNow) : null} total={r.until ? r.actMs / 1000 : 0}>
-      <ActPanel r={r} myId={myId} last={lastGm} sound={sound} nameOf={nameOf} onAsk={async q => { const out = await askGm(r, nameOf, myId, q); await tx(c => rpgAsk(c, myId, q, out.answer, out.ok, nowRef.current)); }} onSend={a => { sfx(sound, 'confirm'); tx(c => rpgAct(c, myId, a, nowRef.current)); }} />
+      <ActPanel r={r} myId={myId} last={lastGm} sound={sound} nameOf={nameOf} onAsk={async q => { const out = await askGm(r, nameOf, myId, q); await tx(c => rpgAsk(c, myId, q, out, nowRef.current)); }} onSend={a => { sfx(sound, 'confirm'); tx(c => rpgAct(c, myId, a, nowRef.current)); }} />
     </ActionSheet>
   </div>;
 }
@@ -392,25 +393,61 @@ function PortImg({ k, fb }) {
   useEffect(() => { let on = true; setU(null); if (k && picRoom) loadPic(picRoom.db, picRoom.roomCode, k).then(x => on && setU(x)); return () => { on = false; }; }, [k]);
   return <img src={u || fb} alt="" />;
 }
-// แผนที่ (เห็นเฉพาะจุดที่รู้แล้ว) + ความสัมพันธ์กับ NPC + เบาะแส
+// ความสัมพันธ์กับ NPC + เบาะแส (แผนที่ย้ายไปอยู่ MiniMap)
 function StoryPanel({ r }) {
   const ST = storyOf(r); if (!ST) return null;
-  const known = Object.keys(LINKS).filter(x => r.known?.[x] || x === r.node);
-  const edges = []; known.forEach(a => LINKS[a].forEach(b => { if (known.includes(b)) edges.push([a, b]); }));
   const met = Object.entries(ST.npcs).filter(([, n]) => r.visited?.[n.at]);
   const got = Object.keys(r.flags || {}).filter(k => r.flags[k] && ST.clues[k]);
+  if (!met.length && !got.length) return null;
   return <div className="rpg-story">
-    <div className="rpg-map-box"><b>🗺️ แผนที่</b>{known.length < 2 ? <small>ยังไม่รู้เส้นทาง — ลองถามทางคนแถวนี้ สอดแนม หรือหาแผนที่ดู</small> :
-      <svg viewBox="0 0 405 220" className="rpg-mapsvg">
-        {edges.map(([a, b], i) => <line key={i} x1={MAP_XY[a][0]} y1={MAP_XY[a][1]} x2={MAP_XY[b][0]} y2={MAP_XY[b][1]} />)}
-        {edges.map(([a, b], i) => <line key={'i' + i} className="in" x1={MAP_XY[a][0]} y1={MAP_XY[a][1]} x2={MAP_XY[b][0]} y2={MAP_XY[b][1]} />)}
-        {known.map(x => { const [cx, cy] = MAP_XY[x]; const here = x === r.node; const lair = x === 'e';
-          return <g key={x} className={(here ? 'here ' : '') + (r.visited?.[x] ? 'seen' : 'new')}><circle cx={cx} cy={cy} r={here ? 19 : 16} /><text x={cx} y={cy + 5} textAnchor="middle" className="ic">{here ? '📍' : lair ? '👑' : r.visited?.[x] ? '✓' : '?'}</text>
-            <text x={cx} y={cy + (cy > 110 ? 34 : -22)} textAnchor="middle" className="lb">{ST.nodes[x].n.length > 16 ? ST.nodes[x].n.slice(0, 15) + '…' : ST.nodes[x].n}</text></g>; })}
-      </svg>}</div>
     {met.length > 0 && <div className="rpg-rels"><b>👥 ผู้คนที่พบ</b><div className="rpg-npcs">{met.map(([id, n]) => <NpcCard key={id} seed={r.seed} id={id} n={n} v={r.rel?.[id] || 0} dead={r.dead?.[id]} />)}</div></div>}
     {got.length > 0 && <div className="rpg-clues"><b>📜 บันทึกเบาะแส</b>{got.map(k => <span key={k}>🔑 {ST.clues[k].th} <small>({CLUE_FX[k]})</small></span>)}</div>}
   </div>;
+}
+// ---------- มินิแมพแบบกระดาน VTT: ภาพแผนที่มองจากบน + หมอกบังจุดที่ยังไม่รู้ + โทเคนปาร์ตี้เดินตามถนน ----------
+// ตำแหน่งจุด a–e บนภาพ map_{แมพ}.webp (ภาพทุกแมพวางผังเดียวกัน: 2×2 ซ้าย + รังบอสขวา) หน่วย = viewBox 405×224
+const VTT_XY = { a: [78, 58], b: [72, 165], c: [200, 62], d: [196, 170], e: [328, 112] };
+const TOK_OFF = [[0, 0], [-15, 9], [15, 9], [-15, -9], [15, -9], [0, 17]];
+const pct = ([x, y]) => ({ left: (x / 405 * 100) + '%', top: (y / 224 * 100) + '%' });
+function MiniMap({ r, myId, big: big0 }) {
+  const ST = storyOf(r); const [big, setBig] = useState(false); const [bad, setBad] = useState(false);
+  if (!ST) return null;
+  const all = Object.keys(LINKS); const known = all.filter(x => r.known?.[x] || x === r.node);
+  const edges = []; known.forEach(a => LINKS[a].forEach(b => { if (known.includes(b)) edges.push([a, b]); }));
+  const pcs = Object.keys(r.chars || {}).filter(id => !r.gone?.[id]);
+  const foes = liveEnemies(r); const done = r.phase === 'done' || r.phase === 'ending';
+  const npcAt = x => Object.entries(ST.npcs || {}).filter(([id, n]) => n.at === x && r.visited?.[x]);
+  const hole = x => x === r.node ? 74 : r.visited?.[x] ? 60 : 38;
+  const fid = 'fog' + String(myId || '').replace(/\W/g, '') + (big0 ? 'b' : '');
+  const box = <div className={'rpg-vtt' + (big ? ' big' : '')} onClick={big ? () => setBig(false) : undefined}>
+    <div className="rpg-vtt-h"><b>🗺️ แผนที่</b><small>📍 {ST.nodes[r.node]?.n}</small>
+      <button type="button" className="link-btn" onClick={e => { e.stopPropagation(); setBig(!big); }}>{big ? '✕ ปิด' : '⛶ ขยาย'}</button></div>
+    <div className="rpg-vtt-b" onClick={e => big && e.stopPropagation()}>
+      <svg viewBox="0 0 405 224" preserveAspectRatio="none">
+        <defs>
+          <radialGradient id={fid + 'g'}><stop offset="45%" stopColor="#000" /><stop offset="100%" stopColor="#fff" /></radialGradient>
+          <mask id={fid}><rect width="405" height="224" fill="#fff" />
+            {known.map(x => <circle key={x} className="hole" cx={VTT_XY[x][0]} cy={VTT_XY[x][1]} r={hole(x)} fill={`url(#${fid}g)`} />)}</mask>
+          <filter id={fid + 'n'}><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" /><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .06  0 0 0 0 .09  0 0 0 .55 .45" /></filter>
+        </defs>
+        {!bad ? <image href={art('map_' + r.seed)} width="405" height="224" preserveAspectRatio="xMidYMid slice" onError={() => setBad(true)} /> : <rect width="405" height="224" fill="#2a3a2a" />}
+        <g mask={`url(#${fid})`}><rect width="405" height="224" fill="#06080dd9" /><rect width="405" height="224" filter={`url(#${fid}n)`} /></g>
+        {edges.map(([a, b], i) => <line key={i} className="road" x1={VTT_XY[a][0]} y1={VTT_XY[a][1]} x2={VTT_XY[b][0]} y2={VTT_XY[b][1]} />)}
+      </svg>
+      {known.map(x => { const N = ST.nodes[x]; const here = x === r.node; const dg = N?.dg;
+        return <div key={x} className={'rpg-vtt-pin' + (here ? ' here' : '') + (r.visited?.[x] ? ' seen' : ' new') + (x === 'e' ? ' lair' : '')} style={pct(VTT_XY[x])}>
+          <span className="lb">{x === 'e' ? '👑 ' : !r.visited?.[x] ? '❔ ' : ''}{N?.n}{dg != null && !here ? ` ${DANGER[dg][0]}` : ''}</span>
+          {npcAt(x).map(([id, n]) => <img key={id} className={'npc' + (r.dead?.[id] ? ' dead' : '')} src={art(`n_${r.seed}_${id}`)} alt="" title={n.n} onError={e => { e.currentTarget.style.display = 'none'; }} />)}
+        </div>; })}
+      <div className="rpg-vtt-party" style={pct(VTT_XY[r.node] || VTT_XY.a)}>
+        {pcs.slice(0, 6).map((id, i) => { const c = r.chars[id]; const C = CLASSES[c.cls];
+          return <div key={id} className={'tok' + (c.hp <= 0 ? ' down' : '') + (id === myId ? ' me' : '')} style={{ transform: `translate(calc(-50% + ${TOK_OFF[i][0]}px), calc(-50% + ${TOK_OFF[i][1]}px))` }} title={r.cname?.[id] || C?.n}><PortImg k={r.port?.[id]} fb={art(C?.img)} /></div>; })}
+        {!done && foes.slice(0, 4).map((u, i) => <div key={u} className={'tok foe' + (MONSTERS[r.enemies[u].m]?.boss ? ' boss' : '')} style={{ transform: `translate(calc(-50% + ${34 + i * 14}px), calc(-50% - ${14 - i * 9}px))` }} title={enemyName(r, u)}><img src={monImg(r.enemies[u].m)} alt="" /></div>)}
+      </div>
+      {known.length < 2 && <div className="rpg-vtt-tip">ยังไม่รู้เส้นทาง — ลองถามทางคนแถวนี้ สอดแนม หรือหาแผนที่ดู</div>}
+    </div>
+  </div>;
+  return big ? <><div className="rpg-vtt ph" />{box}</> : box;
 }
 // การ์ด NPC: รูป (public/rpg/n_{แมพ}_{id}.webp) + ชื่อ + สถานะความสัมพันธ์
 function NpcCard({ seed, id, n, v, dead }) {
@@ -643,7 +680,8 @@ function AskBox({ r, myId, nameOf, onAsk }) {
 }
 const AskEntry = ({ e, nameOf }) => <div className={'rpg-e ask' + (e.ok ? '' : ' no')}>
   <span className="q">❓ <b>{nameOf(e.id)}</b> ถาม GM: {e.q}</span>
-  <span className="a">{e.ok ? '📜' : '🤐'} {e.a}</span>
+  {e.roll && <span className={'roll ' + e.roll.res}>🎲 GM ให้ทอย {STATS[e.roll.stat]} {e.roll.nat}{e.roll.mod >= 0 ? '+' : ''}{e.roll.mod} = <b>{e.roll.tot}</b> vs ยาก {e.roll.dc} → <b>{RES_TH[e.roll.res]}</b></span>}
+  <span className="a">{e.roll ? (e.ok ? '🔍' : '🌫️') : e.ok ? '📜' : '🤐'} {e.a}</span>
 </div>;
 function ActPanel({ r, myId, last, sound, onSend, onAsk, nameOf }) {
   const c = r.chars[myId]; const C = CLASSES[c.cls]; const L = liveEnemies(r); const B = BACKGROUNDS[c.bg];
@@ -657,7 +695,7 @@ function ActPanel({ r, myId, last, sound, onSend, onAsk, nameOf }) {
   return <div className="rpg-act">
     <div className="rpg-act-main">{(last?.text || last?.npc?.length) && <div className="rpg-act-last"><Narr key={last.t} e={last} typing /></div>}
       {onAsk && <AskBox r={r} myId={myId} nameOf={nameOf} onAsk={onAsk} />}</div>
-    <div className="rpg-act-side">{L.length > 0 && <Foes r={r} />}
+    <div className="rpg-act-side"><MiniMap r={r} myId={myId} big={1} />{L.length > 0 && <Foes r={r} />}
       <form className="rpg-free" onSubmit={e => { e.preventDefault(); send(); }}>
         <textarea ref={box} rows={3} value={text} maxLength={160} onChange={e => setText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }}
