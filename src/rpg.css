@@ -84,8 +84,13 @@
 .rpg-pc-img { position: relative; }
 .rpg-pc-img > img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; border-radius: 9px; display: block; }
 .rpg-pc-av { position: absolute; right: 6px; bottom: 6px; }
-.rpg-pc-img em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; color: #fff; background: #000a; border-radius: 8px; font-size: 13px; }
-.rpg-pc.down .rpg-pc-img > img { filter: grayscale(1); }
+.rpg-pc-img em { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px; text-align: center; font-style: normal; color: #fff; background: #0008; border-radius: 9px; }
+.rpg-pc-img em b { font-size: 24px; font-weight: 800; text-shadow: 0 2px 6px #000; }
+.rpg-pc-img em small { font-size: 11.5px; color: #ddd; line-height: 1.4; }
+.rpg-pc.down .rpg-pc-img > img { filter: grayscale(1) brightness(.7); }
+.rpg-pc.down { border-color: #666; background: color-mix(in srgb, var(--panel) 70%, #555); }
+.rpg-pc.down .rpg-pc-b > b { color: var(--muted); text-decoration: line-through; }
+.rpg-pc-st { font-weight: 600; } .rpg-pc-st.dead { color: #ff8a8a !important; }
 .rpg-ok { position: absolute; left: -5px; top: -5px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-2); color: #06130d; font-style: normal; font-weight: 800; display: grid; place-items: center; font-size: 12px; }
 .rpg-pc-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .rpg-pc-b b { overflow-wrap: anywhere; line-height: 1.3; font-size: 16px; }
@@ -440,7 +445,12 @@ html[data-rpg="clock"] { --rpg-bg: url(/rpg/s_clock.webp); --display: 'Chakra Pe
 .rpg-npc-card b { font-size: 14px; line-height: 1.3; }
 .rpg-npc-card small { font-size: 12.5px; color: var(--muted); }
 .rpg-npc-card.friend { border-color: #4fbf7a; } .rpg-npc-card.foe { border-color: #e0604d; }
-.rpg-npc-card.dead img { filter: grayscale(1) brightness(.6); }
+.rpg-npc-img { position: relative; width: 100%; }
+.rpg-npc-img em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 2px 6px #000; background: #0007; border-radius: 8px; }
+.rpg-npc-card.dead { border-color: #666; background: color-mix(in srgb, var(--inset) 70%, #555); }
+.rpg-npc-card.dead img, .rpg-npc-card.dead .rpg-npc-ph { filter: grayscale(1) brightness(.6); }
+.rpg-npc-card.dead b { color: var(--muted); text-decoration: line-through; }
+.rpg-npc-card small.dead { color: #ff8a8a; font-weight: 600; }
 /* ถาม GM */
 .rpg-act-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .rpg-ask { display: flex; flex-direction: column; gap: 6px; }

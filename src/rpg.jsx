@@ -7,7 +7,7 @@ import { RotateCcw, Send, SkipForward } from 'lucide-react';
 import { play as sfx } from './sfx.js';
 import { Avatar, WhoDone, Outcome, SecH, TimerRing, ActionSheet, Leaderboard } from './ui.jsx';
 import { CLASSES, CLASS_IDS, ITEMS, MONSTERS, SEEDS, SEED_INFO, PERSONAS, SCENES, QUICK, STATS, MIN, MAX, art, RACES, RACE_IDS, BACKGROUNDS, BG_IDS, BG_BONUS, STAT_MIN, STAT_MAX, BUILD_TXT, CREATE_MS } from './rpg/data.js';
-import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgCname, rpgBuild, rpgPort, finalStats, validStats, raceStat, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg, rpgAsk, canAsk, ASK_MAX } from './rpg/engine.js';
+import { fixR, alive, liveEnemies, enemyName, AI_PHASES, JOB_STALE, rpgPick, rpgCname, rpgBuild, rpgPort, finalStats, validStats, raceStat, rpgReady, rpgAct, rpgUnact, rpgTick, rpgForce, rpgClaim, rpgCommitMech, rpgCommitGm, fallbackGm, makeRpgRound, kickRpg, rpgAsk, canAsk, askLeft, ASK_MAX, ASK_N } from './rpg/engine.js';
 import { parseActions, narrate, summarize, translateLooks, verifyClues, askGm, RPG_API } from './rpg/ai.js';
 import { makePic, makePortrait, clearPics, loadPic } from './rpg/livepic.js';
 import { STORY, CLUE_FX, LINKS, MAP_XY, relOf, storyOf, doomStage, DOOM_AT, DANGER, GREY_TH } from './rpg/story.js';
@@ -156,7 +156,8 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
       if (rr.phase === 'intro') await clearPics(db, roomCode);
       const mons = [...liveEnemies(rr).map(u => rr.enemies[u].m), ...(Array.isArray(out.gm.spawn) ? out.gm.spawn : [])];
       if (rr.scene >= SCENES && rr.phase !== 'ending') mons.push(S0(rr).boss);
-      return makePic(db, roomCode, rr, out.gm.pic, mons);
+      const mv = String(out.gm.move || '').trim(); const node = rr.phase === 'narrate' && !liveEnemies(rr).length && LINKS[rr.node]?.includes(mv) ? mv : rr.node; // เดินทางรอบนี้ = ภาพที่ปลายทาง
+      return makePic(db, roomCode, rr, out.gm.pic, mons, node);
     })();
     // ตรวจเบาะแส + ความสัมพันธ์ +1 ที่ GM เสนอ (AI ผู้ช่วยครั้งเดียว) • −1 ผ่านเลย
     if (out.gm && rr.phase === 'narrate' && ((Array.isArray(out.gm.clues) && out.gm.clues.length) || (Array.isArray(out.gm.npcs) && out.gm.npcs.some(x => +x?.change > 0)))) {
@@ -270,7 +271,7 @@ export function RpgGame({ db, room, roomCode, myId, players, isHost, scores, sou
       {r.until ? <TimerRing secs={secs(r.until - srvNow)} total={r.actMs / 1000} size={52} /> : <span className="rpg-nolimit">⏳ ไม่จำกัดเวลา</span>}
     </div>}
     {acting && myAlive && myAct && <div className="rpg-sent">✅ ส่งแล้ว: {qLabel(myAct.q)?.e || '✍️'} {myAct.text || qLabel(myAct.q)?.n} <button className="link-btn" onClick={() => tx(c => rpgUnact(c, myId))}>เปลี่ยนใจ</button></div>}
-    {acting && !myAlive && me && <div className="rpg-sent down">😵 คุณสลบอยู่ — รอเพื่อนใช้ยาหรือแสงรักษาช่วย</div>}
+    {acting && !myAlive && me && <div className="rpg-sent down">💀 ตัวละครของคุณตายแล้ว — รอเพื่อนใช้ยาฟื้นพลังหรือแสงรักษาชุบชีวิต</div>}
     <SecH icon="🛡️">ปาร์ตี้</SecH>
     <Party r={r} av={av} nameOf={nameOf} myId={myId} />
     <StoryPanel r={r} />
@@ -415,16 +416,17 @@ function StoryPanel({ r }) {
 function NpcCard({ seed, id, n, v, dead }) {
   const [e, t] = relOf(v, dead); const [bad, setBad] = useState(false);
   return <div className={'rpg-npc-card' + (dead ? ' dead' : v <= -2 ? ' foe' : v >= 1 ? ' friend' : '')} title={n?.pub}>
-    {bad ? <span className="rpg-npc-ph">{e}</span> : <img src={art(`n_${seed}_${id}`)} alt="" onError={() => setBad(true)} />}
-    <b>{n?.n || id}</b><small>สถานะ : {e} {t}</small>
+    <div className="rpg-npc-img">{bad ? <span className="rpg-npc-ph">{e}</span> : <img src={art(`n_${seed}_${id}`)} alt="" onError={() => setBad(true)} />}{dead && <em>💀 ตาย</em>}</div>
+    <b>{n?.n || id}</b><small className={dead ? 'dead' : ''}>สถานะ : {dead ? '💀 ตาย (ถูกพวกเราฆ่า)' : `${e} ${t}`}</small>
   </div>;
 }
 function Party({ r, av, nameOf, myId }) {
   return <div className="rpg-party">{Object.keys(r.chars).filter(id => !r.gone[id]).map(id => { const c = r.chars[id]; const C = CLASSES[c.cls];
     const items = Object.entries(c.items || {}).filter(([, n]) => n > 0);
     return <div key={id} className={'rpg-pc' + (c.hp <= 0 ? ' down' : '') + (id === myId ? ' me' : '') + (r.acts[id] ? ' acted' : '')}>
-      <div className="rpg-pc-img"><PortImg k={r.port[id]} fb={art(C.img)} /><span className="rpg-pc-av"><Avatar id={id} av={av} size={26} /></span>{c.hp <= 0 && <em>สลบ</em>}{r.phase === 'act' && r.acts[id] && <i className="rpg-ok">✓</i>}</div>
+      <div className="rpg-pc-img"><PortImg k={r.port[id]} fb={art(C.img)} /><span className="rpg-pc-av"><Avatar id={id} av={av} size={26} /></span>{c.hp <= 0 && <em><b>💀 ตาย</b>{r.phase !== 'done' && r.phase !== 'ending' && <small>ชุบชีวิตได้ด้วยยาฟื้นพลัง / แสงรักษา</small>}</em>}{r.phase === 'act' && r.acts[id] && <i className="rpg-ok">✓</i>}</div>
       <div className="rpg-pc-b"><b>{nameOf(id)}</b><small>{RACES[c.race]?.e || ''} {C.n}{BACKGROUNDS[c.bg] ? ` • ${BACKGROUNDS[c.bg].e}` : ''}</small>
+        <small className={'rpg-pc-st' + (c.hp <= 0 ? ' dead' : '')}>สถานะ : {c.hp <= 0 ? '💀 ตาย' : c.hp <= c.max / 3 ? '🩸 บาดเจ็บหนัก' : '💪 พร้อมสู้'}</small>
         <Bar v={c.hp} max={c.max} /><small><Ico k="HP" />{c.hp}/{c.max} <Ico k="AC" />{c.ac}</small>
         <div className="rpg-items">{items.map(([k, n]) => <span key={k} title={ITEMS[k].n}>{ITEMS[k].e}{n > 1 ? '×' + n : ''}</span>)}<span className={'rpg-cd' + (c.cd > 0 ? ' wait' : '')} title={(r.build[id]?.skn || C.skill.n) + ': ' + C.skill.d}>✨{c.cd > 0 ? c.cd : ''}</span></div>
       </div>
@@ -633,9 +635,9 @@ function AskBox({ r, myId, nameOf, onAsk }) {
   return <div className="rpg-ask">
     {list.map(e => <AskEntry key={e.t} e={e} nameOf={nameOf} />)}
     {mine ? <form onSubmit={ev => { ev.preventDefault(); go(); }}>
-      <input value={q} maxLength={ASK_MAX} disabled={busy} onChange={ev => setQ(ev.target.value)} placeholder="❓ ถาม GM เช่น ในห้องนี้มีอะไรบ้าง? (ไม่เสียตา • รอบละ 1 คำถาม)" />
+      <input value={q} maxLength={ASK_MAX} disabled={busy} onChange={ev => setQ(ev.target.value)} placeholder={`❓ ถาม GM เช่น ในห้องนี้มีอะไรบ้าง? (ไม่เสียตา • เหลือ ${askLeft(r, myId)}/${ASK_N} คำถามรอบนี้)`} />
       <button type="submit" className="secondary" disabled={!q.trim() || busy}>{busy ? 'GM กำลังคิด…' : 'ถาม'}</button>
-    </form> : <small className="rpg-ask-used">ถาม GM ไปแล้วรอบนี้ — ถามได้อีกรอบหน้า</small>}
+    </form> : <small className="rpg-ask-used">ถาม GM ครบ {ASK_N} คำถามแล้วรอบนี้ — ถามได้อีกรอบหน้า</small>}
     {err && <small className="rpg-ask-err">{err}</small>}
   </div>;
 }

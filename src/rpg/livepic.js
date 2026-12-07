@@ -3,6 +3,7 @@
 // ภาพที่ได้ย่อเป็น webp แล้วเก็บที่ rpgpic/{ห้อง}/{key} ให้ทุกคนโหลด (แยกจาก rooms/ เพื่อไม่ให้ห้องหนัก)
 import { ref, get, set, remove } from 'firebase/database';
 import { SEEDS, MONSTERS, CLASSES, RACES } from './data.js';
+import { storyOf } from './story.js';
 
 const COMFY = 'http://127.0.0.1:8188';
 const STYLE = 'painted storybook illustration, gouache, rich colours, soft brush texture, cinematic wide shot. ';
@@ -22,14 +23,16 @@ export async function comfyOk() {
   okAt = Date.now(); return okVal;
 }
 
-// prompt ภาษาอังกฤษ: สไตล์ + ฉากของเรื่อง + ภาพที่ AI ขอ + หน้าตามอนสเตอร์ที่อยู่ในฉาก
-export function picPrompt(r, pic, monsterIds = []) {
-  const S = SEEDS[r.seed] || {};
+// prompt ภาษาอังกฤษ: สไตล์ + สถานที่ตอนนี้ (มาก่อน — FLUX ให้น้ำหนักคำต้น ๆ) + ภาพที่ AI ขอ + มอนสเตอร์ + ฮีโร่ + บรรยากาศรวมของแมพ (ท้ายสุด)
+// node = จุดที่ภาพควรอยู่ (ถ้ารอบนี้เดินทาง = ปลายทาง)
+export function picPrompt(r, pic, monsterIds = [], node) {
+  const S = SEEDS[r.seed] || {}; const N = storyOf(r)?.nodes?.[node || r.node];
   const mons = [...new Set(monsterIds)].filter(m => MONSTERS[m]).map(m => `${MONSTERS[m].d}`).join('; ');
   // ลุคฮีโร่ตายตัวตามอาชีพ → ชุด/เกราะเหมือนเดิมทุกภาพ
   const party = Object.keys(r.chars || {}).filter(id => !r.gone?.[id]).map(id => heroLook(r, id)).filter(Boolean);
-  const heroes = party.length ? ` The heroes (small figures, seen from behind, faces hidden) are exactly: ${party.join('; ')}.` : '';
-  return STYLE + `Setting: ${S.look || ''}. Scene: ${String(pic).slice(0, 400)}` + (mons ? ` Creatures look like: ${mons}.` : '') + heroes + END;
+  const heroes = party.length ? ` The heroes (adult adventurers, seen from behind, faces hidden) are exactly: ${party.join('; ')}.` : '';
+  const where = N ? `Location: ${N.d} ` : `Setting: ${S.look || ''}. `;
+  return STYLE + where + `Scene: ${String(pic).slice(0, 400)}` + (mons ? ` Creatures look like: ${mons}.` : '') + heroes + END; // รู้สถานที่แล้ว = ไม่ใส่ฉากรวมของแมพ (กันภาพหลุดไปที่อื่น เช่น ดาดฟ้ากลางพายุ)
 }
 // ลุคฮีโร่ = เผ่า + ชุดตามอาชีพ + รูปลักษณ์ที่ผู้เล่นพิมพ์ (แปลอังกฤษแล้ว)
 export function heroLook(r, id) {
@@ -94,10 +97,10 @@ export async function genPic(prompt, { timeout = 20000, seed, w, h, out = 800 } 
 }
 
 // เจน + อัปโหลด คืน key (หรือ null) — ไม่โยน error
-export async function makePic(db, roomCode, r, pic, monsterIds) {
+export async function makePic(db, roomCode, r, pic, monsterIds, node) {
   try {
     if (!pic || !(await comfyOk())) return null;
-    const url = await genPic(picPrompt(r, pic, monsterIds), { seed: picSeed(roomCode, r) });
+    const url = await genPic(picPrompt(r, pic, monsterIds, node), { seed: picSeed(roomCode, r) + (r.turn || 0) * 7919 + (r.phase === 'ending' ? 104729 : 0) }); // seed เปลี่ยนทุกภาพ
     if (!url) return null;
     const key = Date.now().toString(36);
     await set(ref(db, `rpgpic/${roomCode}/${key}`), url);
