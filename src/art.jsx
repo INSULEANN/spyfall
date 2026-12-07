@@ -1040,47 +1040,44 @@ const PokerScene = () => <FeltTable id="poker" lamp="#14203f" cone="#9cc4ff" lab
   </>} />;
 
 
-// ---------- 🐉 นิทานลูกเต๋า: ปราสาทบนผา มังกรบิน ลูกเต๋า d20 เรืองแสง ----------
-function RpgScene() {
-  return <S id="rpg" label="ปราสาทบนหน้าผายามค่ำ มังกรบินผ่านดวงจันทร์ ลูกเต๋ายี่สิบหน้าเรืองแสงทองลอยอยู่หน้าหนังสือนิทานที่เปิดอยู่">
+
+// ---------- 🎨 วาดตามสั่ง: ขาตั้งวาดภาพ ครึ่งซ้ายเป็นลายเส้นแมว ครึ่งขวาเป็นภาพแมวลงสีที่ AI แต่ง มีไม้กายสิทธิ์โปรยประกาย
+function DrawScene() {
+  return <S id="draw" label="ขาตั้งวาดภาพ ครึ่งหนึ่งเป็นลายเส้นแมว อีกครึ่งเป็นภาพแมวลงสีสวยที่ AI แต่ง">
     <defs>
-      <linearGradient id="rp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#120a2a" /><stop offset=".6" stopColor="#3a1f5c" /><stop offset="1" stopColor="#7a3d5c" /></linearGradient>
-      <radialGradient id="rp-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffd36b" stopOpacity=".75" /><stop offset="1" stopColor="#ffd36b" stopOpacity="0" /></radialGradient>
-      <linearGradient id="rp-page" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f6e7c4" /><stop offset="1" stopColor="#d9bf8c" /></linearGradient>
-      <linearGradient id="rp-die" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe08a" /><stop offset="1" stopColor="#c98a1a" /></linearGradient>
+      <linearGradient id="dr-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#2b1d4f" /><stop offset="1" stopColor="#0f3a4a" /></linearGradient>
+      <linearGradient id="dr-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8fd3ff" /><stop offset="1" stopColor="#ffe3a3" /></linearGradient>
+      <clipPath id="dr-right"><rect x="200" y="40" width="110" height="150" /></clipPath>
+      <clipPath id="dr-left"><rect x="90" y="40" width="110" height="150" /></clipPath>
     </defs>
-    <rect width="400" height="260" fill="url(#rp-sky)" />
-    <g fill="#fff" opacity=".7">{[[30, 30], [80, 70], [140, 24], [210, 52], [330, 30], [370, 80], [260, 18], [110, 110]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={i % 2 ? 1 : 1.6} />)}</g>
-    <circle cx="300" cy="62" r="34" fill="#f7eccf" opacity=".9" />
-    {/* มังกรบินผ่านดวงจันทร์ */}
-    <g fill="#140b24" transform="translate(262 52) scale(.9)">
-      <path d="M0 14 Q18 4 34 10 Q46 2 58 6 L52 12 Q62 14 70 22 Q56 20 46 18 Q38 26 24 22 Q10 26 0 14Z" />
-      <path d="M26 12 Q30 -14 52 -22 Q44 -6 46 8Z" /><path d="M20 14 Q8 -6 -12 -10 Q0 4 6 16Z" />
-      <path d="M0 14 Q-14 18 -26 12 Q-16 22 -2 20Z" />
+    <rect width="400" height="260" fill="url(#dr-bg)" />
+    {[[30, 40], [370, 60], [350, 210], [40, 200], [320, 25]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2 + (i % 2)} fill="#ffe14d" opacity=".7" />)}
+    <path d="M120 230 L150 180 M280 230 L250 180 M200 235 L200 190" stroke="#8a5a2b" strokeWidth="8" strokeLinecap="round" />
+    <rect x="86" y="36" width="228" height="158" rx="6" fill="#6b4220" />
+    <rect x="90" y="40" width="220" height="150" fill="#fff" />
+    {/* ครึ่งซ้าย: ลายเส้น */}
+    <g clipPath="url(#dr-left)" fill="none" stroke="#222" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="200" cy="140" rx="48" ry="40" /><circle cx="200" cy="88" r="30" />
+      <path d="M176 72 L178 50 L192 64 M224 72 L222 50 L208 64" /><circle cx="190" cy="86" r="2" fill="#222" /><path d="M150 150 Q120 140 128 112" />
     </g>
-    {/* ผาและปราสาท */}
-    <path d="M0 200 Q40 150 70 158 L92 120 L118 160 Q150 150 170 190 L170 260 H0Z" fill="#1c1030" />
-    <g fill="#24143c"><rect x="76" y="96" width="14" height="40" /><path d="M74 96 L83 78 L92 96Z" /><rect x="96" y="108" width="22" height="34" /><path d="M94 108 L107 88 L120 108Z" /></g>
-    <g fill="#ffcf6a" opacity=".85"><rect x="81" y="108" width="4" height="7" rx="2" /><rect x="104" y="118" width="5" height="7" rx="2" /></g>
-    <path d="M230 260 Q260 200 320 210 Q370 190 400 214 V260Z" fill="#170d28" />
-    {/* หนังสือนิทาน */}
-    <g transform="translate(200 214)">
-      <path d="M-120 18 Q-60 -6 0 10 Q60 -6 120 18 L120 32 Q60 10 0 26 Q-60 10 -120 32Z" fill="#5a2a1a" />
-      <path d="M-112 14 Q-56 -8 0 6 V24 Q-56 8 -112 28Z" fill="url(#rp-page)" />
-      <path d="M112 14 Q56 -8 0 6 V24 Q56 8 112 28Z" fill="url(#rp-page)" />
-      <g stroke="#a08458" strokeWidth="2" strokeLinecap="round" opacity=".7"><path d="M-90 12 Q-56 0 -20 8" /><path d="M-92 18 Q-56 6 -22 14" /><path d="M20 8 Q56 0 90 12" /><path d="M22 14 Q56 6 92 18" /></g>
+    {/* ครึ่งขวา: ภาพลงสี */}
+    <g clipPath="url(#dr-right)">
+      <rect x="200" y="40" width="110" height="150" fill="url(#dr-sky)" />
+      <ellipse cx="255" cy="190" rx="90" ry="22" fill="#7cc46a" />
+      <ellipse cx="200" cy="140" rx="48" ry="40" fill="#f29a3c" /><ellipse cx="200" cy="150" rx="26" ry="24" fill="#fff3e0" />
+      <circle cx="200" cy="88" r="30" fill="#f29a3c" /><path d="M208 64 L222 50 L224 72 Z" fill="#f29a3c" /><path d="M213 62 L220 55 L220 68 Z" fill="#ffb3c7" />
+      <circle cx="210" cy="86" r="4.5" fill="#2a1a10" /><circle cx="211.5" cy="84.5" r="1.4" fill="#fff" /><path d="M200 98 q5 5 10 0" stroke="#2a1a10" strokeWidth="2" fill="none" />
+      <path d="M216 94 L240 90 M216 98 L240 100" stroke="#5a3a20" strokeWidth="1.2" />
+      <circle cx="285" cy="62" r="12" fill="#fff6a8" />
     </g>
-    {/* ลูกเต๋า d20 เรืองแสง */}
-    <circle cx="200" cy="150" r="70" fill="url(#rp-glow)" />
-    <g transform="translate(200 150)">
-      <polygon points="0,-40 35,-20 35,20 0,40 -35,20 -35,-20" fill="url(#rp-die)" stroke="#fff3c4" strokeWidth="2.5" />
-      <polygon points="0,-24 21,13 -21,13" fill="#ffe9a8" stroke="#8a5a0a" strokeWidth="1.5" />
-      <path d="M0,-40 0,-24 M35,-20 21,13 M35,20 21,13 M0,40 21,13 M0,40 -21,13 M-35,20 -21,13 M-35,-20 -21,13 M-35,-20 0,-24 M35,-20 0,-24" stroke="#8a5a0a" strokeWidth="1.3" opacity=".6" />
-      <text x="0" y="8" textAnchor="middle" fontSize="17" fontWeight="900" fill="#5a3300">20</text>
-    </g>
-    <g fill="#ffe08a">{[[150, 110], [252, 118], [168, 186], [238, 180], [200, 92]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 5}l1.6 3.4 3.4 1.6-3.4 1.6-1.6 3.4-1.6-3.4-3.4-1.6 3.4-1.6z`} opacity={0.5 + (i % 3) * 0.2} />)}</g>
+    <line x1="200" y1="40" x2="200" y2="190" stroke="#ff4f8b" strokeWidth="2" strokeDasharray="5 4" />
+    {/* ไม้กายสิทธิ์ + ประกาย */}
+    <g transform="rotate(-35 330 120)"><rect x="300" y="116" width="70" height="8" rx="4" fill="#3a2a5a" /><rect x="300" y="116" width="14" height="8" rx="3" fill="#ffe14d" /></g>
+    {[[296, 96, 9], [272, 70, 6], [318, 72, 5], [250, 104, 4]].map(([x, y, r], i) => <path key={i} d={`M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z`} fill="#ffe14d" />)}
+    {/* ดินสอ */}
+    <g transform="rotate(30 70 120)"><rect x="40" y="114" width="64" height="12" fill="#ffcf3a" /><path d="M104 114 L120 120 L104 126 Z" fill="#f5d6a8" /><path d="M114 118 L120 120 L114 122 Z" fill="#333" /><rect x="34" y="114" width="8" height="12" fill="#ff7a9a" /></g>
   </S>;
 }
 
-const SCENES = { rpg: RpgScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
+const SCENES = { draw: DrawScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
 export function SceneArt({ id }) { const C = SCENES[id] || SpyfallScene; return <C />; }

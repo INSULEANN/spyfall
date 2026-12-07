@@ -69,7 +69,7 @@
         }
       }
     },
-    "rpgpic": {
+    "aipic": {
       "$room": {
         ".read": true,
         ".write": true,

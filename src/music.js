@@ -300,7 +300,6 @@ TRACKS.quiz = { ...TRACKS.clue, name: 'เวทีเกมโชว์' }; // 
 TRACKS.gold = { ...TRACKS.boom, name: 'เหมืองทองร้าง' }; // ขุดทองหรือตูม
 TRACKS.yadong = { ...TRACKS.deal, name: 'ซาลูนลุงบิล' }; // ไพ่เนียนซาลูน
 TRACKS.snake = { ...TRACKS.werewolf, name: 'คฤหาสน์ยามดึก' }; // อีนังงูพิษ ใช้ทำนองกลางคืนเดียวกับแวร์วูฟ
-TRACKS.rpg = { ...TRACKS.explore, name: 'บทเพลงนักผจญภัย' }; // นิทานลูกเต๋า ใช้ทำนองผจญภัยเดียวกับออกสำรวจ
 export const setMusic = id => { want = TRACKS[id] ? id : 'hub'; sync(); };
 export const setMusicVolume = v => { vol = Math.max(0, Math.min(1, v)); sync(); };
 export const trackName = id => (TRACKS[id] || TRACKS.hub).name;
