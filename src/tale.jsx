@@ -71,7 +71,8 @@ function apply(r, side, who, text, out, now) {
   r.log = [...r.log, e].slice(-40);
   r.hearts = Math.max(0, r.hearts - (out.dmg || 0));
   if (side === 'bad') r.trouble = true;
-  if (side === 'good' && out.solved) { r.stage = Math.min(STAGES, r.stage + 1); r.trouble = false; }
+  // ตาฝั่งดีจบ = เรื่องเดินต่อเสมอ (แก้ได้ = ผ่านสบาย ๆ • แก้ไม่ได้ = ผ่านไปแบบเจ็บตัว) กันเรื่องวนอยู่ที่เดิม
+  if (side === 'good') { r.stage = Math.min(STAGES, r.stage + 1); r.trouble = false; }
   r.rej = null;
   if (r.stage >= STAGES) return endStory(r, 'good', now, 'goal');
   if (r.hearts <= 0) return endStory(r, 'bad', now, 'hearts');
@@ -118,7 +119,7 @@ function timeout(r, now) {
     return startTurn(r, 'bad', now);
   }
   if (r.phase === 'good') { // ฝั่งดีคิดไม่ทัน → ลังเลจนเสียหัวใจ 1 ดวง ปัญหายังอยู่
-    return apply(r, 'good', null, null, { result: `${r.premise.hero} ลังเลนานเกินไปจนพลาดท่า บาดเจ็บเล็กน้อย`, dmg: 1, solved: false, auto: 1 }, now);
+    return apply(r, 'good', null, null, { result: `${r.premise.hero} ลังเลนานเกินไปจนพลาดท่า บาดเจ็บก่อนจะรอดไปได้`, dmg: 1, solved: false, auto: 1 }, now);
   }
 }
 export function taleTick(cur, now) {
@@ -307,7 +308,7 @@ function Entry({ e, nameOf, av, hero }) {
     <div className="tl-e-h">{e.who ? <><Avatar id={e.who} av={av} size={22} /><b>{nameOf(e.who)}</b></> : <b>⏰ หมดเวลา</b>}<span>{SIDE[e.side].e} {SIDE[e.side].n}</span></div>
     {e.text && <p className="tl-say">“{e.text}”</p>}
     {e.res && <p className="tl-res">{e.res}</p>}
-    <div className="tl-chips">{e.dmg > 0 && <span className="bad">💔 −{e.dmg}</span>}{e.solved && <span className="good">✅ ผ่านด่าน</span>}{e.side === 'good' && e.solved === false && !e.auto && <span>😵 ยังไม่พ้นปัญหา</span>}{e.auto === 2 && <span>⚠️ ไม่ผ่าน AI</span>}</div>
+    <div className="tl-chips">{e.dmg > 0 && <span className="bad">💔 −{e.dmg}</span>}{e.solved && <span className="good">✅ ผ่านด่าน</span>}{e.side === 'good' && e.solved === false && <span>🩹 รอดมาแบบเจ็บตัว</span>}{e.auto === 2 && <span>⚠️ ไม่ผ่าน AI</span>}</div>
   </div>;
 }
 

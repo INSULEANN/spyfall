@@ -113,3 +113,15 @@
 .room-grid.playing:has(.dr-game) .game-panel{order:-1}
 .room-grid.playing:has(.dr-game) .players-panel{order:3;position:static;max-height:none;overflow:visible}
 .dr-pad .dr-canvas{width:min(100%,calc((100vh - 250px) * 1.5));width:min(100%,calc((100dvh - 250px) * 1.5));margin:0 auto}
+/* หมวดคำ + คิดโจทย์เอง */
+.dr-cats{display:flex;flex-wrap:wrap;gap:6px}
+.dr-cats button{padding:6px 10px;border-radius:999px;background:var(--panel);border:2px solid var(--chip);color:var(--text);cursor:pointer;font-size:.85rem}
+.dr-cats button.on{border-color:var(--accent);background:var(--glow)}
+.dr-cats button.all{border-style:dashed;color:var(--muted)}
+.dr-own{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:2px solid var(--chip);background:var(--panel);cursor:pointer}
+.dr-own.on{border-color:var(--accent);background:var(--glow)}
+.dr-own input{margin-top:4px;width:18px;height:18px}
+.dr-own small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+.dr-write{display:flex;flex-direction:column;gap:10px}
+.dr-write-row{display:flex;gap:8px}
+.dr-write-row input{flex:1;font-size:1.1rem;padding:10px 12px}
