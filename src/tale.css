@@ -1,0 +1,123 @@
+/* นิทานอีสัส — จอคอมกว้าง: ภาพเหตุการณ์ซ้าย + เรื่องที่เล่ามาขวา */
+.tl-game{display:flex;flex-direction:column;gap:12px;max-width:1150px;margin:0 auto;width:100%}
+.room-grid.playing:has(.tl-game){grid-template-columns:minmax(0,1fr)}
+.room-grid.playing:has(.tl-game) .game-panel{order:-1}
+.room-grid.playing:has(.tl-game) .players-panel{order:3;position:static;max-height:none;overflow:visible}
+
+.tl-mine{border-radius:12px;padding:8px 12px;font-size:.92rem;background:var(--chip)}
+.tl-mine.good{background:color-mix(in srgb,#5fd39a 22%,var(--chip))}
+.tl-mine.bad{background:color-mix(in srgb,#e0566e 22%,var(--chip))}
+
+.tl-wait{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:var(--panel);border-radius:16px;padding:28px}
+.tl-wait h2{margin:0}
+.tl-book{font-size:3.2rem;animation:tl-flip 1.4s ease-in-out infinite}
+@keyframes tl-flip{0%,100%{transform:rotateY(0)}50%{transform:rotateY(180deg)}}
+
+/* หัวเรื่อง */
+.tl-head{display:grid;grid-template-columns:1fr auto;gap:8px 14px;background:var(--panel);border-radius:16px;padding:12px 16px}
+.tl-title small{color:var(--muted)}
+.tl-title h2{margin:2px 0;font-family:var(--display);font-size:clamp(1.3rem,2.6vw,1.8rem);color:var(--accent-hi,var(--accent))}
+.tl-title h2 span{font-size:.95rem;color:var(--soft);font-weight:500}
+.tl-title p{margin:2px 0;font-weight:600}
+.tl-stat{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.tl-stat small{color:var(--muted)}
+.tl-hearts{display:flex;gap:2px;font-size:1.35rem}
+.tl-hearts i{font-style:normal;transition:transform .3s}
+.tl-hearts i:not(.on){opacity:.45;transform:scale(.85)}
+.tl-stages{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;margin:4px 0 0;padding:0}
+.tl-stages li{display:flex;align-items:center;gap:6px;background:var(--inset);border-radius:10px;padding:6px 8px;font-size:.82rem;color:var(--muted);border:2px solid transparent}
+.tl-stages li b{display:grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--chip);font-size:.78rem}
+.tl-stages li.done{color:var(--text)}
+.tl-stages li.done b{background:var(--accent-2);color:#06281a}
+.tl-stages li.now{border-color:var(--accent);color:var(--text)}
+.tl-stages li.now b{background:var(--accent);color:var(--on-accent)}
+
+/* ภาพ + เรื่อง */
+.tl-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.tl-scene{position:sticky;top:10px;display:flex;flex-direction:column;gap:4px}
+.tl-pic{position:relative;border-radius:14px;overflow:hidden;background:var(--inset);aspect-ratio:3/2;display:grid;place-items:center}
+.tl-pic img{width:100%;height:100%;object-fit:cover;display:block;animation:tl-fade .6s ease-out}
+@keyframes tl-fade{from{opacity:0}to{opacity:1}}
+.tl-pic-wait{font-size:2.2rem;opacity:.5}
+.tl-painting{color:var(--muted);text-align:center;font-size:.85rem}
+.tl-log{display:flex;flex-direction:column;gap:8px;max-height:min(62vh,560px);overflow:auto;padding-right:4px;scrollbar-width:thin}
+.tl-e{border-radius:12px;padding:8px 12px;background:var(--panel);border-left:4px solid var(--dim);animation:tl-fade .4s ease-out}
+.tl-e.bad{border-left-color:#e0566e}
+.tl-e.good{border-left-color:#5fd39a}
+.tl-e.sys{background:var(--inset);border-left-color:var(--accent)}
+.tl-e.sys p{margin:0;font-size:.95rem}
+.tl-e.auto{opacity:.8}
+.tl-e-h{display:flex;align-items:center;gap:6px;font-size:.85rem}
+.tl-e-h span{margin-left:auto;color:var(--muted);font-size:.8rem}
+.tl-say{margin:4px 0 2px;color:var(--soft);font-style:italic;font-size:.9rem}
+.tl-res{margin:2px 0;font-weight:600;font-size:1.02rem;line-height:1.45}
+.tl-chips{display:flex;gap:6px;flex-wrap:wrap}
+.tl-chips span{font-size:.78rem;border-radius:99px;padding:1px 8px;background:var(--chip)}
+.tl-chips .bad{background:color-mix(in srgb,#e0566e 35%,var(--chip))}
+.tl-chips .good{background:color-mix(in srgb,#5fd39a 35%,var(--chip))}
+.tl-e.pend{border-style:dashed;border-width:2px 2px 2px 4px;border-color:var(--dim)}
+.tl-judging{margin:2px 0 0;color:var(--accent);animation:tl-blink 1s ease-in-out infinite}
+@keyframes tl-blink{50%{opacity:.4}}
+
+/* ตาปัจจุบัน */
+.tl-turn{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:10px 14px;border:2px solid var(--chip)}
+.tl-turn>div{flex:1;display:flex;flex-direction:column}
+.tl-turn small{color:var(--muted)}
+.tl-turn b{font-size:1.1rem}
+.tl-turn.bad{border-color:#e0566e88}
+.tl-turn.good{border-color:#5fd39a88}
+.tl-turn.me{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.tl-nolimit{color:var(--muted);font-size:.85rem}
+.tl-rej{border-radius:12px;padding:8px 12px;background:color-mix(in srgb,#e0566e 22%,var(--panel));animation:tl-shake .4s}
+.tl-rej small{display:block;margin-top:2px}
+.tl-rej.in{margin-bottom:8px}
+@keyframes tl-shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.tl-ctx{margin:0 0 8px;font-size:.88rem;color:var(--soft);background:var(--inset);border-radius:10px;padding:6px 10px}
+.tl-input{width:100%;box-sizing:border-box;border-radius:12px;padding:10px 12px;font:inherit;font-size:1.02rem;background:var(--inset);color:var(--text);border:2px solid var(--chip);resize:vertical;margin-bottom:8px}
+.tl-input:focus{outline:none;border-color:var(--accent)}
+
+/* จบเรื่อง */
+.tl-end{text-align:center;border-radius:16px;padding:16px;background:var(--panel);animation:tl-fade .5s}
+.tl-end h2{margin:0 0 4px}
+.tl-end.good{background:color-mix(in srgb,#5fd39a 20%,var(--panel))}
+.tl-end.bad{background:color-mix(in srgb,#e0566e 20%,var(--panel))}
+.tl-end small{color:var(--muted)}
+
+/* ทีม */
+.tl-teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tl-team{border-radius:14px;padding:10px;background:var(--panel);border:2px solid transparent}
+.tl-team.now{border-color:var(--accent)}
+.tl-team-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.tl-team-h small,.tl-team-job{color:var(--muted);font-size:.8rem}
+.tl-mem{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.tl-mem span{position:relative;display:flex;flex-direction:column;align-items:center;font-size:.72rem;max-width:64px;text-align:center;opacity:.8}
+.tl-mem span.w{opacity:1}
+.tl-mem span.w small{color:var(--accent);font-weight:700}
+.tl-mem i{position:absolute;top:-6px;right:4px;font-style:normal}
+.t-a .tl-team-h b,.tl-lteam.t-a>b{color:#6fb6ff}
+.t-b .tl-team-h b,.tl-lteam.t-b>b{color:#ffad5c}
+
+/* ห้องรอ */
+.tl-lobby{display:flex;flex-direction:column;gap:10px;text-align:left}
+.tl-lteams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl-lteam{background:var(--panel);border-radius:12px;padding:8px}
+.tl-lteam.t-a{box-shadow:inset 0 3px 0 #6fb6ff}
+.tl-lteam.t-b{box-shadow:inset 0 3px 0 #ffad5c}
+.tl-lteam>div{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.tl-lteam button{display:flex;align-items:center;gap:8px;background:var(--chip);border:0;border-radius:10px;padding:4px 8px;color:var(--text);cursor:pointer;text-align:left}
+.tl-lteam button:disabled{cursor:default}
+.tl-lteam button span{flex:1}
+.tl-lteam button i{font-style:normal;color:var(--muted)}
+.tl-slider label b{color:var(--accent)}
+.tl-slider input{width:100%;accent-color:var(--accent)}
+.tl-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl-mode button{text-align:left;padding:10px;border-radius:12px;background:var(--panel);border:2px solid var(--chip);color:var(--text);cursor:pointer}
+.tl-mode button.on{border-color:var(--accent);background:var(--glow)}
+.tl-mode small{display:block;color:var(--muted);font-size:.78rem;margin-top:3px}
+
+@media (max-width:760px){
+  .tl-main,.tl-teams,.tl-mode{grid-template-columns:1fr}
+  .tl-scene{position:static}
+  .tl-stages{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tl-stages li span{display:none}
+}

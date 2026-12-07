@@ -1079,5 +1079,32 @@ function DrawScene() {
   </S>;
 }
 
-const SCENES = { draw: DrawScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
+// ---------- 📖 นิทานอีสัส: หนังสือนิทานเปิดอยู่ ฝั่งซ้ายนางฟ้าน้อยถือดาว ฝั่งขวาปีศาจน้อยถือตรีศูล ตรงกลางเด็กเดินบนทางคดเคี้ยว
+function TaleScene() {
+  return <S id="tale" label="หนังสือนิทานเปิดอยู่ เด็กเดินบนทางคดเคี้ยว นางฟ้าน้อยกับปีศาจน้อยลอยอยู่สองข้าง">
+    <defs>
+      <linearGradient id="tl-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a1f3d" /><stop offset="1" stopColor="#4a2e1c" /></linearGradient>
+      <linearGradient id="tl-pg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f3e3c0" /><stop offset=".5" stopColor="#fff6e0" /><stop offset="1" stopColor="#f3e3c0" /></linearGradient>
+    </defs>
+    <rect width="400" height="260" fill="url(#tl-bg)" />
+    {[[40, 30], [360, 40], [320, 18], [70, 70], [200, 16]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.8" fill="#ffd77a" opacity=".8" />)}
+    <path d="M60 210 Q200 180 340 210 L340 228 Q200 200 60 228 Z" fill="#7a4a24" />
+    <path d="M70 90 Q135 76 200 92 L200 214 Q135 196 70 210 Z" fill="url(#tl-pg)" />
+    <path d="M200 92 Q265 76 330 90 L330 210 Q265 196 200 214 Z" fill="url(#tl-pg)" />
+    <line x1="200" y1="92" x2="200" y2="214" stroke="#c9a56a" strokeWidth="2" />
+    {/* ทางคดเคี้ยว + ต้นไม้ */}
+    <path d="M110 200 Q150 170 200 175 Q250 180 280 150 Q300 130 290 110" fill="none" stroke="#c98a4a" strokeWidth="9" strokeLinecap="round" />
+    <circle cx="290" cy="104" r="7" fill="#f4b942" /><path d="M287 100 l3 -8 l3 8" fill="#f4b942" />
+    <g fill="#4f9a5a"><circle cx="95" cy="150" r="14" /><circle cx="310" cy="165" r="12" /><circle cx="240" cy="120" r="10" /></g>
+    <g stroke="#6b4220" strokeWidth="3"><line x1="95" y1="162" x2="95" y2="178" /><line x1="310" y1="175" x2="310" y2="190" /></g>
+    {/* เด็ก */}
+    <g transform="translate(196 150)"><circle cx="0" cy="-10" r="7" fill="#f2c79a" /><path d="M-6 -4 L6 -4 L5 12 L-5 12 Z" fill="#3a78c9" /><path d="M-4 12 L-6 22 M4 12 L6 22" stroke="#3a2a1a" strokeWidth="3" strokeLinecap="round" /><path d="M-7 -14 Q0 -22 7 -14 Z" fill="#c9a24a" /></g>
+    {/* นางฟ้าน้อย */}
+    <g transform="translate(48 70)"><ellipse cx="-10" cy="0" rx="10" ry="6" fill="#bfe8ff" opacity=".8" /><ellipse cx="10" cy="0" rx="10" ry="6" fill="#bfe8ff" opacity=".8" /><circle cx="0" cy="-6" r="7" fill="#ffe0c0" /><path d="M-6 0 L6 0 L8 16 L-8 16 Z" fill="#fff" /><ellipse cx="0" cy="-16" rx="7" ry="2" fill="none" stroke="#ffd77a" strokeWidth="2" /><path d="M10 6 L22 -8" stroke="#ffd77a" strokeWidth="2" /><path d="M22 -14 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1 Z" fill="#ffd77a" /></g>
+    {/* ปีศาจน้อย */}
+    <g transform="translate(352 72)"><path d="M-14 -4 L-24 -12 L-18 2 Z M14 -4 L24 -12 L18 2 Z" fill="#7a1f2e" /><circle cx="0" cy="-6" r="7" fill="#e0566e" /><path d="M-5 -12 L-3 -18 L-1 -12 M1 -12 L3 -18 L5 -12" fill="#e0566e" stroke="#e0566e" /><path d="M-6 0 L6 0 L8 16 L-8 16 Z" fill="#c23a50" /><path d="M8 16 Q18 22 12 28" fill="none" stroke="#c23a50" strokeWidth="2" /><path d="M-10 4 L-22 -12" stroke="#ffd77a" strokeWidth="2" /><path d="M-26 -18 L-22 -12 L-18 -18 M-22 -12 L-22 -19" stroke="#ffd77a" strokeWidth="2" fill="none" /></g>
+  </S>;
+}
+
+const SCENES = { tale: TaleScene, draw: DrawScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
 export function SceneArt({ id }) { const C = SCENES[id] || SpyfallScene; return <C />; }

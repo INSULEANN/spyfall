@@ -35,6 +35,7 @@ import { UcGame, UcLobby, makeUcRound, UC_MIN, UC_MAX, UC_SCORE } from './underc
 import { InsGame, InsLobby, makeInsRound, INS_MIN, INS_MAX, INS_SCORE } from './insider.jsx';
 import { DrGame, DrLobby, makeDrRound, DR_MIN, DR_MAX, DR_SCORE } from './draw.jsx';
 import { clearPics } from './ai/comfy.js';
+import { TaleGame, TaleLobby, makeTaleRound, TALE_MIN, TALE_MAX, TALE_SCORE } from './tale.jsx';
 import { KwGame, KwLobby, makeKwRound, KW_MIN, KW_MAX, KW_SCORE } from './kwai.jsx';
 import { WcGame, WcLobby, makeWcRound, WC_MIN, WC_MAX, WC_SCORE, WC_LANGS } from './wordchain.jsx';
 import { PdGame, PdLobby, makePdRound, PD_MIN, PD_MAX } from './pokdeng.jsx';
@@ -53,7 +54,7 @@ import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.35';
+const APP_VERSION = '2.36';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -154,6 +155,11 @@ const GAMES = {
     lead:'กระดาน 25 คำ มีแต่หัวหน้าทีมที่รู้ว่าคำไหนเป็นของใคร ใบ้ 1 คำ + ตัวเลข เช่น “ทะเล 2” แล้วลูกทีมช่วยกันเดาว่าหมายถึงคำไหน เปิดถูกเดาต่อ เปิดผิดเสียตา เปิดเจอคำบึ้มจบเกม ทีมไหนเปิดคำของตัวเองครบก่อนชนะ',
     pills:['🔴🔵 แบ่ง 2 ทีม','💬 ใบ้คำเดียว','💣 ระวังคำบึ้ม'],
     how:[['แบ่งทีม เลือกหัวหน้า','หัวหน้าห้องจัดทีมแดง/ฟ้า หรือกดสุ่ม แต่ละทีมมีหัวหน้า 1 คนที่เห็นแผนลับว่าคำไหนเป็นของทีมไหน (4–5 คนเลือกหัวหน้ากลางคนเดียวใบ้ให้ทั้งสองทีมได้)'],['ใบ้ 1 คำ + ตัวเลข','ตาของทีมไหน หัวหน้าพิมพ์คำใบ้ 1 คำกับจำนวนคำที่โยงถึง ห้ามใช้คำที่อยู่บนกระดาน แล้วห้ามใบ้อะไรเพิ่ม'],['ช่วยกันเปิด','ลูกทีมแตะเปิดคำ (ใครกดก็ได้) ถูกเดาต่อได้ แต่เปิดได้ไม่เกินเลขที่หัวหน้าใบ้ เปิดคำเปล่าหรือของอีกทีม = หมดตา เปิด 💣 = แพ้ทันที เปิดคำของทีมตัวเองครบก่อนชนะ']] },
+  tale: { id:'tale', type:'tale', name:'นิทานอีสัส', emoji:'📖', packs:[], item:'เรื่อง', unit:'เรื่อง', roles:false, min:TALE_MIN, max:TALE_MAX, h1:['นิทานอีสัส','ฝั่งดีพาไป ฝั่งร้ายป่วน'], art:'📖', float:'ต้นเจอเสือ!',
+    blurb:'แบ่ง 2 ทีม ฝั่งดีพาตัวเอกไปให้ถึงเป้าหมาย ฝั่งร้ายพิมพ์สร้างปัญหาให้ AI เป็นกรรมการตัดสินว่าสมเหตุสมผลไหม และเล่าผลพร้อมภาพประกอบ',
+    lead:'ต้นเจอเสือ! ต้นจิ้มตาเสือแล้ววิ่ง! …AI ตัดสิน: หนีได้ แต่โดนข่วนแขน สร้างสรรค์ได้เต็มที่ แต่ห้ามขี้โกง!',
+    pills:['😇 ฝั่งดี vs 😈 ฝั่งร้าย','🤖 AI ตัดสิน','🎨 ภาพทุกตา'],
+    how:[['แบ่งทีม รับบท','สุ่มแบ่ง 2 ทีม (หัวหน้าห้องย้ายคนได้) ทีมหนึ่งเป็นฝั่งดี อีกทีมเป็นฝั่งร้าย AI แต่งนิทานให้ มีตัวเอก เป้าหมาย และ 5 ด่าน'],['ผลัดกันพิมพ์','ฝั่งร้ายพิมพ์ปัญหา → ฝั่งดีพิมพ์ว่าตัวเอกทำอะไร ในทีมผลัดกันพิมพ์ทีละคน • AI ตัดสินผลเองอย่างสมจริง ถ้าเวอร์เกินหรือขี้โกง AI ไม่รับ ต้องพิมพ์ใหม่'],['ใครชนะ','ฝั่งดีชนะถ้าผ่านครบ 5 ด่าน • ฝั่งร้ายชนะถ้าหัวใจตัวเอกหมด หรือหมดจำนวนตา • ชนะได้คนละ +2 • ตั้งให้สลับบทเล่นเรื่องที่ 2 ได้']] },
   draw: { id:'draw', type:'dr', name:'วาดตามสั่ง', emoji:'🎨', packs:[], item:'ภาพ', unit:'ภาพ', roles:false, min:DR_MIN, max:DR_MAX, h1:['วาดตามสั่ง','วาดมั่ว AI แต่งให้!'], art:'🎨', float:'นี่มันแมวหรือหมา?!',
     blurb:'ทุกคนได้คำคนละคำ วาดโครงร่างแข่งเวลา แล้ว AI จะแต่งภาพให้สวยโดยไม่รู้ว่าคุณวาดอะไร จากนั้นทายกันว่าแต่ละภาพคือคำอะไร!',
     lead:'วาดไม่เก่งก็ไม่เป็นไร AI แต่งให้…แต่ AI ก็เดาเอาเองจากโครงร่าง ภาพแมวอาจกลายเป็นหมาป่าก็ได้!',
@@ -241,6 +247,7 @@ const COPY = {
   dig:{stamp:'ห้ามขุดมั่ว!',floatSub:'ต่อทางเดินฝ่าป่าช้าไปหาสมบัติ',joinH:'รวมแก๊งล่าสมบัติป่าช้า',howH:'กติกาขุดสมบัติป่าช้า'},
   kwai:{stamp:'ห้ามตัน!',floatSub:'พิมพ์คำในหมวดให้ทันเวลา',joinH:'รวมแก๊งมาแข่งพิมพ์',howH:'กติกาคำไว'},
   wordchain:{stamp:'ห้ามตัน!',floatSub:'ต่อด้วยตัวท้ายให้ทันเวลา',joinH:'รวมแก๊งมาต่อคำ',howH:'กติกาต่อตัวท้าย'},
+  tale:{stamp:'เล่าเลย!',floatSub:'ฝั่งดีพาไป ฝั่งร้ายป่วน',joinH:'รวมทีม แต่งนิทาน',howH:'กติกา นิทานอีสัส'},
   draw:{stamp:'วาดเลย!',floatSub:'วาดโครง AI แต่ง เพื่อนทาย',joinH:'รวมแก๊งนักวาด',howH:'กติกา วาดตามสั่ง'},
   insider:{stamp:'อย่ารู้มากเกินไป!',floatSub:'ถามได้ ตอบแค่ ใช่ / ไม่ใช่',joinH:'รวมแก๊ง หาคนรู้มาก',howH:'กติกา Insider'},
   clue:{stamp:'ห้ามใบ้เกิน!',floatSub:'คำเดียว โยงให้ได้หลายใบ',joinH:'รวมแก๊ง แบ่งทีมแดง–ฟ้า',howH:'กติกาแก๊งใบ้คำ'},
@@ -463,6 +470,8 @@ function App() {
     if(G.type==='kw'){const rd=makeKwRound(ids,room.settings?.kw||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='wc'){const rd=makeWcRound(ids,room.settings?.wc||{},(room.round?.number||0)+1,Date.now()+skew);
+      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
+    if(G.type==='tale'){clearPics(db,roomCode);const rd=makeTaleRound(ids,room.settings?.tale||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='dr'){clearPics(db,roomCode);const rd=makeDrRound(ids,room.settings?.dr||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
@@ -790,6 +799,14 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🖼️ แจกภาพ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='pic'&&room.status!=='lobby'&&room.round?.kind==='pic'&&<PicGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
+      {G.type==='tale'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=TALE_MIN&&n<=TALE_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>เปิดนิทาน ป่วนกันเลย!</h2>
+        <p className="hint">เล่นได้ {TALE_MIN}–{TALE_MAX} คน (2 ทีม) • หัวหน้าห้องเปิด ComfyUI ไว้จะมีภาพประกอบทุกตา • เปิดห้องเสียงไว้ช่วยทีมคิดกันสนุกกว่า</p>
+        {n>TALE_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {TALE_MAX} คน — ตอนนี้มี {n} คน</div>}
+        <TaleLobby db={db} roomCode={roomCode} room={room} isHost={isHost} sound={sound} players={players} av={av} nameOf={nameOf}/>
+        <div className="score-rules"><b>🏅 คะแนน</b><span>ทีมที่ชนะแต่ละเรื่องได้คนละ +{TALE_SCORE.win}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
+        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
+        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>📖 เริ่มเล่านิทาน ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
+      {G.type==='tale'&&room.status!=='lobby'&&room.round?.kind==='tale'&&<TaleGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='dr'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=DR_MIN&&n<=DR_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>หยิบดินสอ วาดกันเลย!</h2>
         <p className="hint">เล่นได้ {DR_MIN}–{DR_MAX} คน • หัวหน้าห้องต้องเปิด ComfyUI ในคอมไว้ ให้ AI แต่งภาพ • ใช้เมาส์วาดบนคอมสะดวกสุด</p>
         {n>DR_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {DR_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -928,8 +945,8 @@ function App() {
       {G.type==='pk'&&room.status!=='lobby'&&room.round?.kind==='pk'&&<PkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {room.status==='lobby'&&<TimingSet gid={G.id} db={db} roomCode={roomCode} room={room} isHost={isHost}/>}
       </section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
-      {room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','dr','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
-      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','dr','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
+      {room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','dr','tale','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
+      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','dr','tale','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
     </main>}
     <footer><span>🎲 {BRAND} • เวอร์ชัน {APP_VERSION}</span><span>ทำมาให้แก๊งเพื่อนจับโป๊ะกัน 🇹🇭</span></footer>
   </div>
