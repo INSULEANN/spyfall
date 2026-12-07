@@ -20,8 +20,9 @@ const GRACE = 6000, AI_MS = 150000, REVEAL_MS = 8000;
 export const DR_DEF = { secs: 60, rounds: 2, decoys: 5, show: 'ai', gsec: 25 };
 // สไตล์ภาพ (prompt บอกแค่สไตล์ ห้ามบอกเนื้อหา) • ผู้ใช้ขอให้เป็นภาพสมจริงอย่างเดียว
 export const DR_STYLES = [['photorealistic photograph', 'สมจริง']];
-// ให้ AI เดาว่าภาพร่างคืออะไร แล้วสร้างภาพใหม่ทั้งภาพ (ไม่ใช่แค่ลงสีตามเส้น) ยึดแค่ท่าทาง/ตำแหน่งคร่าวๆ
-const stylePrompt = i => `This is a rough child-like sketch. Work out what it shows, then create a brand-new ${DR_STYLES[i % DR_STYLES.length][0]} of that subject, like a real high-quality camera photo, with natural lighting, real textures and a realistic background. Do not just color in the sketch lines. Keep only the rough pose and layout.`;
+// ให้ AI เดาว่าภาพร่างคืออะไร แล้วสร้างภาพใหม่ทั้งภาพ + ฉากหลังที่เข้ากับของ (ไม่ใช่แค่ลงสีตามเส้น) ยึดแค่ท่าทาง/ตำแหน่งคร่าวๆ
+// บทเรียน: Klein 4B เอาคำตัวอย่างใน prompt ไปวาดตรงๆ (ห้ามยกตัวอย่างฉาก) และคำว่า natural lighting / realistic background ทำให้ออกป่าแทบทุกภาพ
+const stylePrompt = i => `A real ${DR_STYLES[i % DR_STYLES.length][0]} of the thing drawn in this sketch. Recognize the object, then show it as a real photo inside a full scene that matches that object, with a background chosen to fit it. Do not just color in the sketch lines; keep only the rough pose and layout.`;
 
 const clampSet = (s = {}) => ({
   secs: s.secs === 0 ? 0 : Math.max(15, Math.min(180, +s.secs || DR_DEF.secs)),
@@ -143,12 +144,13 @@ export function DrGame({ db, room, roomCode, myId, players, isHost, scores, soun
 
   // ---- ส่งภาพของฉัน (กดเอง หรือหมดเวลาแล้วส่งให้อัตโนมัติ) ----
   const pad = useRef(null); const [sending, setSending] = useState(false); const sentFor = useRef('');
-  const tag = `${r.number}.${r.rnd}`; const mine = r.ids.includes(myId) && !r.gone[myId];
+  // gk = รหัสเกมนี้ (มีเวลาเริ่มเกม) กันชื่อภาพซ้ำกับเกมก่อนในห้องเดิม ไม่งั้นเครื่องที่จำภาพเก่าไว้จะโชว์ภาพเก่า
+  const gk = `${r.number}${Math.round(r.startedAt || 0).toString(36)}`; const tag = `${gk}.${r.rnd}`; const mine = r.ids.includes(myId) && !r.gone[myId];
   async function submit() {
     if (sentFor.current === tag || !pad.current) return; sentFor.current = tag; setSending(true);
     try {
       const blank = pad.current.blank(); let key = '-';
-      if (!blank) { key = `s${r.number}_${r.rnd}_${myId}`; await savePic(db, roomCode, key, pad.current.data()); }
+      if (!blank) { key = `s${gk}_${r.rnd}_${myId}`; await savePic(db, roomCode, key, pad.current.data()); }
       sfx(sound, 'confirm'); await tx(c => drSubmit(c, myId, key, Date.now()));
     } catch (e) { console.warn('dr submit', e); sentFor.current = ''; } finally { setSending(false); }
   }
@@ -169,7 +171,7 @@ export function DrGame({ db, room, roomCode, myId, players, isHost, scores, soun
           if (await comfyOk()) {
             const url = await loadPic(db, roomCode, x.sk[id]);
             const out = url && await genFromSketch(stylePrompt(x.sty[id]), url, { seed: seedOf(`${roomCode}|${tag}|${id}`), name: `dr_${roomCode}_${x.ids.indexOf(id)}.png` });
-            if (out) key = await savePic(db, roomCode, `a${x.number}_${x.rnd}_${id}`, out);
+            if (out) key = await savePic(db, roomCode, `a${gk}_${x.rnd}_${id}`, out);
           }
         } catch (e) { console.warn('dr ai', e); }
         await tx(c => drAi(c, id, key, Date.now()));
