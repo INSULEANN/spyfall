@@ -20,7 +20,7 @@ export const TALE_SCORE = { win: 2 };
 export const TALE_DEF = { secs: 60, swap: true, pairs: 10 };
 export const TEAMS = { a: { n: 'ทีมฟ้า', e: '🔵', c: 'a' }, b: { n: 'ทีมส้ม', e: '🟠', c: 'b' } };
 const SIDE = { good: { n: 'ฝั่งดี', e: '😇' }, bad: { n: 'ฝั่งร้าย', e: '😈' } };
-const JOB_STALE = 60000, END_MS = 20000, MIN_RETRY = 15000;
+const JOB_STALE = 60000, END_MS = 20000, MIN_RETRY = 30000;
 const other = t => (t === 'a' ? 'b' : 'a');
 const rid = () => Math.random().toString(36).slice(2, 9);
 
@@ -97,7 +97,7 @@ export function taleGen(cur, jid, premise, now) {
 export function taleJudged(cur, jid, out, now) {
   const r = R(cur); if (!r || r.phase !== 'judge' || r.job?.id !== jid || !r.pend) return;
   const p = r.pend;
-  if (!out.ok) { // ไม่ผ่าน: กลับไปให้คนเดิมพิมพ์ใหม่ เวลาเดินต่อจากที่เหลือ (อย่างน้อย 15 วิ)
+  if (!out.ok) { // ไม่ผ่าน: กลับไปให้คนเดิมพิมพ์ใหม่ เวลาเดินต่อจากที่เหลือ (อย่างน้อย 30 วิ ไม่ให้โดนตีตกแล้วหมดเวลาเสียหัวใจฟรี)
     r.rej = { side: p.side, who: p.who, text: p.text, reason: out.reason, t: now };
     r.phase = p.side; r.at = now; r.until = r.set.secs ? now + Math.max(p.left, MIN_RETRY) : 0; r.pend = null; r.job = null; return cur;
   }
