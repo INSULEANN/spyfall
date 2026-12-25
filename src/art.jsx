@@ -1,9 +1,8 @@
 // ภาพประกอบของแต่ละเกม วาดด้วย SVG ล้วน (คมทุกขนาดจอ ไม่ต้องโหลดไฟล์รูป)
 // viewBox 400×260 ทุกฉาก — ของสำคัญอยู่แถบกลาง เพราะการ์ดเกมจะครอปบน-ล่าง
 import React from 'react';
-import { AniArt } from './animal.jsx';
+import { ClothArt } from './taak/cloth.jsx';
 import { RankArt, ShotGlass, Bill } from './yadong.jsx';
-import { GoldArt, BombArt, Thongdee } from './gold.jsx';
 
 const S = ({ id, children, label }) => <svg className="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label} data-scene={id}>{children}</svg>;
 
@@ -436,53 +435,6 @@ function TamScene() {
     <g transform="translate(200 244)"><rect x="-64" y="-12" width="128" height="22" rx="4" fill="#120a22" stroke="#ffcf45" strokeWidth="2" /><text y="4" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffcf45" fontFamily="Mitr,sans-serif">+10 ไหวไหม?</text></g>
   </S>;
 }
-// ---------- 👻 จับผีปอป: หมู่บ้านอีสานยามค่ำ บ้านใต้ถุนสูง ผีปอปลอยกลางดง หมอธรรมถือไต้ เงาคนกระซิบ ----------
-function CurseScene() {
-  return <S id="curse" label="หมู่บ้านอีสานยามค่ำคืน มีผีปอปลอยอยู่กลางหมู่บ้าน หมอธรรมถือไต้ไฟ">
-    <defs>
-      <linearGradient id="cs-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#040a07" /><stop offset=".6" stopColor="#0e2418" /><stop offset="1" stopColor="#3a1216" /></linearGradient>
-      <radialGradient id="cs-torch" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffcf5a" stopOpacity=".55" /><stop offset="1" stopColor="#ff7a1a" stopOpacity="0" /></radialGradient>
-      <radialGradient id="cs-ghost" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#9ff07a" stopOpacity=".35" /><stop offset="1" stopColor="#9ff07a" stopOpacity="0" /></radialGradient>
-      <mask id="cs-moon"><rect width="400" height="260" fill="#fff" /><circle cx="318" cy="52" r="24" fill="#000" /></mask>
-    </defs>
-    <rect width="400" height="260" fill="url(#cs-sky)" />
-    <circle cx="306" cy="60" r="26" fill="#e6f0d0" mask="url(#cs-moon)" opacity=".85" />
-    <g className="tw" fill="#fff"><circle cx="40" cy="30" r="1.4" /><circle cx="120" cy="20" r="1.1" /><circle cx="210" cy="36" r="1.3" /><circle cx="370" cy="110" r="1.2" /></g>
-    {/* ต้นตาลกับบ้านใต้ถุนสูง */}
-    <g fill="#06100b"><path d="M14 120 L62 82 L110 120 Z" /><rect x="22" y="118" width="80" height="44" /><g>{[26, 56, 92].map(x => <rect key={x} x={x} y="160" width="6" height="58" />)}</g>
-      <path d="M300 128 L340 98 L392 128 Z" /><rect x="306" y="126" width="80" height="38" /><g>{[310, 344, 378].map(x => <rect key={x} x={x} y="162" width="6" height="56" />)}</g>
-      <rect x="148" y="70" width="5" height="148" /><g transform="translate(150 70)">{[-70, -40, -10, 20, 50, 80, 110, 140, 170, 200].map(a => <path key={a} d="M0 0 L34 -6 L34 2 Z" transform={`rotate(${a})`} />)}</g></g>
-    <rect x="44" y="132" width="16" height="16" fill="#ffcf5a" opacity=".45" /><rect x="352" y="138" width="14" height="14" fill="#ffcf5a" opacity=".3" />
-    <rect y="216" width="400" height="44" fill="#050a07" />
-    {/* ผีปอป */}
-    <circle className="glow" cx="230" cy="120" r="70" fill="url(#cs-ghost)" />
-    <g className="bob"><g transform="translate(230 124)">
-      <path d="M-34 -14 Q-38 -60 0 -66 Q38 -60 34 -14 Q40 26 30 66 L22 44 L14 72 L6 48 L-2 76 L-10 48 L-18 70 L-24 44 L-32 62 Q-40 26 -34 -14 Z" fill="#0b0808" />
-      <path d="M-20 6 Q-28 46 -22 78 L-14 70 L-6 82 L2 70 L10 82 L18 70 L24 78 Q28 46 20 6 Z" fill="#e6efe0" opacity=".8" />
-      <path d="M-20 14 Q-42 20 -54 4" stroke="#cfe6bf" strokeWidth="6" fill="none" strokeLinecap="round" /><path d="M20 14 Q42 22 52 8" stroke="#cfe6bf" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <g stroke="#0b0808" strokeWidth="2" strokeLinecap="round"><path d="M-55 4 l-5 -4 M-55 4 l-6 1 M-55 4 l-3 -6" /><path d="M53 8 l5 -4 M53 8 l6 1 M53 8 l3 -6" /></g>
-      <ellipse cx="0" cy="-24" rx="20" ry="24" fill="#cfe6bf" />
-      <path d="M-21 -32 Q-10 -44 0 -38 Q10 -44 21 -32 Q8 -36 0 -30 Q-8 -36 -21 -32 Z" fill="#0b0808" />
-      <ellipse cx="-8" cy="-24" rx="5" ry="4" fill="#fff" /><ellipse cx="8" cy="-24" rx="5" ry="4" fill="#fff" />
-      <circle cx="-8" cy="-24" r="2.6" fill="#e0303a" /><circle cx="8" cy="-24" r="2.6" fill="#e0303a" />
-      <path d="M-11 -10 Q0 -2 11 -10 Q8 2 0 2 Q-8 2 -11 -10 Z" fill="#3a0d14" />
-      <path d="M-8 -9 L-6 -4 L-4 -8 Z M4 -8 L6 -4 L8 -9 Z" fill="#fff" />
-      <path d="M-3 -2 Q-4 16 2 24 Q6 14 3 -2 Z" fill="#e0525a" /><circle cx="2" cy="28" r="2" fill="#e0303a" />
-    </g></g>
-    {/* หมอธรรมถือไต้ */}
-    <circle className="glow" cx="96" cy="160" r="56" fill="url(#cs-torch)" />
-    <g fill="#050a07"><circle cx="84" cy="182" r="9" /><path d="M70 218 q0 -26 14 -28 q14 2 14 28 Z" /><path d="M92 196 L104 168" stroke="#050a07" strokeWidth="6" strokeLinecap="round" /></g>
-    <path d="M78 196 Q84 202 92 196" stroke="#f3efe0" strokeWidth="2.5" fill="none" />
-    <rect x="102" y="150" width="4" height="22" rx="2" fill="#6b4a2a" transform="rotate(20 104 160)" />
-    <g transform="translate(108 146)"><g className="pulse"><path d="M0 -16 Q-8 -4 0 4 Q8 -4 0 -16 Z" fill="#ffcf5a" /><path d="M0 -8 Q-3 -2 0 2 Q3 -2 0 -8 Z" fill="#fff" /></g></g>
-    {/* ดวงไฟผีลอย */}
-    <g className="drift"><circle cx="60" cy="64" r="5" fill="#9ff07a" opacity=".85" /><circle cx="60" cy="64" r="13" fill="#9ff07a" opacity=".16" /></g>
-    <g className="drift"><circle cx="366" cy="186" r="5" fill="#9ff07a" opacity=".8" /><circle cx="366" cy="186" r="12" fill="#9ff07a" opacity=".14" /></g>
-    {/* เงาชาวบ้านกระซิบ */}
-    <g fill="#050a07"><circle cx="300" cy="196" r="11" /><path d="M286 236 q0 -28 14 -30 q14 2 14 30 Z" /><circle cx="324" cy="200" r="10" /><path d="M312 236 q0 -24 12 -26 q12 2 12 26 Z" /></g>
-    <g className="peek"><path d="M314 176 q-6 -12 6 -18 h22 q10 0 10 10 v4 q0 10 -10 10 h-12 l-8 8 l2 -8 q-10 0 -10 -6 Z" fill="#eef8ec" opacity=".9" /><text x="332" y="172" textAnchor="middle" fontSize="13" fontWeight="900" fill="#3a0d14" fontFamily="sans-serif">ปอป!</text></g>
-  </S>;
-}
 // ---------- 👮 จ่าตรวจวัยรุ่นทรงเอ: ด่านตรวจกลางดึก ไฟไซเรน กรวยจราจร จ่าส่องไฟฉาย วัยรุ่นซ้อนมอไซค์กับกระเป๋าพอง ๆ ----------
 function CheckpointScene() {
   return <S id="checkpoint" label="ด่านตรวจกลางดึก จ่าถือไฟฉายส่องวัยรุ่นสองคนที่ซ้อนมอเตอร์ไซค์มาพร้อมกระเป๋าใบโต">
@@ -600,44 +552,6 @@ function KwaiScene() {
       <g fill="#3a2a66">{[0, 1, 2].map(r => [0, 1, 2, 3, 4].map(c => <rect key={r + '-' + c} x={-31 + c * 12.6} y={20 + r * 13} width="10" height="10" rx="2" />))}</g>
     </g>
     <Spark x={130} y={92} /><Spark x={268} y={92} s={.8} c="#ff8fb1" /><Spark x={36} y={70} s={.7} /><Spark x={372} y={96} s={.9} />
-  </S>;
-}
-// ---------- 🔗 ต่อตัวท้าย: ป้ายคำไม้ร้อยด้วยโซ่ ตัวท้ายเรืองแสง ช่องต่อไปรอคำ ----------
-function WordchainScene() {
-  // [x, y, ก่อนตัวท้าย, ตัวท้าย, หลังตัวท้าย, สี]
-  const tiles = [[66, 54, 'แม', 'ว', '', '#ff8fb1'], [176, 92, 'วั', 'ด', '', '#ffd23f'], [296, 54, 'ดอ', 'ก', 'ไม้', '#7ae0c3'], [318, 150, 'ยั', 'ก', 'ษ์', '#7aa8ff']];
-  const link = (ax, ay, bx, by, k) => { const n = 4; return <g key={k}>{Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n; const x = ax + (bx - ax) * t, y = ay + (by - ay) * t; const a = Math.atan2(by - ay, bx - ax) * 180 / Math.PI; return <ellipse key={i} cx={x} cy={y} rx="9" ry="5.5" transform={`rotate(${a + (i % 2 ? 0 : 0)} ${x} ${y})`} fill="none" stroke={i % 2 ? '#c9a24a' : '#ffcf6a'} strokeWidth="3.5" />; })}</g>; };
-  return <S id="wordchain" label="ป้ายคำไม้ แมว วัด ดอกไม้ ยักษ์ ร้อยต่อกันด้วยโซ่ทอง ตัวท้ายแต่ละคำเรืองแสง ช่องคำถัดไปขึ้นต้นด้วย ก รออยู่">
-    <defs>
-      <linearGradient id="wc-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0e1433" /><stop offset="1" stopColor="#2b2160" /></linearGradient>
-      <radialGradient id="wc-halo" cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#ffb347" stopOpacity=".55" /><stop offset="1" stopColor="#ffb347" stopOpacity="0" /></radialGradient>
-    </defs>
-    <rect width="400" height="260" fill="url(#wc-bg)" />
-    <g fill="#fff">{[[24, 20, 1.6], [120, 16, 1.1], [236, 22, 1.4], [372, 18, 1.2], [210, 140, 1], [30, 120, 1.2], [384, 220, 1.4]].map(([x, y, r], i) => <circle key={i} className="tw" cx={x} cy={y} r={r} opacity=".6" />)}</g>
-    {/* ตารางจาง ๆ เหมือนกระดานคำ */}
-    <g stroke="#7aa8ff" strokeWidth="1" opacity=".07">{Array.from({ length: 11 }, (_, i) => <path key={'v' + i} d={`M${i * 40} 0 V260`} />)}{Array.from({ length: 7 }, (_, i) => <path key={'h' + i} d={`M0 ${i * 40} H400`} />)}</g>
-    {tiles.slice(1).map(([x, y], i) => { const [px, py] = tiles[i]; return link(px + 30, py, x - 30, y, i); })}
-    {link(tiles[3][0] - 38, tiles[3][1], 258, 150, 'n')}
-    {tiles.map(([x, y, a, L, b, c], i) => <g key={i} className="bob" style={{ animationDelay: (-i * 0.5) + 's' }}>
-      <circle cx={x + (b ? 4 : 18)} cy={y} r="22" fill="url(#wc-halo)" className="glow" />
-      <rect x={x - 38} y={y - 20 + 4} width="76" height="42" rx="10" fill="#000" opacity=".35" />
-      <rect x={x - 38} y={y - 20} width="76" height="42" rx="10" fill={c} stroke="#1a1533" strokeWidth="3" />
-      <rect x={x - 32} y={y - 15} width="64" height="6" rx="3" fill="#fff" opacity=".35" />
-      <text x={x} y={y + 9} textAnchor="middle" fontSize="20" fontWeight="800" fill="#1a1533" fontFamily="Mitr,sans-serif">{a}<tspan fill="#c2410c" fontWeight="900">{L}</tspan>{b}</text>
-    </g>)}
-    {/* ช่องคำถัดไป: ขึ้นต้นด้วย ก */}
-    <g transform="translate(214 150)">
-      <rect x="-44" y="-22" width="88" height="44" rx="10" fill="#ffffff10" stroke="#ffb347" strokeWidth="2.5" strokeDasharray="7 5" />
-      <text x="-14" y="10" textAnchor="middle" fontSize="24" fontWeight="900" fill="#ffb347" fontFamily="Mitr,sans-serif">ก</text>
-      <text x="16" y="10" textAnchor="middle" fontSize="24" fontWeight="900" fill="#fff" opacity=".55" fontFamily="Mitr,sans-serif" className="tw">…?</text>
-    </g>
-    {/* นาฬิกาทราย */}
-    <g transform="translate(120 140) rotate(-8)">
-      <rect x="-16" y="-30" width="32" height="5" rx="2" fill="#c9a24a" /><rect x="-16" y="25" width="32" height="5" rx="2" fill="#c9a24a" />
-      <path d="M-12 -25 H12 Q12 -6 2 0 Q12 6 12 25 H-12 Q-12 6 -2 0 Q-12 -6 -12 -25Z" fill="#ffffff22" stroke="#e8e2ff" strokeWidth="2" />
-      <path d="M-8 -16 H8 Q6 -6 0 -1 Q-6 -6 -8 -16Z" fill="#ffb347" /><path d="M-9 24 H9 Q6 14 0 12 Q-6 14 -9 24Z" fill="#ffb347" /><path d="M0 0 V12" stroke="#ffb347" strokeWidth="1.5" />
-    </g>
-    <Spark x={130} y={24} s={.8} /><Spark x={250} y={130} s={.9} c="#ffcf6a" /><Spark x={366} y={98} s={.7} />
   </S>;
 }
 // ---------- 🤫 Insider: ซองคำลับมีตรามงกุฎใต้โคมไฟ ฟองคำถามลอยรอบ ๆ เงาปริศนาหลังม่านจุ๊ปาก ----------
@@ -828,63 +742,6 @@ function QuizScene() {
     <g>{[[128, 256], [272, 258]].map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}><path d="M0 0 V-18" stroke="#140e2e" strokeWidth="3" /><rect x="-10" y="-30" width="20" height="13" rx="2" fill={['#ff5f6d', '#3fa9f5', '#ffb627', '#3ccf91'][i]} /></g>)}</g>
   </S>;
 }
-// ---------- 🐷 สัตว์หน้านิ่ง: วงไพ่ใต้ถุนบ้านยามเย็น เสื่อสาน โอ่งน้ำ ต้นกล้วย หมูยื่นไพ่คว่ำ แมวลังเล กบลุ้น ไก่กับควายแอบดู ----------
-function AnimalScene() {
-  const post = (x, w = 22) => <g key={x}><rect x={x} y="0" width={w} height="160" fill="#5a3418" stroke="#2a160a" strokeWidth="2.5" />
-    <path d={`M${x + 5} 10 V150 M${x + w - 7} 30 q-2 40 0 110`} stroke="#3e220e" strokeWidth="1.4" fill="none" /><path d={`M${x + 3} 0 V160`} stroke="#7a4a24" strokeWidth="2" opacity=".7" /></g>;
-  const card = (x, y, k, a, s = 1) => <g key={x + '-' + y} transform={`translate(${x} ${y}) rotate(${a}) scale(${s})`}><rect x="-17" y="-22" width="34" height="44" rx="5" fill="#0005" transform="translate(2 3)" />
-    <rect x="-17" y="-22" width="34" height="44" rx="5" fill={['#f6a5b8', '#fff1cf', '#b9bdc6', '#b8cbe0', '#f7bd72', '#a8de86'][k]} stroke="#2b1d16" strokeWidth="2.5" /><AniArt k={k} size={30} x={-15} y={-16} /></g>;
-  const back = (x, y, a) => <g key={x + '-' + y} transform={`translate(${x} ${y}) rotate(${a})`}><rect x="-14" y="-19" width="28" height="38" rx="4" fill="#2f5a3a" stroke="#f3d27a" strokeWidth="2" /><rect x="-9" y="-14" width="18" height="28" rx="2" fill="none" stroke="#f3d27a" strokeWidth="1" opacity=".6" /><circle r="4" fill="#f3d27a" /></g>;
-  return <S id="animal" label="วงไพ่ใต้ถุนบ้านยามเย็น เสื่อสานสีเขียว โอ่งน้ำ ต้นกล้วย หมูยื่นไพ่คว่ำให้แมวพร้อมบอกว่านี่คือหมู กบลุ้น ไก่กับควายแอบดู ไพ่สัตว์หงายและขนมวางบนเสื่อ">
-    <defs><linearGradient id="an-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff9a5a" /><stop offset=".55" stopColor="#ffc87a" /><stop offset="1" stopColor="#ffe2a0" /></linearGradient>
-      <radialGradient id="an-lamp" cx=".5" cy=".2" r=".65"><stop offset="0" stopColor="#ffcf7a" stopOpacity=".55" /><stop offset="1" stopColor="#ffcf7a" stopOpacity="0" /></radialGradient>
-      <pattern id="an-mat" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#2f6a3e" /><rect width="6" height="12" fill="#3a7a48" /><path d="M0 6 H12" stroke="#25522f" strokeWidth="1.2" /></pattern></defs>
-    {/* ท้องฟ้ายามเย็นข้างนอกใต้ถุน */}
-    <rect width="400" height="260" fill="url(#an-sky)" />
-    <circle cx="330" cy="96" r="22" fill="#fff0b0" opacity=".9" />
-    <path d="M0 120 Q60 108 120 116 Q200 104 280 114 Q340 108 400 116 V160 H0Z" fill="#7aa85a" /><g stroke="#5f8a44" strokeWidth="1.4" opacity=".7">{[126, 134, 142, 150].map(y => <path key={y} d={`M0 ${y} Q200 ${y - 6} 400 ${y}`} fill="none" />)}</g>
-    {/* ต้นกล้วยกับต้นมะพร้าวไกล ๆ */}
-    <g fill="#3f6a2e"><path d="M250 118 q-2 -30 2 -50 l3 0 q2 24 -1 50Z" /><path d="M253 70 q-24 -6 -36 8 q18 -2 36 -4Z M254 70 q22 -10 36 2 q-18 0 -36 2Z M253 68 q-6 -20 6 -32 q2 16 -4 32Z" /></g>
-    <g fill="#2f5a24"><path d="M60 120 q0 -20 4 -30 q6 12 4 30Z" /><path d="M64 92 q-18 -10 -28 2 q14 0 28 0Z M66 92 q16 -14 28 -4 q-14 2 -28 4Z" /></g>
-    {/* พื้นบ้านด้านบน + คาน */}
-    <rect width="400" height="22" fill="#4a2a12" /><g stroke="#2a160a" strokeWidth="1.6">{[0, 50, 100, 150, 200, 250, 300, 350].map(x => <path key={x} d={`M${x} 0 V22`} />)}</g><rect y="20" width="400" height="8" fill="#6a3c1a" stroke="#2a160a" strokeWidth="2" />
-    {post(4)}{post(118, 18)}{post(282, 18)}{post(376)}
-    <path d="M26 40 L118 70 M300 70 L376 40" stroke="#4a2a12" strokeWidth="6" /><path d="M26 40 L118 70 M300 70 L376 40" stroke="#6a3c1a" strokeWidth="3" />
-    <rect width="400" height="260" fill="url(#an-lamp)" />
-    {/* ไฟราวประดับ */}
-    <path d="M26 30 Q110 54 200 36 Q290 54 376 30" stroke="#2a160a" strokeWidth="1.4" fill="none" />
-    <g>{[[50, 38, '#ffd34d'], [80, 45, '#ff8fb3'], [112, 46, '#7fd0ff'], [146, 42, '#9ae07a'], [254, 42, '#ffd34d'], [288, 46, '#ff8fb3'], [320, 45, '#7fd0ff'], [350, 38, '#9ae07a']].map(([x, y, c], i) => <g key={i}><circle cx={x} cy={y + 4} r="7" fill={c} opacity=".25" /><circle cx={x} cy={y + 4} r="3" fill={c} className={i % 2 ? 'pulse' : undefined} /></g>)}</g>
-    <g transform="translate(200 28)"><path d="M0 0 V12" stroke="#2a180c" strokeWidth="2" /><path d="M-13 12 H13 L9 24 H-9Z" fill="#f3d27a" stroke="#2a180c" strokeWidth="2" /><circle cy="28" r="5" fill="#fff2b0" className="pulse" /></g>
-    {/* โอ่งน้ำ + ขันซ้ายมือ */}
-    <g transform="translate(46 128)"><ellipse cy="30" rx="26" ry="5" fill="#0004" /><path d="M-16 -18 Q-30 4 -16 28 H16 Q30 4 16 -18Z" fill="#8a4a24" stroke="#2a160a" strokeWidth="2.5" /><ellipse cy="-18" rx="17" ry="5" fill="#5a2e14" stroke="#2a160a" strokeWidth="2" />
-      <path d="M-18 0 Q0 6 18 0" stroke="#c8784a" strokeWidth="2" fill="none" /><path d="M-10 -10 Q-16 4 -10 18" stroke="#b86a3a" strokeWidth="2.5" fill="none" opacity=".7" /></g>
-    {/* เสื่อสาน */}
-    <path d="M-10 160 H410 V270 H-10Z" fill="url(#an-mat)" /><path d="M-10 160 H410" stroke="#1e3a24" strokeWidth="3" /><path d="M-10 164 H410" stroke="#f3d27a" strokeWidth="1.5" strokeDasharray="5 4" opacity=".6" />
-    {/* ควายแอบดูหลังเสาซ้าย / ไก่เกาะคานขวา */}
-    <AniArt k={2} size={58} x={86} y={80} />
-    <AniArt k={1} size={46} x={296} y={50} />
-    {/* ตัวละครหลัก */}
-    <AniArt k={0} size={100} x={30} y={90} />
-    <AniArt k={4} size={100} x={270} y={90} />
-    <g className="bob"><AniArt k={5} size={66} x={167} y={94} /></g>
-    <path d="M356 100 q4 6 0 10 q-4 -4 0 -10Z" fill="#7fd0ff" stroke="#2a6a9a" strokeWidth="1" />
-    {/* กองไพ่กลาง + ไพ่คว่ำที่หมูยื่น */}
-    {back(196, 186, -6)}{back(200, 183, 4)}{back(204, 180, -2)}
-    <g transform="translate(140 152) rotate(-14)"><rect width="40" height="56" rx="6" fill="#0005" transform="translate(3 4)" /><rect width="40" height="56" rx="6" fill="#2f5a3a" stroke="#f3d27a" strokeWidth="3" /><rect x="5" y="5" width="30" height="46" rx="3" fill="none" stroke="#f3d27a" strokeWidth="1" opacity=".6" /><g fill="#f3d27a"><ellipse cx="20" cy="32" rx="7" ry="6" /><circle cx="12" cy="22" r="3" /><circle cx="18" cy="18" r="3" /><circle cx="24" cy="18" r="3" /><circle cx="29" cy="22" r="3" /></g></g>
-    {/* ไพ่หงายข้างหน้าแต่ละคน */}
-    {card(40, 206, 1, -10)}{card(76, 212, 2, 6)}{card(110, 220, 0, -4, .9)}
-    {card(296, 210, 3, -6)}{card(334, 204, 3, 8)}{card(366, 214, 5, 14, .9)}
-    {/* ขนม + แก้วน้ำแดง */}
-    <g transform="translate(244 214)"><ellipse rx="22" ry="7" fill="#0004" transform="translate(1 3)" /><ellipse rx="22" ry="7" fill="#fff4dc" stroke="#2b1d16" strokeWidth="2" />
-      <g stroke="#2b1d16" strokeWidth="1.2"><circle cx="-8" cy="-3" r="5" fill="#ffcf5a" /><circle cx="2" cy="-5" r="5" fill="#ff9a3a" /><circle cx="10" cy="-1" r="4.5" fill="#ffcf5a" /></g></g>
-    <g transform="translate(156 214)"><path d="M-8 -14 H8 L6 10 H-6Z" fill="#e8424a" opacity=".85" stroke="#2b1d16" strokeWidth="2" /><path d="M-8 -14 H8" stroke="#fff" strokeWidth="2" opacity=".6" /><g fill="#dff4ff"><rect x="-4" y="-10" width="4" height="4" rx="1" /><rect x="1" y="-6" width="4" height="4" rx="1" /></g><path d="M3 -14 L8 -26" stroke="#ffe08a" strokeWidth="2" /></g>
-    {/* คำพูด */}
-    <g transform="translate(70 40)"><path d="M0 0 H104 a10 10 0 0 1 10 10 V30 a10 10 0 0 1 -10 10 H34 L20 54 L22 40 H0 a10 10 0 0 1 -10 -10 V10 a10 10 0 0 1 10 -10Z" fill="#fffdf4" stroke="#2b1d16" strokeWidth="2.5" /><text x="52" y="26" textAnchor="middle" fontSize="16" fontWeight="700" fill="#2b1d16" fontFamily="Mitr,sans-serif">นี่คือ…หมู</text></g>
-    <g transform="translate(318 74)"><circle r="16" fill="#fffdf4" stroke="#2b1d16" strokeWidth="2.5" /><text y="7" textAnchor="middle" fontSize="22" fontWeight="700" fill="#e8424a" fontFamily="Mitr,sans-serif">?</text></g>
-    <g fill="#fff3a0">{[[150, 120], [250, 112], [190, 70]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 6} l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6Z`} className="pulse" />)}</g>
-    <g transform="translate(200 244)"><rect x="-74" y="-12" width="148" height="22" rx="4" fill="#21170f" stroke="#f6a5b8" strokeWidth="2" /><text y="4" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffc7d4" fontFamily="Mitr,sans-serif">จริง…หรือไม่จริง?</text></g>
-  </S>;
-}
 // ---------- 🤠 ไพ่เนียนซาลูน: ซาลูนไม้ หน้าต่างทะเลทรายยามเย็น ชั้นวิสกี้ ลุงบิลหลังบาร์ โต๊ะสักหลาดเขียว ----------
 function YadongScene() {
   const bottle = (x, h, c, i) => <g key={i} transform={`translate(${x} 50)`}><path d={`M-6 0 V${-h + 14} C-6 ${-h + 8} -3 ${-h + 6} -3 ${-h + 2} V${-h} H3 V${-h + 2} C3 ${-h + 6} 6 ${-h + 8} 6 ${-h + 14} V0Z`} fill={c} stroke="#1a0c04" strokeWidth="2" /><rect x="-5" y={-h / 2} width="10" height="7" fill="#f3e2b8" opacity=".85" /></g>;
@@ -931,34 +788,6 @@ function YadongScene() {
     <g transform="translate(200 246)"><rect x="-78" y="-12" width="156" height="22" rx="4" fill="#20150c" stroke="#e8a33a" strokeWidth="2" /><text y="4" textAnchor="middle" fontSize="13" fontWeight="700" fill="#ffd27a" fontFamily="Mitr,sans-serif">คิง 3 ใบจ้า…จริงนะ</text></g>
   </S>;
 }
-// ---------- 💰 ขุดทองหรือตูม: อุโมงค์เหมือง เสาไม้ค้ำ รถเข็นแร่ทอง ระเบิดชนวนติดไฟ กองห่อคว่ำ ----------
-function GoldScene() {
-  const sack = (x, y, s = 1) => <g key={x + '-' + y} transform={`translate(${x} ${y}) scale(${s})`}><path d="M-14 16 C-20 6 -16 -6 -6 -10 L-8 -16 C-2 -14 2 -14 8 -16 L6 -10 C16 -6 20 6 14 16Z" fill="#a8783e" stroke="#2a1a0a" strokeWidth="2.5" strokeLinejoin="round" /><path d="M-6 -10 C-2 -8 2 -8 6 -10" fill="none" stroke="#5a3a18" strokeWidth="3" /></g>;
-  return <S id="gold" label="อุโมงค์เหมืองทองร้าง เสาไม้ค้ำ นายเหมืองสวมหมวกไฟฉาย รถเข็นแร่ทอง ระเบิดชนวนติดไฟ และกองห่อแร่คว่ำ">
-    <defs><radialGradient id="gb-lamp" cx=".55" cy=".35" r=".6"><stop offset="0" stopColor="#ffc83a" stopOpacity=".45" /><stop offset="1" stopColor="#ffc83a" stopOpacity="0" /></radialGradient></defs>
-    <rect width="400" height="260" fill="#1d150e" /><path d="M60 260 V70 C60 20 340 20 340 70 V260Z" fill="#3a2a1a" /><path d="M110 260 V96 C110 60 290 60 290 96 V260Z" fill="#120c08" />
-    <rect width="400" height="260" fill="url(#gb-lamp)" />
-    <g fill="#7a5426" stroke="#2a1a0a" strokeWidth="3"><rect x="70" y="60" width="18" height="200" /><rect x="312" y="60" width="18" height="200" /><rect x="60" y="48" width="280" height="18" /></g>
-    <g transform="translate(200 66)"><path d="M0 0 V14" stroke="#2a1a0a" strokeWidth="2" /><rect x="-9" y="14" width="18" height="20" rx="4" fill="#e8a81a" stroke="#2a1a0a" strokeWidth="2" /><circle cy="24" r="5" fill="#fff6c0" className="pulse" /></g>
-    <path d="M0 214 H400 V260 H0Z" fill="#4a3420" /><g stroke="#8a8494" strokeWidth="4"><path d="M100 236 H300" /><path d="M110 250 H290" /></g><g stroke="#5a3a18" strokeWidth="6">{[120, 160, 200, 240, 280].map(x => <path key={x} d={`M${x} 230 V256`} />)}</g>
-    <g transform="translate(150 168)"><path d="M0 0 H90 L80 50 H10Z" fill="#6a6470" stroke="#2a1a0a" strokeWidth="3" strokeLinejoin="round" /><circle cx="22" cy="56" r="9" fill="#3a3640" stroke="#2a1a0a" strokeWidth="3" /><circle cx="68" cy="56" r="9" fill="#3a3640" stroke="#2a1a0a" strokeWidth="3" /><GoldArt size={80} x={5} y={-50} /></g>
-    <Thongdee size={96} x={14} y={120} />
-    <g className="bob"><BombArt size={78} x={290} y={140} /></g>
-    {sack(120, 150, .9)}{sack(120, 128, .9)}{sack(270, 206, .8)}
-    <g transform="translate(200 30)"><g className="pulse"><path d="M-70 -18 H70 a10 10 0 0 1 10 10 V10 a10 10 0 0 1 -10 10 H-70 a10 10 0 0 1 -10 -10 V-8 a10 10 0 0 1 10 -10Z" fill="#fffdf4" stroke="#2a1a0a" strokeWidth="2.5" /><text y="8" textAnchor="middle" fontSize="18" fontWeight="800" fill="#c88a12" fontFamily="Mitr,sans-serif">ทอง…หรือตูม!?</text></g></g>
-    {/* หินผนังมีแร่ทองระยิบ หยดน้ำ ตะเกียงข้าง ค้างคาว พลั่ว เส้นชนวน */}
-    <g fill="#2a1e12">{[[20, 40, 10], [36, 120, 8], [24, 200, 12], [372, 50, 11], [380, 140, 9], [362, 220, 10], [100, 20, 7], [300, 18, 8]].map(([x, y, r], i) => <ellipse key={i} cx={x} cy={y} rx={r * 1.3} ry={r} />)}</g>
-    <g fill="#ffd34d">{[[24, 38], [40, 118], [376, 52], [366, 220], [130, 100], [270, 104], [96, 180]].map(([x, y], i) => <path key={i} d={`M${x} ${y - 4} l1.2 2.8 l2.8 1.2 l-2.8 1.2 l-1.2 2.8 l-1.2 -2.8 l-2.8 -1.2 l2.8 -1.2Z`} className="tw" />)}</g>
-    <g fill="#9fd6ff" opacity=".6">{[[140, 80], [262, 86]].map(([x, y], i) => <path key={i} d={`M${x} ${y} q3 5 0 8 q-3 -3 0 -8Z`} className="float" />)}</g>
-    <g className="fly" fill="#0b0705">{[[150, 40, .6], [250, 50, .5]].map(([x, y, s], i) => <path key={i} transform={`translate(${x} ${y}) scale(${s})`} d="M0 0 q-6 -6 -14 -4 q4 2 2 6 q-6 -2 -10 2 q8 0 10 4 q6 -6 12 -8 q6 2 12 8 q2 -4 10 -4 q-4 -4 -10 -2 q-2 -4 2 -6 q-8 -2 -14 4Z" />)}</g>
-    <g transform="translate(96 76)"><path d="M0 0 V10" stroke="#2a1a0a" strokeWidth="2" /><rect x="-6" y="10" width="12" height="14" rx="3" fill="#e8a81a" stroke="#2a1a0a" strokeWidth="1.6" /><circle cy="17" r="12" fill="#ffc83a" opacity=".2" className="pulse" /></g>
-    <g transform="translate(304 76)"><path d="M0 0 V10" stroke="#2a1a0a" strokeWidth="2" /><rect x="-6" y="10" width="12" height="14" rx="3" fill="#e8a81a" stroke="#2a1a0a" strokeWidth="1.6" /><circle cy="17" r="12" fill="#ffc83a" opacity=".2" className="pulse" /></g>
-    <g transform="translate(350 230) rotate(-30)"><rect x="-2.5" y="-40" width="5" height="44" fill="#8a5a30" stroke="#2a1a0a" strokeWidth="1.2" /><path d="M-10 4 H10 L8 22 Q0 28 -8 22Z" fill="#8a94a2" stroke="#2a1a0a" strokeWidth="2" /></g>
-    <path d="M330 168 Q350 190 340 214 Q330 236 360 248" stroke="#c8a060" strokeWidth="2" fill="none" strokeDasharray="4 3" />
-    <g fill="#ffd34d" stroke="#8a5a10" strokeWidth="1">{[[180, 162], [196, 158], [212, 164], [226, 160]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5" />)}</g>
-  </S>;
-}
-
 // ---------- 🃏 ป๊อกเด้ง / ♠️ โป๊กเกอร์: โต๊ะสักหลาดเขียว ไพ่หงาย ชิปกอง (วาดด้วย SVG) ----------
 const SUITD = { H: 'M5 9.4C5 9.4 0 6 0 3C0 1.3 1.3 0 2.8 0C3.8 0 4.6.6 5 1.5C5.4.6 6.2 0 7.2 0C8.7 0 10 1.3 10 3C10 6 5 9.4 5 9.4Z', S: 'M5 0C5 0 10 3.4 10 6.2C10 7.8 8.8 8.8 7.5 8.8C6.6 8.8 5.9 8.4 5.5 7.8C5.6 8.8 6.2 9.6 7 10H3C3.8 9.6 4.4 8.8 4.5 7.8C4.1 8.4 3.4 8.8 2.5 8.8C1.2 8.8 0 7.8 0 6.2C0 3.4 5 0 5 0Z', D: 'M5 0L9 5L5 10L1 5Z' };
 function MiniCard({ x, y, r = 0, rank, s, back }) {
@@ -1079,32 +908,21 @@ function DrawScene() {
   </S>;
 }
 
-// ---------- 📖 นิทานอีสัส: หนังสือนิทานเปิดอยู่ ฝั่งซ้ายนางฟ้าน้อยถือดาว ฝั่งขวาปีศาจน้อยถือตรีศูล ตรงกลางเด็กเดินบนทางคดเคี้ยว
-function TaleScene() {
-  return <S id="tale" label="หนังสือนิทานเปิดอยู่ เด็กเดินบนทางคดเคี้ยว นางฟ้าน้อยกับปีศาจน้อยลอยอยู่สองข้าง">
-    <defs>
-      <linearGradient id="tl-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a1f3d" /><stop offset="1" stopColor="#4a2e1c" /></linearGradient>
-      <linearGradient id="tl-pg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#f3e3c0" /><stop offset=".5" stopColor="#fff6e0" /><stop offset="1" stopColor="#f3e3c0" /></linearGradient>
-    </defs>
-    <rect width="400" height="260" fill="url(#tl-bg)" />
-    {[[40, 30], [360, 40], [320, 18], [70, 70], [200, 16]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.8" fill="#ffd77a" opacity=".8" />)}
-    <path d="M60 210 Q200 180 340 210 L340 228 Q200 200 60 228 Z" fill="#7a4a24" />
-    <path d="M70 90 Q135 76 200 92 L200 214 Q135 196 70 210 Z" fill="url(#tl-pg)" />
-    <path d="M200 92 Q265 76 330 90 L330 210 Q265 196 200 214 Z" fill="url(#tl-pg)" />
-    <line x1="200" y1="92" x2="200" y2="214" stroke="#c9a56a" strokeWidth="2" />
-    {/* ทางคดเคี้ยว + ต้นไม้ */}
-    <path d="M110 200 Q150 170 200 175 Q250 180 280 150 Q300 130 290 110" fill="none" stroke="#c98a4a" strokeWidth="9" strokeLinecap="round" />
-    <circle cx="290" cy="104" r="7" fill="#f4b942" /><path d="M287 100 l3 -8 l3 8" fill="#f4b942" />
-    <g fill="#4f9a5a"><circle cx="95" cy="150" r="14" /><circle cx="310" cy="165" r="12" /><circle cx="240" cy="120" r="10" /></g>
-    <g stroke="#6b4220" strokeWidth="3"><line x1="95" y1="162" x2="95" y2="178" /><line x1="310" y1="175" x2="310" y2="190" /></g>
-    {/* เด็ก */}
-    <g transform="translate(196 150)"><circle cx="0" cy="-10" r="7" fill="#f2c79a" /><path d="M-6 -4 L6 -4 L5 12 L-5 12 Z" fill="#3a78c9" /><path d="M-4 12 L-6 22 M4 12 L6 22" stroke="#3a2a1a" strokeWidth="3" strokeLinecap="round" /><path d="M-7 -14 Q0 -22 7 -14 Z" fill="#c9a24a" /></g>
-    {/* นางฟ้าน้อย */}
-    <g transform="translate(48 70)"><ellipse cx="-10" cy="0" rx="10" ry="6" fill="#bfe8ff" opacity=".8" /><ellipse cx="10" cy="0" rx="10" ry="6" fill="#bfe8ff" opacity=".8" /><circle cx="0" cy="-6" r="7" fill="#ffe0c0" /><path d="M-6 0 L6 0 L8 16 L-8 16 Z" fill="#fff" /><ellipse cx="0" cy="-16" rx="7" ry="2" fill="none" stroke="#ffd77a" strokeWidth="2" /><path d="M10 6 L22 -8" stroke="#ffd77a" strokeWidth="2" /><path d="M22 -14 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1 Z" fill="#ffd77a" /></g>
-    {/* ปีศาจน้อย */}
-    <g transform="translate(352 72)"><path d="M-14 -4 L-24 -12 L-18 2 Z M14 -4 L24 -12 L18 2 Z" fill="#7a1f2e" /><circle cx="0" cy="-6" r="7" fill="#e0566e" /><path d="M-5 -12 L-3 -18 L-1 -12 M1 -12 L3 -18 L5 -12" fill="#e0566e" stroke="#e0566e" /><path d="M-6 0 L6 0 L8 16 L-8 16 Z" fill="#c23a50" /><path d="M8 16 Q18 22 12 28" fill="none" stroke="#c23a50" strokeWidth="2" /><path d="M-10 4 L-22 -12" stroke="#ffd77a" strokeWidth="2" /><path d="M-26 -18 L-22 -12 L-18 -18 M-22 -12 L-22 -19" stroke="#ffd77a" strokeWidth="2" fill="none" /></g>
+// ---------- 🧺 ตากผ้าเรียงใจ: ราวตากผ้ากลางทุ่งยามเช้า ผ้าคนละลาย ผืนหนึ่งพลิกเห็นเลข ตะกร้าผ้าข้างล่าง ----------
+function TaakScene() {
+  const C = ({ x, y, r, pat, s = .62 }) => <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}><svg x="-50" width="100" height="140" viewBox="0 0 100 140"><ClothArt pat={pat} /></svg><rect x="-50" width="100" height="140" fill="none" stroke="#1d1712" strokeWidth="3" /><g fill="#e0b072" stroke="#6b4220" strokeWidth="2"><rect x="-38" y="-10" width="10" height="26" rx="3" /><rect x="28" y="-10" width="10" height="26" rx="3" /></g></g>;
+  return <S id="taak" label="ราวตากผ้ากลางทุ่งนายามเช้า ผ้าลายต่าง ๆ แขวนเรียงกัน ผืนหนึ่งพลิกเห็นเลข 99">
+    <defs><linearGradient id="tk-hub" x2="0" y2="1"><stop offset="0" stopColor="#4aa3da" /><stop offset=".65" stopColor="#bfe6f2" /><stop offset="1" stopColor="#ffe9bd" /></linearGradient></defs>
+    <rect width="400" height="260" fill="url(#tk-hub)" /><circle className="glow" cx="330" cy="46" r="40" fill="#fff3c4" opacity=".6" /><circle cx="330" cy="46" r="22" fill="#ffdf7a" />
+    <g fill="#fff" opacity=".85"><path d="M40 44Q40 30 56 32Q64 18 80 26Q96 22 98 40Q108 44 100 50H42Z" /><path d="M200 30Q202 20 214 22Q224 12 236 22Q250 22 248 32Z" /></g>
+    <path d="M0 196Q100 170 210 192T400 184V260H0Z" fill="#8fc46a" /><path d="M0 222Q130 204 240 220T400 214V260H0Z" fill="#6aa84f" />
+    <g stroke="#6b4220" strokeWidth="7" strokeLinecap="round"><path d="M22 60V232M378 60V232" /></g><path d="M22 76Q200 94 378 76" stroke="#e9d3a4" strokeWidth="4" fill="none" />
+    <C x={70} y={84} r={2} pat={3} /><C x={138} y={88} r={-2} pat={0} />
+    <g transform="translate(206 90) rotate(1)" className="bob"><rect x="-33" width="66" height="92" rx="3" fill="#fffdf5" stroke="#d8342f" strokeWidth="5" /><text y="60" textAnchor="middle" fontSize="36" fontWeight="900" fill="#2a1c10" fontFamily="Mitr,sans-serif">99</text><g fill="#e0b072" stroke="#6b4220" strokeWidth="1.5"><rect x="-24" y="-7" width="7" height="17" rx="2" /><rect x="17" y="-7" width="7" height="17" rx="2" /></g></g>
+    <C x={272} y={88} r={-2} pat={7} /><C x={338} y={83} r={2} pat={5} s={.56} />
+    <g transform="translate(110 214)"><path d="M-34 0H34L27 32H-27Z" fill="#c98a4a" stroke="#6b4220" strokeWidth="2.5" /><path d="M-31 10H31M-29 20H29M-16 0L-13 32M0 0V32M16 0L13 32" stroke="#6b4220" strokeWidth="1.6" /><path d="M-30 0Q-22 -16 -8 -8Q4 -22 16 -8Q28 -12 30 0Z" fill="#2c4a86" stroke="#1d1712" strokeWidth="2" /></g>
   </S>;
 }
 
-const SCENES = { tale: TaleScene, draw: DrawScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, gold: GoldScene, yadong: YadongScene, animal: AnimalScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, curse: CurseScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, wordchain: WordchainScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
+const SCENES = { taak: TaakScene, draw: DrawScene, pokdeng: PokdengScene, poker: PokerScene, quiz: QuizScene, yadong: YadongScene, spyfall: SpyfallScene, spy: SpyScene, headword: HeadScene, explore: ExploreScene, werewolf: WolfScene, cake: CakeScene, boom: BoomScene, tam: TamScene, deal: DealScene, checkpoint: CheckpointScene, clue: ClueScene, insider: InsiderScene, kwai: KwaiScene, pics: PicsScene, dig: DigScene, snake: SnakeScene };
 export function SceneArt({ id }) { const C = SCENES[id] || SpyfallScene; return <C />; }

@@ -1,0 +1,63 @@
+/* ---------- 🧺 ตากผ้าเรียงใจ ---------- */
+.tk-game{user-select:none}
+.tk-topic{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0 12px;padding:12px 18px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 18%,var(--inset)),var(--inset));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.tk-topic small{color:var(--muted)}.tk-topic h2{margin:0;font-size:clamp(22px,2.4vw,34px);line-height:1.25;color:var(--accent-hi)}
+/* ราวผ้า */
+.tk-line{position:relative;border-radius:20px;overflow:hidden;padding:12px 18px 10px;border:3px solid #7a5230;isolation:isolate;color:#1d2a38}
+.tk-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.tk-ends{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
+.tk-ends span{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#fffdf3e6}
+.tk-ends b{font-family:var(--display);font-size:18px;color:#b3421a}
+.tk-rope{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,1vw,16px);margin-top:16px;padding:0 14px;min-height:270px}
+.tk-rope:before{content:"";position:absolute;left:-18px;right:-18px;top:9px;height:5px;border-radius:4px;background:repeating-linear-gradient(105deg,#e9d3a4 0 7px,#a98450 7px 10px);box-shadow:0 2px 3px #0004}
+.tk-empty{align-self:center;margin:0;padding:12px 20px;border-radius:14px;background:#fffdf3e6;font-weight:600}
+.tk-slot{position:relative;flex:0 1 calc((100% - (var(--n) - 1)*12px)/var(--n));max-width:138px;min-width:58px}
+.tk-note{margin:8px auto 0;width:fit-content;max-width:100%;padding:4px 14px;border-radius:999px;background:#fffdf3e0;font-size:13.5px;text-align:center}
+/* ผ้า */
+.tk-cloth{position:relative;width:100%;padding-top:4px;outline:none;transform-origin:50% 8px}
+.tk-flip{position:relative;width:100%;aspect-ratio:5/7;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,1.3,.5,1)}
+.tk-cloth.open .tk-flip{transform:rotateY(180deg)}
+.tk-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:3px 3px 9px 9px;overflow:hidden;box-shadow:0 7px 12px #0f1c2b55}
+.tk-back svg{display:block;width:100%;height:100%}
+.tk-front{transform:rotateY(180deg);display:grid;place-items:center;background:linear-gradient(90deg,#fffdf5,#f3ead3 30%,#fffdf5 55%,#efe5cb);border:5px solid var(--k1,#2c4a86);container-type:inline-size}
+.tk-front b{font-family:var(--display);font-size:46cqw;line-height:1;color:#2a1c10}
+.tk-pin{position:absolute;top:-3px;width:9px;height:22px;border-radius:3px;background:linear-gradient(90deg,#f0c88a,#b9803f);border:1px solid #6b4220;z-index:2}.tk-pin.l{left:14%}.tk-pin.r{right:14%}
+.tk-tag{position:relative;z-index:2;margin:-14px auto 0;width:96%;padding:5px 5px 4px;border-radius:8px;background:#fffdf3;color:#1d2a38;border:2px solid var(--k1,#2c4a86);text-align:center;display:grid;line-height:1.2;box-shadow:0 3px 6px #0003}
+.tk-tag b{font-size:14px;overflow-wrap:anywhere}.tk-tag b.none{font-weight:500;color:#8a8474;font-size:12px}.tk-tag small{font-size:11.5px;color:#5f5a4e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-line .tk-cloth{animation:tkSway 4.5s ease-in-out infinite alternate}.tk-slot:nth-child(2n) .tk-cloth{animation-delay:-2s}.tk-slot:nth-child(3n) .tk-cloth{animation-delay:-3.2s}
+@keyframes tkSway{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.tk-cloth.grab{cursor:grab;touch-action:none}.tk-cloth.grab:hover .tk-face{box-shadow:0 0 0 3px #fff,0 10px 18px #0f1c2b77}
+.tk-cloth.grab:focus-visible .tk-face,.tk-cloth.sel .tk-face{box-shadow:0 0 0 4px #ff8a1f,0 10px 18px #0f1c2b77}
+.tk-cloth.mine .tk-tag small{font-weight:800;color:#b3421a}
+.tk-cloth.ghosted{opacity:.3}
+.tk-cloth.moved .tk-face{animation:tkGlow 1.6s ease-out}@keyframes tkGlow{0%{box-shadow:0 0 0 6px #ffd23f,0 0 26px #ffd23f}}
+.tk-cloth.off .tk-face{box-shadow:0 0 0 5px #e0315b,0 7px 12px #0f1c2b55}.tk-cloth.good .tk-face{box-shadow:0 0 0 4px #3fae5a,0 7px 12px #0f1c2b55}
+.tk-gap{position:absolute;z-index:4;top:26%;left:0;width:34px;height:60px;padding:0;transform:translateX(calc(-50% - 7px));border:0;border-radius:12px;background:#ff8a1f;color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 12px #0006;cursor:pointer}
+.tk-gap.end{left:auto;right:0;transform:translateX(calc(50% + 7px))}.tk-gap:hover{background:#ff6a00;transform:translateX(calc(-50% - 7px)) scale(1.1)}.tk-gap.end:hover{transform:translateX(calc(50% + 7px)) scale(1.1)}
+.tk-mark{position:absolute;z-index:4;top:0;left:-10px;width:7px;height:190px;border-radius:5px;background:#ff8a1f;box-shadow:0 0 14px #ff8a1f}.tk-mark.end{left:auto;right:-10px}
+.tk-line.dragging{box-shadow:0 0 0 4px #ff8a1f66}
+.tk-fly{position:fixed;z-index:90;pointer-events:none;transform:rotate(3deg) scale(1.04);filter:drop-shadow(0 16px 18px #0007)}
+/* ผ้าของฉัน + สถานะ */
+.tk-bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.tk-hand,.tk-side{padding:14px 16px;border-radius:18px;background:var(--inset);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.tk-hand{display:flex;gap:18px;align-items:center}.tk-mycard{flex:none;width:118px}
+.tk-cloth.inhand.deal{animation:tkDeal .7s cubic-bezier(.3,1.3,.5,1) both}@keyframes tkDeal{from{transform:translateY(-60px) rotate(-14deg);opacity:0}}
+.tk-mine{flex:1;min-width:0;display:grid;gap:9px}.tk-mine>small{color:var(--muted)}.tk-mine p{margin:0;line-height:1.6;color:var(--soft)}.tk-mine .tk-n{font-family:var(--display);font-size:24px;color:var(--accent-hi)}
+.tk-word{display:flex;gap:8px}.tk-word input{flex:1;min-width:0;margin:0}.tk-word button{flex:none;padding:0 16px}
+.tk-side{display:grid;gap:10px}.tk-side .whodone,.tk-side .hint{margin:0}
+.tk-wait>small{color:var(--muted)}.tk-wait>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tk-wait span{display:grid;justify-items:center;gap:3px;width:62px;font-size:12px}.tk-wait b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk-wait em{font-style:normal;font-size:11px;color:#ff9b9b}
+.tk-cloth.mini{width:40px;padding-top:0}.tk-cloth.mini .tk-pin{display:none}.tk-cloth.mini .tk-face{box-shadow:0 2px 5px #0006}
+.tk-pats{display:flex;flex-wrap:wrap;gap:10px}.tk-pats span{display:grid;justify-items:center;gap:4px;width:56px}.tk-pats .mini{width:52px}.tk-pats small{color:var(--muted);font-size:12px}
+.tk-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tk-pick button{display:grid;gap:8px;text-align:left;padding:18px 16px;border-radius:16px;border:2px solid color-mix(in srgb,var(--accent) 45%,transparent);background:var(--inset);color:var(--text);font:inherit;cursor:pointer}
+.tk-pick button:hover{border-color:var(--accent);transform:translateY(-3px)}.tk-pick b{font-family:var(--display);font-size:20px;line-height:1.3;color:var(--accent-hi)}.tk-pick span{font-size:14px;color:var(--soft)}.tk-pick em{display:inline-block;min-width:34px;font-style:normal;font-weight:800;color:var(--accent-2)}
+.tk-verdict{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:14px 18px;border-radius:18px;border:2px solid #e0315b88;background:#e0315b1c;animation:tkPop .4s cubic-bezier(.3,1.5,.5,1)}.tk-verdict.ok{border-color:#5fd38d99;background:#5fd38d1c}
+.tk-verdict div{display:grid;gap:3px}.tk-verdict b{font-family:var(--display);font-size:24px}.tk-verdict span,.tk-verdict small{color:var(--soft)}
+@keyframes tkPop{from{transform:scale(.9);opacity:0}}
+.tk-hist{display:grid;gap:10px}.tk-h{padding:12px 14px;border-radius:14px;background:var(--inset)}.tk-h-t{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.tk-h-t span{color:var(--muted)}.tk-h-t .ok{color:#5fd38d}
+.tk-h-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tk-h-l span{display:grid;padding:6px 10px;border-radius:10px;background:var(--chip);font-size:13px}.tk-h-l b{color:var(--accent-hi);font-size:17px}.tk-h-l small{color:var(--muted)}
+@media (min-width:1100px){
+  .room-grid.playing:has(.tk-game){grid-template-columns:minmax(0,1fr)}
+  .room-grid.playing:has(.tk-game) .players-panel{order:3;position:static;max-height:none;overflow:visible}
+}
+@media (max-width:760px){.tk-bottom,.tk-pick{grid-template-columns:1fr}.tk-rope{overflow-x:auto;justify-content:flex-start;min-height:200px}.tk-slot{flex:0 0 84px}.tk-hand{gap:12px}.tk-mycard{width:88px}}

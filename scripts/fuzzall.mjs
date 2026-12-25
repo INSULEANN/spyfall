@@ -1,11 +1,9 @@
 // เทสสุ่มทุกเกม: สร้างรอบ แล้วปล่อยให้หมดเวลา/บังคับข้ามตาไปเรื่อย ๆ ดูว่าเกมจบได้ ไม่พัง ไม่ค้าง
 // ข้อมูลผ่าน "จำลอง Firebase" ทุกก้าว (ค่าว่าง/อาร์เรย์ว่าง/null หายไป) เหมือนของจริง
 // รัน: npx esbuild scripts/fuzzall.mjs --bundle --platform=node --format=esm --alias:firebase/database=./scripts/fbstub.js --loader:.css=empty --outfile=scripts/.fuzz.out.mjs && node scripts/.fuzz.out.mjs
-import * as ani from '../src/animal.jsx';
 import * as dig from '../src/dig.jsx';
 import * as tam from '../src/tam.jsx';
 import * as boom from '../src/boom.jsx';
-import * as curse from '../src/curse.jsx';
 import * as deal from '../src/deal.jsx';
 import * as cp from '../src/checkpoint.jsx';
 import * as clue from '../src/clue.jsx';
@@ -13,8 +11,8 @@ import * as uc from '../src/undercover.jsx';
 import * as ins from '../src/insider.jsx';
 import * as sn from '../src/snake.jsx';
 import * as pic from '../src/pics.jsx';
+import * as tk from '../src/taak.jsx';
 import * as yd from '../src/yadong.jsx';
-import * as gb from '../src/gold.jsx';
 
 const fb = v => { // จำลองการเก็บใน Firebase
   if (v === null || v === undefined) return undefined;
@@ -28,14 +26,12 @@ const rnd = a => a[Math.floor(Math.random() * a.length)], ri = n => Math.floor(M
 // บอทสุ่มกด (เกมที่ต้องมีคนเล่นถึงจะจบ) — คืนรายการฟังก์ชัน (c, now) => cur|undefined
 const UC_ACTS = ids => [(c, n) => (uc.ucNorm(c.round), uc.ucDoneSpeaking(c, rnd(ids), n, true)), (c, n) => (uc.ucNorm(c.round), uc.ucVote(c, rnd(ids), rnd(ids), n))];
 const CLUE_ACTS = ids => [(c, n) => clue.clueApply(c, x => clue.giveClue(x, rnd(ids), 'ทดสอบ', 1 + ri(3), n)), (c, n) => clue.clueApply(c, x => clue.guessCard(x, rnd(ids), ri(25), n)), (c, n) => clue.clueApply(c, x => clue.endTurn(x, rnd(ids), n))];
-const CPREP = c => { const R = c.round; R.hands = R.hands || {}; R.alive = R.alive || {}; R.sus = R.sus || {}; R.fate = R.fate || {}; };
-const CURSE_ACTS = ids => [(c, n) => (CPREP(c), curse.drawTwo(c, rnd(ids), n)), (c, n) => { CPREP(c); const me = rnd(ids); const h = c.round.hands[me] || []; return h.length ? curse.playCurse(c, me, rnd(h), rnd(ids), rnd(ids), n) : undefined; }, (c, n) => (CPREP(c), curse.revealFate(c, rnd(ids), ri(5))), (c, n) => (CPREP(c), curse.endCurseTurn(c, rnd(ids))), (c, n) => (CPREP(c), curse.placeCat(c, rnd(ids), rnd(ids), n)), (c, n) => (CPREP(c), curse.nightAct(c, rnd(ids), rnd(['kill', 'save', 'peek', 'vote']), rnd(ids), n))];
+// ของจริงทุกเครื่องเรียก tick เมื่อถึงเวลา → ถึงเวลาแล้วต้องให้ tick มาก่อนการกดของบอท
+const TK_ACTS = ids => [(c, n) => (tk.tkFix(c.round), tk.tkPick(c, rnd(ids), ri(2), n)), (c, n) => (tk.tkFix(c.round), tk.tkMove(c, rnd(ids), rnd(ids), rnd(ids), rnd(ids), n)), (c, n) => (tk.tkFix(c.round), tk.tkReady(c, rnd(ids), true, n))].map(f => (c, n) => (tk.tkDue({ ...c, round: tk.tkFix(c.round) }, n) ? tk.tkTick(c, n) : f(c, n)));
 const G = [
-  ['สัตว์หน้านิ่ง', ani.makeAniRound, ani.aniTick, ani.aniForce, 3, 8],
   ['ขุดสมบัติ', dig.makeDigRound, dig.digTick, (c, n) => dig.digBot(c, dig.current(c.round), n), 3, 10],
   ['สี่สีป่วน', tam.makeTamRound, tam.tamTick, tam.forceMove, 2, 10],
   ['กล่องแมวโมโห', boom.makeBoomRound, boom.boomTick, boom.forceDraw, 2, 10],
-  ['ผีปอป', curse.makeCurseRound, W(c => { const R = c.round; R.hands = R.hands || {}; R.alive = R.alive || {}; R.sus = R.sus || {}; R.fate = R.fate || {}; }, curse.curseTick), W(c => { const R = c.round; R.hands = R.hands || {}; R.alive = R.alive || {}; R.sus = R.sus || {}; R.fate = R.fate || {}; }, c => curse.skipCurseTurn(c)), 3, 10, CURSE_ACTS],
   ['ปิดดีล', deal.makeDealRound, deal.dealTick, deal.forceDeal, 3, 6],
   ['ด่านตรวจ', cp.makeCpRound, (c, n) => cp.cpApply(c, x => cp.cpTick(x, n)), (c, n) => cp.cpApply(c, x => cp.forceCp(x, n)), 3, 8],
   ['ข้อมูลลับ', clue.makeClueRound, (c, n) => clue.clueApply(c, x => clue.clueTick(x, n)), (c, n) => clue.clueApply(c, x => clue.forceClue(x, n)), 4, 10, CLUE_ACTS],
@@ -43,8 +39,8 @@ const G = [
   ['Insider', ins.makeInsRound, ins.insTick, ins.insForce, 4, 8],
   ['งูพิษ', sn.makeSnakeRound, sn.snTick, sn.snSkip, 4, 10],
   ['ภาพ', (ids, s, n, t) => pic.makePicRound(ids, n, t), W(c => pic.picFix(c.round), pic.picTick), W(c => pic.picFix(c.round), pic.picForce), 3, 8],
+  ['ตากผ้า', tk.makeTkRound, tk.tkTick, tk.tkForce, 3, 12, TK_ACTS],
   ['ยาดอง', yd.makeYdRound, yd.ydTick, yd.ydForce, 2, 8],
-  ['ทองหรือตูม', gb.makeGbRound, gb.gbTick, gb.gbForce, 3, 8],
 ];
 const ENDK = ['result', 'res', 'winner', 'over', 'done', 'end', 'ended', 'finished'];
 const ended = r => !r || ENDK.some(k => r[k]) || ['end', 'result', 'over', 'done', 'finished'].includes(r.phase) || ['end', 'result', 'over', 'done'].includes(r.status);

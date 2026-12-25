@@ -178,22 +178,6 @@ TRACKS.boom = {
     if (bar === 7 && i >= 12) wood(T, t, 0.02, 2400);
   },
 };
-// 👻 จับผีปอป: แคนเป่าโดรนต่ำ หัวใจเต้น ฉิ่งห่าง ๆ ปี่โหยหวน เสียงลมกระซิบในดง
-TRACKS.curse = {
-  name: 'แคนหลอนกลางดง', bpm: 70, bars: 8, gain: 2.6,
-  play(T, t, bar, i, sd) {
-    if (i === 0 && bar % 4 === 0) { pad(T, t, bar < 4 ? [38, 45, 50] : [36, 43, 51], sd * 64, 0.013, 480, 0.6); hit(T, t, { gain: 0.014, dur: sd * 56, a: sd * 20, type: 'bandpass', freq: 380, sweep: 900, q: 3, wet: 0.5 }); }
-    if (i === 0 || i === 3) drum(T, t, 64, 38, 0.3, i ? 0.11 : 0.15);
-    // แคน: คอร์ดโดรนลมหายใจเข้า-ออก (ทุกครึ่งห้อง)
-    if (i === 0 || i === 8) [50, 57, 62, 69].forEach((m, k) => voice(T, mtof(m), t, sd * 7.6, { type: 'sawtooth', gain: k === 3 ? 0.004 : 0.007, a: sd * 1.5, r: sd * 1.2, lp: 1100, q: 1.5, vib: 2, vibRate: 4.5, wet: 0.35, detune: k * 3 }));
-    if (i === 8 && bar % 2 === 0) ching(T, t, 0.014);
-    if (i === 12 && bar % 4 === 3) gong(T, t, 0.03);
-    mel([[[0, 62, 6], [8, 63, 4], [12, 62, 4]], [[0, 60, 8], [8, 58, 8]], [[0, 62, 4], [4, 65, 4], [8, 63, 6]], [[0, 62, 14]],
-      [[0, 69, 6], [8, 70, 4], [12, 69, 4]], [[0, 67, 4], [4, 65, 4], [8, 63, 8]], [[0, 62, 4], [4, 63, 2], [6, 62, 2], [8, 60, 8]], [[0, 62, 12]]], bar, i, (m, l) => voice(T, mtof(m + 12), t, sd * l * 0.95, { type: 'sawtooth', gain: 0.016, a: 0.08, r: 0.4, lp: 1400, q: 2, vib: 7, vibRate: 5.5, wet: 0.45 }));
-    if (i % 4 === 2 && bar % 2) bell(T, t, [86, 87, 84, 82][i / 4 | 0], 0.008, 2.2, 0.7);
-  },
-};
-
 // 🌶️ ตำแหลก!: หมอลำซิ่งรถแห่ — กลองตึ้บ ๆ เบสดีด พิณดีดรัว แคนเป่าคอร์ด ฉิ่งฉับ
 TRACKS.tam = {
   name: 'หมอลำครกแตก', bpm: 136, bars: 8, gain: 1.7,
@@ -295,10 +279,9 @@ function sync() {
   if (!active) { if (cur) stop(c); return; }
   if (!cur || cur.id !== want) start(c, want);
 }
-TRACKS.animal = { ...TRACKS.deal, name: 'วงไพ่ใต้ถุนบ้าน' }; // สัตว์หน้านิ่ง
 TRACKS.quiz = { ...TRACKS.clue, name: 'เวทีเกมโชว์' }; // ศึกควิซไวไฟ
-TRACKS.gold = { ...TRACKS.boom, name: 'เหมืองทองร้าง' }; // ขุดทองหรือตูม
 TRACKS.yadong = { ...TRACKS.deal, name: 'ซาลูนลุงบิล' }; // ไพ่เนียนซาลูน
+TRACKS.taak = { ...TRACKS.deal, name: 'ลมพัดราวผ้า' }; // ตากผ้าเรียงใจ
 TRACKS.snake = { ...TRACKS.werewolf, name: 'คฤหาสน์ยามดึก' }; // อีนังงูพิษ ใช้ทำนองกลางคืนเดียวกับแวร์วูฟ
 export const setMusic = id => { want = TRACKS[id] ? id : 'hub'; sync(); };
 export const setMusicVolume = v => { vol = Math.max(0, Math.min(1, v)); sync(); };

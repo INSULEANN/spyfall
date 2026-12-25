@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
-import { SpyStage, CurseStage, ExploreStage, HeadStage } from './stages.jsx';
+import { SpyStage, ExploreStage, HeadStage } from './stages.jsx';
 import { CakeStage } from './cakestage.jsx';
 import IntroFilm from './intro.jsx';
 import { CatScare } from './boom.jsx';
@@ -61,8 +61,6 @@ function Demo() {
     <Grid>{['talk', 'vote', 'caught', 'escape'].map(m => <Card key={m} t={m}><SpyStage game="spyfall" mode={m} ids={IDS} av={av} /></Card>)}</Grid>
     <H>🤫 SPY (ใบ้คำ)</H>
     <Grid>{['talk', 'vote', 'caught', 'escape'].map(m => <Card key={m} t={m}><SpyStage game="spy" mode={m} ids={IDS} av={av} speaker={m === 'talk' ? 'c' : null} /></Card>)}</Grid>
-    <H>👻 ผีปอป (คำสาป)</H>
-    <Grid>{['day', 'reveal', 'night', 'townWin', 'popWin'].map(m => <Card key={m} t={m}><CurseStage mode={m} /></Card>)}</Grid>
     <H>🧭 คณะสำรวจ</H>
     <Grid>{['pick', 'approve', 'mission', 'hunt', 'win', 'lose'].map(m => <Card key={m} t={m}><ExploreStage mode={m} stage={1} hist={[{ stage: 0, ok: true }]} /></Card>)}</Grid>
     <H>🙈 คำบนหัว</H>

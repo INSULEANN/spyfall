@@ -174,7 +174,6 @@ export const THEMES = {
     yourTurn: () => { bell(1568, 0.5, { gain: 0.06 }); bell(1568, 0.6, { at: 0.18, gain: 0.06 }); },
     win: () => { arp([523, 659, 784, 1047, 1319], 0.09, { type: 'triangle', gain: 0.08 }); [0.5, 0.62, 0.74].forEach(at => pop(at, 0.1)); },
   },
-  // 👻 จับผีปอป: ฆ้องต่ำ กระดิ่งลม เคาะไม้ เสียงกระซิบ
   // 💼 ปิดดีล!: กระดิ่งเคาน์เตอร์ เต๋ากลิ้ง เสียงเงินเข้า
   deal: {
     start: () => { arp([523, 659, 784, 1047], 0.08, { type: 'triangle', gain: 0.07 }); bell(2093, 0.8, { at: 0.35, gain: 0.04 }); },
@@ -228,19 +227,6 @@ export const THEMES = {
     confirm: () => { knock(0); bell(1568, 0.5, { at: 0.05, gain: 0.04 }); },
     yourTurn: () => { knock(0); bell(1319, 0.5, { at: 0.08, gain: 0.06 }); bell(1760, 0.6, { at: 0.24, gain: 0.05 }); },
     win: () => { [0, 0.14, 0.28].forEach(at => knock(at)); arp([659, 784, 988, 1319, 1568], 0.08, { type: 'triangle', gain: 0.08, at: 0.4 }); },
-  },
-  curse: {
-    start: () => { gong(0, 0.1); bell(1175, 2.2, { at: 0.5, gain: 0.04 }); bell(1109, 2.2, { at: 0.9, gain: 0.035 }); },
-    join: () => [1568, 1760, 2093].forEach((f, i) => bell(f, 1.2, { at: i * 0.11, gain: 0.03 })),
-    click: () => tone(320, 0.06, { type: 'triangle', gain: 0.06, attack: 0.003 }), select: () => tone(420, 0.07, { type: 'triangle', gain: 0.06, attack: 0.003 }),
-    vote: () => { knock(0); noise(0.35, { at: 0.05, gain: 0.05, freq: 2600, type: 'bandpass', q: 3 }); },
-    confirm: () => { bell(988, 1.2, { gain: 0.05 }); },
-    yourTurn: () => { bell(1319, 1.0, { gain: 0.05 }); bell(1760, 1.2, { at: 0.2, gain: 0.04 }); },
-    night: () => { gong(0, 0.1); SFX.night(); noise(2.0, { at: 0.2, gain: 0.03, freq: 500, to: 1400, type: 'bandpass', q: 2 }); },
-    morning: () => { tone(620, 0.25, { type: 'sawtooth', gain: 0.03, to: 900, lp: 2200 }); tone(900, 0.7, { type: 'sawtooth', gain: 0.035, to: 680, lp: 2400, vib: 18, vibRate: 9, at: 0.28 }); SFX.morning(); },
-    reveal: () => { noise(0.5, { gain: 0.06, freq: 800, to: 4000, type: 'bandpass', q: 1.5 }); bell(784, 1.6, { at: 0.35, gain: 0.06 }); },
-    tension: () => SFX.tension(),
-    death: () => { SFX.death(); bell(110, 3, { at: 0.3, gain: 0.07 }); },
   },
 };
 // เสียงกลางที่หน้าหลักและเกมสปายใช้ (ถ้าธีมไม่ได้กำหนดไว้)
@@ -305,7 +291,6 @@ export const FILMS = {
 };
 export const playFilm = (on, id) => { if (!on) return; try { FILMS[id]?.(); } catch { /* ignore */ } };
 
-THEMES.animal = THEMES.deal || THEMES.boom; // สัตว์หน้านิ่ง
 THEMES.quiz = THEMES.clue || THEMES.deal; // ศึกควิซไวไฟ
 // ไพ่เนียนซาลูน: ตะโกนโกหก • หัวใจเต้นตอนกระดก • รอด / ฟุบ
 THEMES.yadong = { ...(THEMES.deal || {}),
@@ -314,7 +299,7 @@ THEMES.yadong = { ...(THEMES.deal || {}),
   survive: () => { noise(0.3, { gain: 0.05, freq: 600, to: 200 }); arp([523, 659, 784], 0.1, { type: 'triangle', gain: 0.07, at: 0.2 }); },
   knock: () => { tone(400, 1.4, { type: 'sawtooth', gain: 0.05, to: 60, lp: 1200, vib: 20, vibRate: 7 }); thump(1.1, 0.55); noise(0.4, { at: 1.1, gain: 0.12, freq: 500 }); arp([1568, 1319, 1568, 1319], 0.12, { gain: 0.03, at: 1.4 }); },
 };
-THEMES.gold = THEMES.boom; // ขุดทองหรือตูม
+THEMES.taak = { ...(THEMES.deal || {}), win: () => { arp([523, 659, 784, 988, 1319], 0.09, { type: 'triangle', gain: 0.08 }); [0.5, 0.66].forEach(at => bell(2093, 0.6, { at, gain: 0.03 })); } }; // ตากผ้าเรียงใจ
 THEMES.snake = THEMES.werewolf; // อีนังงูพิษ ใช้ชุดเสียงกลางคืน/โหวตเดียวกับแวร์วูฟ
 let theme = 'hub';
 export const setSfxTheme = t => { theme = t || 'hub'; };

@@ -25,7 +25,6 @@ import { ExploreGame, makeExploreRound, teamSizes, traitorCount, needFails, EXPL
 import { WolfGame, makeWolfRound, wolfPlan, W_ROLES, WOLF_MIN, WOLF_SCORE, WOLF_NIGHT_SECS, WOLF_DAY_SECS, secTxt, setWolfSkew } from './werewolf.jsx';
 import { CakeGame, makeCakeRound, hourAt, accCount, CAKE_MIN, CAKE_SCORE, HOURS } from './cake.jsx';
 import { BoomGame, BoomLobby, makeBoomRound, BOOM_MIN, BOOM_MAX, BOOM_SCORE } from './boom.jsx';
-import { CurseGame, CurseLobby, makeCurseRound, CURSE_MIN, CURSE_MAX, CURSE_SCORE } from './curse.jsx';
 import { TamGame, TamLobby, makeTamRound, TAM_MIN, TAM_MAX, TAM_SCORE, MERCY } from './tam.jsx';
 import { DealGame, DealLobby, makeDealRound, DEAL_MIN, DEAL_MAX, DEAL_SCORE } from './deal.jsx';
 import { ClueGame, ClueLobby, makeClueRound, CLUE_MIN, CLUE_MAX } from './clue.jsx';
@@ -35,16 +34,13 @@ import { UcGame, UcLobby, makeUcRound, UC_MIN, UC_MAX, UC_SCORE } from './underc
 import { InsGame, InsLobby, makeInsRound, INS_MIN, INS_MAX, INS_SCORE } from './insider.jsx';
 import { DrGame, DrLobby, makeDrRound, DR_MIN, DR_MAX, DR_SCORE } from './draw.jsx';
 import { clearPics } from './ai/comfy.js';
-import { TaleGame, TaleLobby, makeTaleRound, TALE_MIN, TALE_MAX, TALE_SCORE } from './tale.jsx';
 import { KwGame, KwLobby, makeKwRound, KW_MIN, KW_MAX, KW_SCORE } from './kwai.jsx';
-import { WcGame, WcLobby, makeWcRound, WC_MIN, WC_MAX, WC_SCORE, WC_LANGS } from './wordchain.jsx';
 import { PdGame, PdLobby, makePdRound, PD_MIN, PD_MAX } from './pokdeng.jsx';
 import { PkGame, PkLobby, makePkRound, PK_MIN, PK_MAX } from './poker.jsx';
 import { DigGame, DigLobby, makeDigRound, DIG_MIN, DIG_MAX, DIG_SCORE } from './dig.jsx';
-import { AniGame, AniLobby, makeAniRound, ANI_MIN, ANI_MAX, ANI_SCORE } from './animal.jsx';
 import { QzGame, QzLobby, makeQzRound, QZ_MIN, QZ_MAX, QZ_SCORE } from './quiz.jsx';
+import { TkGame, TkLobby, makeTkRound, TK_MIN, TK_MAX, TK_SCORE } from './taak.jsx';
 import { YdGame, YdLobby, makeYdRound, YD_MIN, YD_MAX, YD_SCORE } from './yadong.jsx';
-import { GbGame, GbLobby, makeGbRound, GB_MIN, GB_MAX, GB_SCORE, GB_WIN } from './gold.jsx';
 import { SnakeGame, SnakeLobby, makeSnakeRound, SN_MIN, SN_MAX, SN_SCORE } from './snake.jsx';
 import { PicGame, PicLobby, makePicRound, PIC_MIN, PIC_MAX, PIC_SCORE, HAND_MIN, HAND_MAX, picHand } from './pics.jsx';
 import { SpyStage, HeadStage, LobbyStage } from './stages.jsx';
@@ -54,7 +50,7 @@ import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.43';
+const APP_VERSION = '2.44';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -130,11 +126,6 @@ const GAMES = {
     lead:'ในกองพัสดุนี้มีแมวโมโหซ่อนอยู่…จั่วทีละใบ ลุ้นทุกตา ใช้ไพ่ดู 3 ใบบน ส่งต่อ 2 ตา หรือกด “ยกเลิก!” สวนกลับ รอดคนสุดท้ายชนะ',
     pills:['🃏 เกมไพ่','📦 ลุ้นทุกกล่อง','✋ ยกเลิก!'],
     how:[['จั่วเพื่อจบตา','ตาของคุณเล่นไพ่กี่ใบก็ได้ (หรือไม่เล่นเลย) แล้วจั่ว 1 ใบเพื่อจบตา เปิดเจอแมวโมโห = ตกรอบ ถ้าไม่มีปลาทูง้อแมว'],['ง้อแมวแล้วซ่อนคืน','มีปลาทูง้อแมวรอดได้ 1 ครั้ง แล้วแอบใส่กล่องแมวกลับในกองตรงไหนก็ได้ เพื่อนไม่รู้ว่าอยู่ใบไหน'],['ชื่อไพ่บอกหน้าที่','ข้ามตา • ส่งต่อ 2 ตา • ดู 3 ใบบน • สับกอง • ขอไพ่ 1 ใบ • จั่วใบล่าง • ส่งไพ่ต่อทุกคน • ของในพัสดุ 2 ใบเหมือนกัน = ขโมยสุ่ม 3 ใบ = ขอไพ่ที่อยากได้ • “ยกเลิก!” กดสวนได้ทุกเมื่อ']] },
-  curse: { id:'curse', type:'curse', name:'จับผีปอป', emoji:'👻', packs:[], item:'ไพ่', unit:'ใบ', roles:true, min:CURSE_MIN, max:CURSE_MAX, h1:['จับผีปอป','ใครถูกปอปสิง?'], art:'👻', float:'เมื่อคืนใครแอบออกจากบ้าน?',
-    blurb:'บ้านนาดงมีผีปอปสิงอยู่ในร่างชาวบ้าน ทุกคนถือไพ่ดวงคว่ำไว้ ผลัดกันซุบซิบใส่ความ ครบ 7 แต้มต้องเปิดดวง ระวังคืนเดือนดับ ปอปออกหากิน!',
-    lead:'ไม่มีใครรู้ว่าใครถูกปอปสิง…ซุบซิบ หาหลักฐาน ใส่ความกันให้ครบ 7 แต้มแล้วเปิดไพ่ดวง ส่วนผีปอปจะออกหากินตับตอนคืนเดือนดับ หมอธรรมช่วยได้แค่คืนละคน',
-    pills:['🃏 เกมไพ่','👻 ผีปอป','📿 หมอธรรม'],
-    how:[['ไพ่ดวงคว่ำ','ทุกคนได้ไพ่ดวง 2–4 ใบคว่ำไว้ ใครมี “ปอปสิง” คือผีปอป (รู้จักกันเอง) มีหมอธรรม 1 คนคอยคุ้มกันชาวบ้าน'],['ซุบซิบใส่ความ','ตาของคุณ จั่ว 2 ใบ หรือ เล่นไพ่: แดงใส่ความสงสัย เขียวใช้ทันที ฟ้าติดตัว ใครโดนครบ 7 แต้ม คนใส่ต้องเลือกเปิดไพ่ดวงของเขา 1 ใบ'],['คืนเดือนดับ','จั่วได้คืนเดือนดับ ทุกคนหลับ ผีปอปออกหากิน เลือกเหยื่อ หมอธรรมคุ้มกัน ใครกลัวตายสาบานตนเปิดดวงได้ เปิดปอปสิงได้ครบ ชาวบ้านชนะ']] },
   tam: { id:'tam', type:'tam', name:'สี่สีป่วน', emoji:'🎨', packs:[], item:'ไพ่', unit:'ใบ', roles:false, min:TAM_MIN, max:TAM_MAX, h1:['สี่สีป่วน','ไพ่โหดไม่เลี้ยง'], art:'🎨', float:'+10 ไหวไหม?',
     blurb:'ไพ่ 4 สี แดง เขียว เหลือง ฟ้า ลงให้ตรงสีหรือตรงเลข ใครหมดมือก่อนชนะ แต่ระวัง! ไพ่บวกซ้อนกันได้ไม่จำกัด ถือไพ่ถึง 25 ใบตกรอบทันที',
     lead:'ลงไพ่ตรงสีตรงเลข ซ้อน +2 +4 +6 +10 ใส่เพื่อน 7 แลกมือ 0 ส่งไพ่ทั้งวง เปิดจนเจอสีใส่คนถัดไป ใครถือไพ่ถึง 25 ใบ ตกรอบ!',
@@ -155,16 +146,16 @@ const GAMES = {
     lead:'กระดาน 25 คำ มีแต่หัวหน้าทีมที่รู้ว่าคำไหนเป็นของใคร ใบ้ 1 คำ + ตัวเลข เช่น “ทะเล 2” แล้วลูกทีมช่วยกันเดาว่าหมายถึงคำไหน เปิดถูกเดาต่อ เปิดผิดเสียตา เปิดเจอคำบึ้มจบเกม ทีมไหนเปิดคำของตัวเองครบก่อนชนะ',
     pills:['🔴🔵 แบ่ง 2 ทีม','💬 ใบ้คำเดียว','💣 ระวังคำบึ้ม'],
     how:[['แบ่งทีม เลือกหัวหน้า','หัวหน้าห้องจัดทีมแดง/ฟ้า หรือกดสุ่ม แต่ละทีมมีหัวหน้า 1 คนที่เห็นแผนลับว่าคำไหนเป็นของทีมไหน (4–5 คนเลือกหัวหน้ากลางคนเดียวใบ้ให้ทั้งสองทีมได้)'],['ใบ้ 1 คำ + ตัวเลข','ตาของทีมไหน หัวหน้าพิมพ์คำใบ้ 1 คำกับจำนวนคำที่โยงถึง ห้ามใช้คำที่อยู่บนกระดาน แล้วห้ามใบ้อะไรเพิ่ม'],['ช่วยกันเปิด','ลูกทีมแตะเปิดคำ (ใครกดก็ได้) ถูกเดาต่อได้ แต่เปิดได้ไม่เกินเลขที่หัวหน้าใบ้ เปิดคำเปล่าหรือของอีกทีม = หมดตา เปิด 💣 = แพ้ทันที เปิดคำของทีมตัวเองครบก่อนชนะ']] },
-  tale: { id:'tale', type:'tale', name:'นิทานอีสัส', emoji:'📖', packs:[], item:'เรื่อง', unit:'เรื่อง', roles:false, min:TALE_MIN, max:TALE_MAX, h1:['นิทานอีสัส','ฝั่งดีพาไป ฝั่งร้ายป่วน'], art:'📖', float:'ต้นเจอเสือ!',
-    blurb:'แบ่ง 2 ทีม ฝั่งดีพาตัวเอกไปให้ถึงเป้าหมาย ฝั่งร้ายพิมพ์สร้างปัญหาให้ AI เป็นกรรมการตัดสินว่าสมเหตุสมผลไหม และเล่าผลพร้อมภาพประกอบ',
-    lead:'ต้นเจอเสือ! ต้นจิ้มตาเสือแล้ววิ่ง! …AI ตัดสิน: หนีได้ แต่โดนข่วนแขน สร้างสรรค์ได้เต็มที่ แต่ห้ามขี้โกง!',
-    pills:['😇 ฝั่งดี vs 😈 ฝั่งร้าย','🤖 AI ตัดสิน','🎨 ภาพทุกตา'],
-    how:[['แบ่งทีม รับบท','สุ่มแบ่ง 2 ทีม (หัวหน้าห้องย้ายคนได้) ทีมหนึ่งเป็นฝั่งดี อีกทีมเป็นฝั่งร้าย AI แต่งนิทานให้ มีตัวเอก เป้าหมาย และ 5 ด่าน'],['ผลัดกันพิมพ์','ฝั่งร้ายพิมพ์ปัญหาที่มาขวางจากภายนอก (ห้ามสั่งตัวเอก) → ฝั่งดีพิมพ์ว่าตัวเอกทำอะไร แก้สำเร็จไม่เสียหัวใจ แก้พลาดก็ผ่านด่านแต่เจ็บตัว −1 ในทีมผลัดกันพิมพ์ทีละคน • AI ตัดสินผลเองอย่างสมจริง ถ้าเวอร์เกินหรือขี้โกง AI ไม่รับ ต้องพิมพ์ใหม่'],['ใครชนะ','ฝั่งดีชนะถ้าผ่านครบ 5 ด่าน • ฝั่งร้ายชนะถ้าหัวใจตัวเอกหมด หรือหมดจำนวนตา • ชนะได้คนละ +2 • ตั้งให้สลับบทเล่นเรื่องที่ 2 ได้']] },
   draw: { id:'draw', type:'dr', name:'วาดตามสั่ง', emoji:'🎨', packs:[], item:'ภาพ', unit:'ภาพ', roles:false, min:DR_MIN, max:DR_MAX, h1:['วาดตามสั่ง','วาดมั่ว AI แต่งให้!'], art:'🎨', float:'นี่มันแมวหรือหมา?!',
     blurb:'ทุกคนได้คำคนละคำ วาดโครงร่างแข่งเวลา แล้ว AI จะแต่งภาพให้สวยโดยไม่รู้ว่าคุณวาดอะไร จากนั้นทายกันว่าแต่ละภาพคือคำอะไร!',
     lead:'วาดไม่เก่งก็ไม่เป็นไร AI แต่งให้…แต่ AI ก็เดาเอาเองจากโครงร่าง ภาพแมวอาจกลายเป็นหมาป่าก็ได้!',
     pills:['✏️ วาดโครงร่าง','🤖 AI แต่งภาพ','🤔 ทายคำ'],
     how:[['รับคำ แล้ววาด','ทุกคนได้คำคนละคำ (สุ่มจากหมวดที่หัวหน้าห้องเลือก หมวดละ 100 คำ หรือเปิดโหมดคิดโจทย์เองให้เพื่อนตั้งโจทย์กันเอง) วาดโครงร่างบนกระดานภายในเวลา ห้ามเขียนตัวหนังสือ'],['AI แต่งภาพ','คอมหัวหน้าห้องส่งภาพร่างให้ AI แต่งเป็นภาพสวย AI ไม่รู้คำ ต้องเดาเองจากโครงร่าง แต่ยึดโครงเดิมไว้'],['ทายทีละภาพ','เปิดภาพทีละภาพ ทุกคนเลือกคำตอบจากตัวเลือก • ทายถูก +2 (ทายก่อนเปิดภาพร่าง +1) • คนวาดได้ +1 ต่อคนที่ทายถูก']] },
+  taak: { id:'taak', type:'tk', name:'ตากผ้าเรียงใจ', emoji:'🧺', packs:[], item:'โจทย์', unit:'โจทย์', roles:false, min:TK_MIN, max:TK_MAX, h1:['ตากผ้าเรียงใจ','ห้ามบอกเลข!'], art:'🧺', float:'ไอรอนแมนนี่…เลขเท่าไหร่?',
+    blurb:'เกมร่วมมือแนว ito: ทุกคนมีเลขลับ 1–100 ใบ้เป็นคำตามโจทย์ แล้วช่วยกันแขวนผ้าเรียงจากน้อยไปมากโดยไม่บอกเลข!',
+    lead:'โจทย์คือ “ตัวละครยอดนิยม” คุณได้เลข 99…จะพูดว่าใครดี? คุยกันให้ใจตรงกัน แล้วเรียงผ้าทั้งราวให้ถูก ก่อนพลิกดูเลขพร้อมกัน',
+    pills:['🤝 ชนะแพ้ด้วยกัน','🔢 เลขลับ 1–100','🧵 ผ้าคนละลาย'],
+    how:[['รับเลขลับ เลือกโจทย์','ทุกคนได้ผ้าหน้าตาเหมือนกันคนละผืน ข้างในมีเลข 1–100 ไม่ซ้ำกัน เห็นเฉพาะของตัวเอง • คนเลือกโจทย์ (เวียนกันทุกรอบ) เลือก 1 จาก 2 โจทย์'],['คิดคำให้แรงเท่าเลข','1 = อ่อนสุด 100 = แรงสุด เช่น ตัวละครยอดนิยม เลข 99 อาจพูดว่า “ไอรอนแมน” • คุยกันได้เต็มที่ แต่ห้ามบอกเลข'],['แขวนแล้วเรียง','แขวนผ้าคว่ำเลขบนราว ผ้าของแต่ละคนจะเป็นคนละลาย ทุกคนลากย้ายผ้าของใครก็ได้ • พร้อมครบทุกคนแล้วพลิกเลขทีละผืน เรียงถูกหมดได้ +2']] },
   insider: { id:'insider', type:'ins', name:'Insider', emoji:'🤫', packs:[], item:'คำ', unit:'คำ', roles:true, min:INS_MIN, max:INS_MAX, h1:['Insider','คนรู้คำแฝงตัวอยู่'], art:'🤫', float:'มันกินได้ไหม?',
     blurb:'Master รู้คำและตอบได้แค่ ใช่/ไม่ใช่ ทุกคนช่วยกันถามจนทายคำถูก แต่มี Insider ที่แอบรู้คำแฝงตัวชักนำอยู่!',
     lead:'ช่วยกันถาม Master ให้ทายคำลับออก…แต่คนที่ถามเก่งเกินไป อาจรู้คำมาตั้งแต่แรก',
@@ -175,11 +166,6 @@ const GAMES = {
     lead:'ผลไม้… มะม่วง ทุเรียน มังคุด… เดี๋ยวนะ เหลืออะไรอีก?! ผลัดกันพิมพ์คำในหมวดเดียวกันจนกว่าจะมีคนตัน พิมพ์ผิดนิดหน่อยไม่เป็นไร ระบบจะขึ้นคำที่ใกล้เคียงให้แตะเลือก',
     pills:['📚 33 หมวด','⏱️ พิมพ์แข่งเวลา','💀 ตันแล้วตกรอบ'],
     how:[['สุ่มหมวด','หัวหน้าห้องเลือกหมวดที่จะเล่น และตั้งเวลาต่อตา (5–60 วินาที) เกมสุ่มหมวดมา 1 หมวดต่อรอบ'],['พิมพ์ให้ทัน','ตาของใคร พิมพ์คำในหมวดนั้น ห้ามซ้ำคำที่คนอื่นพิมพ์ไปแล้ว พิมพ์ถูกเกือบหมดจะขึ้นตัวเลือกให้แตะส่ง กันสะกดผิดนิดหน่อย • หมดเวลาหรือยอมแพ้ = ตกรอบทันที'],['โหวตคำใหม่','คำที่ไม่มีในคลัง เพื่อนโหวตว่าอยู่ในหมวดจริงไหม มีคนค้าน = พิมพ์ใหม่ ยอมรับครบทุกคน = ใช้ได้และเพิ่มเข้าคลังให้ทุกห้อง • เหลือคนสุดท้ายชนะ']] },
-  wordchain: { id:'wordchain', type:'wc', name:'ต่อตัวท้าย', emoji:'🔗', packs:[], item:'คำ', unit:'คำ', roles:false, min:WC_MIN, max:WC_MAX, h1:['ต่อตัวท้าย','คำต่อคำ ห้ามตัน'], art:'🔗', float:'แมว → วัด → ดอกไม้…',
-    blurb:'ผลัดกันพิมพ์คำที่ขึ้นต้นด้วยตัวท้ายของคำก่อนหน้า เล่นได้ทั้งไทยและอังกฤษ คิดไม่ทันเสียหัวใจ คนสุดท้ายที่รอดชนะ!',
-    lead:'แมว → วัด → ดอกไม้ → ยักษ์… ต่อด้วยพยัญชนะตัวท้าย (โหมดอังกฤษใช้ตัวอักษรตัวท้าย) ห้ามซ้ำ ห้ามหมดเวลา คำไหนไม่มีในคลัง ให้เพื่อนโหวต ถ้าทุกคนยอมรับ คำนั้นจะถูกเพิ่มเข้าคลังให้ทุกห้องใช้ต่อ',
-    pills:['🇹🇭 ไทย / 🇬🇧 English','⏱️ แข่งกับเวลา','🗳️ โหวตเพิ่มคำใหม่'],
-    how:[['เลือกโหมด','หัวหน้าห้องเลือกภาษาไทยหรืออังกฤษ เวลาต่อตา และจำนวนหัวใจ ก่อนกดเริ่มเกม'],['ต่อคำให้ทัน','ตาของใคร พิมพ์คำที่ขึ้นต้นด้วยตัวท้ายของคำก่อนหน้า (ไทยใช้พยัญชนะตัวท้าย ข้ามสระและตัวการันต์ เช่น ยักษ์ → ก) ตัวที่หาคำยาก เช่น ณ ญ ษ ใช้ตัวเสียงเดียวกัน (น ย ส) แทนได้ ห้ามใช้คำซ้ำ หมดเวลาหรือยอมแพ้เสียหัวใจ 1 ดวง'],['โหวตคำใหม่','คำที่ไม่มีในคลัง เพื่อนโหวตว่าเป็นคำจริงไหม มีคนค้าน = พิมพ์ใหม่ ยอมรับครบทุกคน = ใช้ได้และเพิ่มเข้าคลังให้ทุกห้อง • หัวใจหมดตกรอบ เหลือคนสุดท้ายชนะ']] },
   dig: { id:'dig', type:'dig', name:'ขุดสมบัติป่าช้า', emoji:'⛏️', packs:[], item:'การ์ด', unit:'ใบ', roles:true, min:DIG_MIN, max:DIG_MAX, h1:['ขุดสมบัติ','ป่าช้า'], art:'⛏️', float:'ใครแอบขวางทาง?',
     blurb:'แก๊งนักล่าสมบัติช่วยกันหาทางเดินฝ่าป่าช้าไปหาหลุมสมบัติ แต่ในแก๊งมีตัวป่วนแฝงตัว แอบวางทางตัน ทุบจอบ โค่นต้นไม้ขวาง ให้ไปไม่ถึง!',
     lead:'ในป่าช้าเก่ามีหีบสมบัติฝังอยู่ใต้ 1 ใน 3 หลุม นักขุดต่อทางเดินจากประตูป่าช้าไปให้ถึง ส่วนตัวป่วนต้องเนียนขวางไว้จนการ์ดหมด',
@@ -190,16 +176,6 @@ const GAMES = {
     lead:'ทุกคืนนักลอบฆ่าเลือกเหยื่อ ผู้ตายพูดไม่ได้ ทำได้แค่เลือกภาพ 1 ใบจาก 9 ใบเพื่อใบ้ว่าใครฆ่า…แล้วงูพิษก็ใส่ภาพปลอมปนเข้าไป ภาพไหนจริง ภาพไหนใส่ร้าย?',
     pills:['🗡️ นักลอบฆ่า','🩸 ภาพสุดท้าย','🐍 ภาพปลอม'],
     how:[['กลางคืน','นักลอบฆ่าตกลงกันเลือกเหยื่อ 1 คน • บอดี้การ์ดคุ้มกันได้ 1 คน • กองกลางมีภาพ 9 ใบ'],['ภาพสุดท้าย','ผู้ตายเลือกภาพ 1 ใบที่ใบ้ว่าใครฆ่า (สี นิสัย ชื่อ คำพูด) แล้วนักลอบฆ่าเลือกภาพปลอมปนอีก 2 ใบ • นักสืบกับผู้บงการเห็นว่าใบไหนจริง'],['โหวตไล่','กลางวันคุยแล้วโหวต ต้องได้เสียงเกินครึ่งถึงไล่ออก • ไล่นักลอบฆ่าหมด = คนในบ้านชนะ • นักลอบฆ่าเท่ากับฝ่ายดี = งูพิษชนะ']] },
-  animal: { id:'animal', type:'ani', name:'สัตว์หน้านิ่ง', emoji:'🐷', packs:[], item:'ไพ่', unit:'ใบ', roles:false, min:ANI_MIN, max:ANI_MAX, h1:['สัตว์','หน้านิ่ง'], art:'🐷', float:'นี่คือ…หมูจริง ๆ นะ',
-    blurb:'ส่งไพ่สัตว์คว่ำให้เพื่อนแล้วบอกหน้าตายว่า “นี่คือหมู” เพื่อนต้องเดาว่าจริงหรือโกหก ใครเก็บสัตว์ชนิดเดียวกันครบ 4 ตัวแพ้!',
-    lead:'ไพ่สัตว์ 6 ชนิด หมู ไก่ ควาย ช้าง แมว กบ แจกจนหมดสำรับ ผลัดกันส่งไพ่คว่ำพร้อมบอกว่าเป็นตัวอะไร จะพูดจริงหรือโกหกก็ได้ ขอแค่หน้านิ่ง',
-    pills:['🂠 ส่งไพ่คว่ำ','😐 โกหกหน้าตาย','👀 แอบดูแล้วส่งต่อ'],
-    how:[['ส่งไพ่คว่ำ','ตาคุณ เลือกไพ่ 1 ใบจากมือ ส่งคว่ำให้เพื่อนคนไหนก็ได้ แล้วบอกว่า “นี่คือ…” จะตรงกับไพ่จริงหรือโกหกก็ได้'],['จริงหรือไม่จริง','คนรับตอบ “จริง” หรือ “ไม่จริง” ถ้าตอบถูก คนส่งรับไพ่ไปหงาย ถ้าตอบผิด คนรับเก็บเอง • หรือแอบดูแล้วส่งต่อให้คนที่ยังไม่เห็น (บอกใหม่ได้) คนสุดท้ายต้องตอบ'],['ใครหน้าแตก','คนที่รับไพ่ไปเป็นคนส่งตาถัดไป • มีสัตว์ชนิดเดียวกันหงายครบ 4 ตัว (โหมดเร็ว 3 ตัว) หรือถึงตาส่งแต่ไม่มีไพ่ในมือ = แพ้ คนอื่นได้คนละ 1 แต้ม']] },
-  gold: { id:'gold', type:'gb', name:'ขุดทองหรือตูม', emoji:'💰', packs:[], item:'ห่อ', unit:'ห่อ', roles:false, min:GB_MIN, max:GB_MAX, h1:['ขุดทอง','หรือตูม'], art:'💰', float:'เปิด 4 ห่อ ทองล้วน!',
-    blurb:'นักขุดในเหมืองร้างซ่อนห่อแร่คว่ำไว้ ห่อทองหรือห่อระเบิด ใครกล้าท้าว่าเปิดเจอทองได้กี่ห่อ? เจอระเบิดเมื่อไหร่ ตูม!',
-    lead:'ทุกคนมีห่อทอง 3 ห่อกับห่อระเบิด 1 ห่อ ผลัดกันซ่อนห่อคว่ำ แล้วประมูลท้ากันว่าจะเปิดเจอทองติดกันกี่ห่อ ใครท้าสูงสุดต้องเปิดจริง เปิดของตัวเองก่อน แล้วค่อยเลือกกองเพื่อน',
-    pills:['🎒 ซ่อนห่อ','📣 ท้าเปิด','💥 ตูม!'],
-    how:[['ซ่อนห่อ','ทุกคนมี 4 ห่อ (ทอง 3 ระเบิด 1) • เริ่มรอบ ทุกคนวางห่อคว่ำ 1 ห่อพร้อมกัน • จากนั้นเวียนตา จะวางห่อเพิ่มบนกองตัวเอง หรือเริ่มท้าก็ได้'],['ท้าเปิด','ท้า = บอกว่าจะเปิดเจอทองติดกันกี่ห่อ • คนอื่นเวียนกันสู้ (ท้าสูงกว่า) หรือผ่าน • คนท้าสูงสุดต้องเปิดกองตัวเองทั้งหมดก่อน แล้วเลือกเปิดห่อบนสุดของกองคนอื่น'],['ทองหรือตูม','เปิดทองครบ = ได้ดาว ⭐ ครบ 2 ดาวชนะ • เจอระเบิด = เสียห่อ 1 ห่อแบบสุ่ม (คนอื่นไม่รู้ว่าเสียอะไร) เจ้าของระเบิดเริ่มรอบใหม่ • ห่อหมด = ออกจากเหมือง • เหลือคนสุดท้ายก็ชนะ']] },
   yadong: { id:'yadong', type:'yd', name:'ไพ่เนียนซาลูน', emoji:'🤠', packs:[], item:'ไพ่', unit:'ใบ', roles:false, min:YD_MIN, max:YD_MAX, h1:['ไพ่เนียน','ซาลูน'], art:'🤠', float:'คิง 3 ใบจ้า…เนียน ๆ',
     blurb:'วงไพ่ในซาลูนลุงบิล ลงไพ่คว่ำแล้วบอกว่าเป็นไพ่ประจำวง ใครจับโกหกได้ คนผิดต้องกระดกวิสกี้ลุ้น ยิ่งดื่มยิ่งเสี่ยงฟุบ!',
     lead:'ทุกตาลุงบิลประกาศไพ่ประจำวง แจ๊ค แหม่ม คิง หรือเอซ ลงไพ่คว่ำ 1–3 ใบแล้วบอกหน้าเนียนว่า “ใช่ทั้งหมด” คนถัดไปจะเชื่อ หรือจะตะโกนว่าโกหก?',
@@ -239,26 +215,24 @@ const COPY = {
   boom:{stamp:'ห้ามเปิดมั่ว!',floatSub:'มีปลาทูง้อแมวหรือยัง?',joinH:'ชวนแก๊งมาเปิดกล่อง',howH:'กติกากล่องแมวโมโห'},
   deal:{stamp:'ดีลนี้ต้องปิด!',floatSub:'แบ่งเงินให้ถูกใจทุกคน',joinH:'นัดหุ้นส่วนมาเจรจา',howH:'กติกาห้องประชุม'},
   pics:{stamp:'ห้ามเดามั่ว!',floatSub:'ลงภาพให้เข้ากับคำ',joinH:'ชวนแก๊งมาดูภาพ',howH:'กติกาภาพนี้มีพิรุธ'},
-  gold:{stamp:'ระวังตูม!',floatSub:'ทองหรือระเบิด กล้าเปิดไหม?',joinH:'รวมแก๊งนักขุดเข้าเหมือง',howH:'กติกาขุดทองหรือตูม'},
   yadong:{stamp:'เนียนไว้ก่อน!',floatSub:'จะเชื่อ หรือจะเรียกโกหก?',joinH:'ชวนแก๊งมาตั้งวงซาลูนลุงบิล',howH:'กติกาไพ่เนียนซาลูน'},
   quiz:{stamp:'กดให้ไว!',floatSub:'ถูกและไว = แต้มเยอะ',joinH:'รวมผู้เข้าแข่งขันขึ้นเวที',howH:'กติกาศึกควิซไวไฟ'},
-  animal:{stamp:'ห้ามหลุดยิ้ม!',floatSub:'จริงหรือไม่จริง?',joinH:'ชวนแก๊งมาตั้งวงไพ่สัตว์',howH:'กติกาสัตว์หน้านิ่ง'},
   snake:{stamp:'ระวังงูพิษ!',floatSub:'ภาพจริงมีแค่ใบเดียว',joinH:'เชิญแขกเข้าคฤหาสน์',howH:'กติกาคฤหาสน์งูพิษ'},
   dig:{stamp:'ห้ามขุดมั่ว!',floatSub:'ต่อทางเดินฝ่าป่าช้าไปหาสมบัติ',joinH:'รวมแก๊งล่าสมบัติป่าช้า',howH:'กติกาขุดสมบัติป่าช้า'},
   kwai:{stamp:'ห้ามตัน!',floatSub:'พิมพ์คำในหมวดให้ทันเวลา',joinH:'รวมแก๊งมาแข่งพิมพ์',howH:'กติกาคำไว'},
-  wordchain:{stamp:'ห้ามตัน!',floatSub:'ต่อด้วยตัวท้ายให้ทันเวลา',joinH:'รวมแก๊งมาต่อคำ',howH:'กติกาต่อตัวท้าย'},
-  tale:{stamp:'เล่าเลย!',floatSub:'ฝั่งดีพาไป ฝั่งร้ายป่วน',joinH:'รวมทีม แต่งนิทาน',howH:'กติกา นิทานอีสัส'},
   draw:{stamp:'วาดเลย!',floatSub:'วาดโครง AI แต่ง เพื่อนทาย',joinH:'รวมแก๊งนักวาด',howH:'กติกา วาดตามสั่ง'},
+  taak:{stamp:'ห้ามบอกเลข!',floatSub:'พูดเป็นคำ ให้เพื่อนเดาระดับ',joinH:'ชวนแก๊งมาตากผ้า',howH:'กติกาตากผ้าเรียงใจ'},
   insider:{stamp:'อย่ารู้มากเกินไป!',floatSub:'ถามได้ ตอบแค่ ใช่ / ไม่ใช่',joinH:'รวมแก๊ง หาคนรู้มาก',howH:'กติกา Insider'},
   clue:{stamp:'ห้ามใบ้เกิน!',floatSub:'คำเดียว โยงให้ได้หลายใบ',joinH:'รวมแก๊ง แบ่งทีมแดง–ฟ้า',howH:'กติกาแก๊งใบ้คำ'},
   checkpoint:{stamp:'หยุดตรวจ!',floatSub:'หมูปิ้งล้วน ๆ ครับจ่า',joinH:'รวมแก๊งซิ่งผ่านด่าน',howH:'กติกาหน้าด่าน'},
   tam:{stamp:'ไม่ไว้หน้าใคร!',floatSub:'ซ้อนบวกได้ไม่จำกัด',joinH:'เรียกแก๊งมาล้อมวงไพ่',howH:'กติกาสี่สีป่วน'},
-  curse:{stamp:'ปอปอยู่ในหมู่บ้าน!',floatSub:'ซุบซิบให้ถึง 7 แต้ม',joinH:'ตีกลองเรียกชาวบ้านมาศาลา',howH:'กฎบ้านนาดง'},
   pokdeng:{stamp:'ป๊อก!',floatSub:'บีบไพ่ลุ้นเด้ง',joinH:'ล้อมวงป๊อกเด้ง',howH:'กติกาป๊อกเด้ง'},
   poker:{stamp:'All-in!',floatSub:'หน้านิ่งไว้ อย่าให้ใครอ่านออก',joinH:'เปิดโต๊ะโป๊กเกอร์',howH:'กติกาโป๊กเกอร์'},
 };
 Object.keys(COPY).forEach(k=>Object.assign(GAMES[k],COPY[k]));
 const pickHost = list => { const on = list.filter(p => p.online !== false); return ([...(on.length ? on : list)].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0))[0] || {}).id || null; };
+// ห้องเก่าที่ยังค้างอยู่กับเกมที่ถูกเอาออกแล้ว → กลับห้องรอของเกมที่ยังมี (ไม่งั้นข้อมูลรอบเก่าทำให้หน้าเว็บพัง)
+const goneGame = () => ({ game: 'spyfall', packs: DEFAULT_PACKS, off: null, status: 'lobby', round: null, votes: null, ready: null, spyGuess: null, result: null });
 const HEAD_NORM = s => String(s||'').toLowerCase().replace(/[\s\-.'’]/g,'');
 // กติกาคะแนนต่อรอบ
 const SCORE = { teamWin: 1, rightVote: 1, spyEscape: 2, spyGuess: 2 };
@@ -320,7 +294,6 @@ function App() {
   const [showCat,setShowCat]=useState(true);
   const [exOpts,setExOpts]=useState({mole:false});
   const [wfOpts,setWfOpts]=useState({hunter:true,reveal:true,cupid:true,fool:true,shush:true,medium:true,barista:true,lycan:true,dwolf:true,halfwolf:true,swolf:true,showRoles:true,nightSec:60,daySec:180});
-  const [csOpts,setCsOpts]=useState({ritual:true});
   function setGame(g){setGameState(g);try{history.replaceState(null,'',g?'#'+g:location.pathname+location.search)}catch{}}
   useEffect(()=>{const f=()=>{const h=location.hash.slice(1);setGameState(GAMES[h]&&!GAMES[h].soon?h:null)};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
   const [newBuild,setNewBuild]=useState(false);
@@ -335,7 +308,7 @@ function App() {
   useEffect(()=>{if(!db)return;let t=null,seen=false;const unsub=onValue(ref(db,'.info/connected'),s=>{clearTimeout(t);if(s.val()===true){seen=true;setNetDown(false)}else t=setTimeout(()=>setNetDown(true),seen?2000:8000)});return()=>{clearTimeout(t);unsub()}},[]);
   useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),500);return()=>clearInterval(t)},[]);
   useEffect(()=>{if(!db)return;return onValue(ref(db,'.info/serverTimeOffset'),s=>setSkew(s.val()||0))},[]);
-  useEffect(()=>{if(!db||!roomCode)return; const code=roomCode;liveCode.current=code; const unsub=onValue(ref(db,`rooms/${code}`),s=>{if(liveCode.current!==code)return;const v=s.val();if(v&&v.players?.[myId]){setRoom(v);setScreen('room')}else{if(v)msg('คุณไม่ได้อยู่ในห้องนี้แล้ว');else if(roomCode)msg('ห้องนี้ถูกปิดแล้ว');setRoom(null);setRoomCode('');setScreen('home')}});return()=>unsub();},[roomCode]);
+  useEffect(()=>{if(!db||!roomCode)return; const code=roomCode;liveCode.current=code; const unsub=onValue(ref(db,`rooms/${code}`),s=>{if(liveCode.current!==code)return;const v=s.val();if(v&&v.players?.[myId]){if(v.game&&!GAMES[v.game]){if(v.hostId===myId)update(ref(db,`rooms/${code}`),goneGame()).catch(()=>{});msg('เกมของห้องนี้ถูกเอาออกจากเว็บแล้ว — เปลี่ยนเป็น Spyfall ให้ก่อน');setRoom({...v,...goneGame()});setScreen('room');return}setRoom(v);setScreen('room')}else{if(v)msg('คุณไม่ได้อยู่ในห้องนี้แล้ว');else if(roomCode)msg('ห้องนี้ถูกปิดแล้ว');setRoom(null);setRoomCode('');setScreen('home')}});return()=>unsub();},[roomCode]);
   const players=room?.players ? Object.values(room.players).filter(p=>p&&p.id&&p.name) : [];
   const gid=room?(room.game||'spyfall'):(game||'spyfall');const G=GAMES[gid]||GAMES.spyfall;const I=G.item,U=G.unit;
   // อันดับแก๊ง: แต้มของเราในห้องเพิ่มขึ้นตอนจบรอบ = ชนะ (แต่ละเครื่องบันทึกเฉพาะตัวเอง)
@@ -437,7 +410,7 @@ function App() {
     const cap=GAMES[data.game]?.max||12;if(Object.keys(data.players||{}).length>=cap && !data.players?.[pid]){msg(`ห้องเต็มแล้ว (สูงสุด ${cap} คน)`);return}
     const a1=freeAv(Object.values(data.players||{}),myAv??data.players?.[pid]?.av,pid);if(myAv==null)saveAv(a1);
     await update(ref(db,`rooms/${code}/players/${pid}`),{id:pid,name:n,joinedAt:data.players?.[pid]?.joinedAt||Date.now(),v:APP_VERSION,av:a1,look:myLook,online:true});update(ref(db,`rooms/${code}`),{active:serverTimestamp()}).catch(()=>{});if(myAv!=null&&a1!==myAv){saveAv(a1);msg(`สีตัวที่คุณใช้มีคนใช้แล้ว ได้สี${BODY_COLORS[a1].n}แทน (แตะตัวละครเพื่อเปลี่ยน)`)}
-    if(pid!==myId){setMyId(pid);sessionStorage.setItem('sf-player',pid);msg('กลับเข้าที่นั่งเดิมของคุณแล้ว 👋')}localStorage.setItem('sf-name',n);setGame(data.game||'spyfall');try{if(location.search)history.replaceState(null,'',location.pathname+location.hash)}catch{}setRoomCode(code);setScreen('room');sfx(sound,'join');
+    if(pid!==myId){setMyId(pid);sessionStorage.setItem('sf-player',pid);msg('กลับเข้าที่นั่งเดิมของคุณแล้ว 👋')}localStorage.setItem('sf-name',n);setGame(GAMES[data.game]?data.game:'spyfall');try{if(location.search)history.replaceState(null,'',location.pathname+location.hash)}catch{}setRoomCode(code);setScreen('room');sfx(sound,'join');
   }
   async function startGame(){
     if(!isHost||players.length<G.min){msg(`ต้องมีผู้เล่นอย่างน้อย ${G.min} คน`);return}if(outdated.length){msg('ยังมีคนใช้เวอร์ชันเก่า ให้รีเฟรชก่อน');return}
@@ -455,13 +428,9 @@ function App() {
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist(ids.filter(id=>rd.roles[id]==='killer')),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='dig'){const rd=makeDigRound(ids,room.settings?.dig||{},(room.round?.number||0)+1,Date.now()+skew,hist);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist(ids.filter(id=>rd.roles[id]==='sab')),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
-    if(G.type==='gb'){const rd=makeGbRound(ids,room.settings?.gb||{},(room.round?.number||0)+1,Date.now()+skew,hist);
-      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='yd'){const rd=makeYdRound(ids,{...(room.settings?.yd||{}),tmT},(room.round?.number||0)+1,Date.now()+skew,hist);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='qz'){const rd=makeQzRound(ids,{...(room.settings?.qz||{}),tmT},(room.round?.number||0)+1,Date.now()+skew,room.qzUsed||[]);
-      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
-    if(G.type==='ani'){const rd=makeAniRound(ids,{...(room.settings?.ani||{}),tmT},(room.round?.number||0)+1,Date.now()+skew,hist);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='pd'){const rd=makePdRound(ids,{...(room.settings?.pd||{}),...(room.settings?.cards||{}),host:room.hostId},(room.round?.number||0)+1,Date.now()+skew,room.bank?.cards);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null,'settings/cards/per':null});sfx(sound,'start');return}
@@ -469,11 +438,9 @@ function App() {
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null,'settings/cards/per':null});sfx(sound,'start');return}
     if(G.type==='kw'){const rd=makeKwRound(ids,room.settings?.kw||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
-    if(G.type==='wc'){const rd=makeWcRound(ids,room.settings?.wc||{},(room.round?.number||0)+1,Date.now()+skew);
-      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
-    if(G.type==='tale'){clearPics(db,roomCode);const rd=makeTaleRound(ids,room.settings?.tale||{},(room.round?.number||0)+1,Date.now()+skew);
-      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='dr'){clearPics(db,roomCode);const rd=makeDrRound(ids,room.settings?.dr||{},(room.round?.number||0)+1,Date.now()+skew);
+      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
+    if(G.type==='tk'){const rd=makeTkRound(ids,room.settings?.tk||{},(room.round?.number||0)+1,Date.now()+skew,room.tkMem);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='ins'){const rd=makeInsRound(ids,room.settings?.ins||{},(room.round?.number||0)+1,Date.now()+skew,hist,room.round?.kind==='ins'?room.round.master:null);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([rd.insider]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
@@ -487,8 +454,6 @@ function App() {
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='boom'){const rd=makeBoomRound(ids,{},(room.round?.number||0)+1);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
-    if(G.type==='curse'){const rd=makeCurseRound(ids,{...csOpts,hist},(room.round?.number||0)+1);
-      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist(ids.filter(id=>(rd.fate[id]||[]).some(c=>c.t==='dark'))),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='cake'){const rd=makeCakeRound(ids,{...ckOpts,hist},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([rd.thief]),votes:null,ready:null,spyGuess:null,result:null});
       return}
@@ -591,10 +556,9 @@ function App() {
   const snakeNight=wr?.kind==='snake'&&room?.status==='playing'&&['night','fake'].includes(wr.phase);const iAmSnake=snakeNight&&wr.roles?.[myId]==='killer'&&!!wr.alive?.[myId];
   // เค้กหายไปไหน กลางคืน: คุยได้เฉพาะคนที่ตื่นตีเดียวกัน
   const cakeNight=wr?.kind==='cake'&&room?.status==='playing'&&wr.phase==='night';const ch=cakeNight?hourAt(wr,srvNow):0;const myWake=cakeNight&&ch>=1&&ch<=HOURS&&wr.dice?.[myId]===ch;
-  const curseNight=wr?.kind==='curse'&&room?.status==='playing'&&wr.phase==='night';const darkOf=id=>!!wr?.alive?.[id]&&(wr?.fate?.[id]||[]).some(c=>c.t==='dark'&&!c.open);const iAmDark=curseNight&&darkOf(myId);
   const wolfMuted=wr?.kind==='wolf'&&room?.status==='playing'&&wr.phase==='day'&&(wr.mute===myId||wr.coffeeMute===myId)&&!!wr.alive?.[myId];
   // เกมจับคนร้าย: คนที่ตาย/ถูกโหวตออกแล้วพูดไม่ได้ (ไมค์ปิด) แต่ยังได้ยินทุกคน — กันใบ้คนที่ยังเล่นอยู่
-  const deadMuted=!!wr&&['wolf','curse','snake','uc'].includes(wr.kind)&&room?.status==='playing'&&!!wr.alive&&!!room?.players?.[myId]&&!wr.alive[myId];
+  const deadMuted=!!wr&&['wolf','snake','uc'].includes(wr.kind)&&room?.status==='playing'&&!!wr.alive&&!!room?.players?.[myId]&&!wr.alive[myId];
   // ผู้เชื่อมจิต (แวร์วูฟ): กลางคืนผู้เชื่อมจิตที่ยังมีชีวิตได้ยิน/คุยกับคนตายทางเสียง • คนตายพูดได้ แต่คนเป็นคนอื่นไม่ได้ยิน
   const medNight=wolfNight&&Object.keys(wr.roles||{}).some(id=>wr.roles[id]==='medium'&&wr.alive?.[id]&&room?.players?.[id]);
   const iAmMedium=medNight&&wr.roles?.[myId]==='medium'&&!!wr.alive?.[myId];
@@ -603,7 +567,7 @@ function App() {
   const iAmBarista=wolfNight&&wr.coffee?.by===myId&&wr.coffee.night===wr.day&&!!wr.alive?.[myId];
   const voiceGate=iAmBarista?{canTalk:false,hear:Object.keys(wr.roles||{}).filter(id=>['wolf','dwolf','twolf','swolf'].includes(wr.roles[id])&&wr.alive?.[id]),label:'☕ ตาค้าง — แอบได้ยินหมาป่าคุยกัน (มันไม่ได้ยินคุณ)'}:iAmMedium?{canTalk:true,hear:deadIds,label:deadIds.length?'🕯️ เข้าทรง — ได้ยินกันเฉพาะวิญญาณคนตาย (คนเป็นไม่ได้ยินคุณ)':'🕯️ เข้าทรง — ยังไม่มีวิญญาณ… ไมค์เปิดไว้ แต่ยังไม่มีใครได้ยินคุณ'}
     :deadMuted&&medNight?{canTalk:true,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'🕯️ กลางคืน — พูดได้! ผู้เชื่อมจิตได้ยินคุณ (คนเป็นคนอื่นไม่ได้ยิน)'}
-    :deadMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'💀 คุณตายแล้ว — ไมค์ปิด ฟังได้อย่างเดียว ห้ามใบ้นะ'}:wolfMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'🤐 วันนี้คุณพูดไม่ได้ — ไมค์ปิด แต่ยังได้ยินทุกคน'}:cakeNight?{canTalk:myWake,hear:myWake?Object.keys(wr.dice||{}).filter(id=>id!==myId&&wr.dice[id]===ch):[],label:myWake?`⏰ ตี ${ch} — คุยได้เฉพาะคนที่ตื่นตอนนี้`:'🌙 กลางคืน — ไมค์ปิด คุณหลับอยู่'}:wolfNight?{canTalk:iAmWolf,hear:iAmWolf?Object.keys(wr.roles||{}).filter(id=>id!==myId&&['wolf','dwolf','twolf','swolf'].includes(wr.roles[id])&&wr.alive?.[id]):[],label:iAmWolf?'🌙 กลางคืน — ได้ยินกันเฉพาะหมาป่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิดอัตโนมัติ ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:snakeNight?{canTalk:iAmSnake,hear:iAmSnake?Object.keys(wr.roles||{}).filter(id=>id!==myId&&wr.roles[id]==='killer'&&wr.alive?.[id]):[],label:iAmSnake?'🌙 กลางคืน — ได้ยินกันเฉพาะนักลอบฆ่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:curseNight?{canTalk:iAmDark,hear:iAmDark?Object.keys(wr.fate||{}).filter(id=>id!==myId&&darkOf(id)):[],label:iAmDark?'🌑 คืนเดือนดับ — ได้ยินกันเฉพาะผีปอป (คนอื่นไม่ได้ยินคุณ)':'🌑 คืนเดือนดับ — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:null;
+    :deadMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'💀 คุณตายแล้ว — ไมค์ปิด ฟังได้อย่างเดียว ห้ามใบ้นะ'}:wolfMuted?{canTalk:false,hear:players.map(p=>p.id).filter(id=>id!==myId),label:'🤐 วันนี้คุณพูดไม่ได้ — ไมค์ปิด แต่ยังได้ยินทุกคน'}:cakeNight?{canTalk:myWake,hear:myWake?Object.keys(wr.dice||{}).filter(id=>id!==myId&&wr.dice[id]===ch):[],label:myWake?`⏰ ตี ${ch} — คุยได้เฉพาะคนที่ตื่นตอนนี้`:'🌙 กลางคืน — ไมค์ปิด คุณหลับอยู่'}:wolfNight?{canTalk:iAmWolf,hear:iAmWolf?Object.keys(wr.roles||{}).filter(id=>id!==myId&&['wolf','dwolf','twolf','swolf'].includes(wr.roles[id])&&wr.alive?.[id]):[],label:iAmWolf?'🌙 กลางคืน — ได้ยินกันเฉพาะหมาป่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิดอัตโนมัติ ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:snakeNight?{canTalk:iAmSnake,hear:iAmSnake?Object.keys(wr.roles||{}).filter(id=>id!==myId&&wr.roles[id]==='killer'&&wr.alive?.[id]):[],label:iAmSnake?'🌙 กลางคืน — ได้ยินกันเฉพาะนักลอบฆ่า (คนอื่นไม่ได้ยินคุณ)':'🌙 กลางคืน — ไมค์ปิด ทุกคนหลับ… จะได้ยินกันอีกทีตอนเช้า'}:null;
   const nameOf=id=>players.find(p=>p.id===id)?.name||'ผู้เล่นที่ออกไปแล้ว';
   const readyCount=players.filter(p=>room?.ready?.[p.id]).length;
   const allReady=room?.status==='voting'&&players.length>0&&readyCount===players.length;
@@ -633,7 +597,7 @@ function App() {
     {avOpen&&<CharEditor color={room?av.idxOf(myId):myAv} look={myLook} takenBy={room?Object.fromEntries(players.filter(p=>p.id!==myId).map(p=>[av.idxOf(p.id),p.name])):{}} onSave={saveChar} onClose={()=>setAvOpen(false)}/>}
     {screen==='room'&&room&&<>
       <div className="rx-layer" aria-hidden="true">{floats.map(f=><div key={f.id} className="rx" style={{left:f.x+'%'}}><b>{f.e}</b><span><Avatar id={f.by} av={av} size={22}/>{nameOf(f.by)}</span></div>)}</div>
-      {cakeNight||wolfNight||curseNight||snakeNight?<div className="rx-bar off">🤫 กลางคืน — ปิดอีโมจิไว้ (กันรู้ว่าใครตื่นอยู่)</div>
+      {cakeNight||wolfNight||snakeNight?<div className="rx-bar off">🤫 กลางคืน — ปิดอีโมจิไว้ (กันรู้ว่าใครตื่นอยู่)</div>
         :<div className="rx-bar" role="toolbar" aria-label="ส่งอีโมจิ">{['😂','😱','🤨','🤔','👀','😡','👏','💀','🔥','🙏'].map(e=><button key={e} type="button" onClick={()=>react(e)} aria-label={'ส่ง '+e}>{e}</button>)}</div>}
     </>}
     {verdict&&<div className={'verdict '+(verdict.right?'right':'wrong')} onClick={()=>setVerdict(null)} key={verdict.key}><div className="verdict-box"><div className="verdict-emoji">{verdict.right?'🧠':'🤡'}</div><div className="verdict-text">{verdict.right?'ฉลาดจริงๆเลยไอโง่':'มึงนี่โง่จริงๆเลยนะ'}</div><small>{verdict.right?'โหวตถูกตัวสายลับ':'โหวตผิดคน'} • แตะเพื่อปิด</small></div></div>}
@@ -678,7 +642,7 @@ function App() {
     </main>}
     {screen==='room'&&room&&<main className={'room-page'+(room.status!=='lobby'?' in-game':'')}>
       <div className="room-heading"><div className="room-art"><SceneArt id={G.id}/></div><div><span className="eyebrow">{G.emoji} {G.name} • ห้องเล่นส่วนตัว</span><h1>ห้อง <span className="room-code">{roomCode}</span> <button className="icon-btn" onClick={copy}><Copy size={17}/></button></h1><p>ส่งรหัสนี้ให้เพื่อน หรือกดส่งลิงก์ชวนได้เลย</p><button className="invite" onClick={invite}>📤 ชวนเพื่อน</button></div><button className="secondary" onClick={leaveRoom} aria-label="ออกจากห้อง" title="ออกจากห้อง"><LogOut size={16}/><span className="leave-text">ออกจากห้อง</span></button></div>
-      <div className={'room-grid'+(room.status!=='lobby'?' playing':'')+(!G.type&&(room.status==='playing'||room.status==='voting')&&room.round?' has-board':'')}><section className="panel players-panel"><div className="panel-title"><h2><Users size={20}/> แก๊งนี้มีใครบ้าง</h2><span>{players.length}/{G.max||12}</span></div>{players.map((p,i)=><div className="player-row" key={p.id}>{p.id===myId?<button type="button" className="av-edit" onClick={openDress} title="แต่งตัวละคร" aria-label="แต่งตัวละคร"><Avatar id={p.id} av={av} size={40} dead={['wolf','boom','curse'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]}/><i>✏️</i></button>:<Avatar id={p.id} av={av} size={40} dead={['wolf','boom','curse'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]}/>}<div><b>{p.name} {p.id===myId&&'(คุณ)'}</b><small>{p.id===room.hostId?'👑 หัวหน้าห้อง':'ผู้เล่น'}{p.id===myId?' • แตะตัวละครเพื่อแต่งตัว':''}{['wolf','boom','curse'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]?(room.round.kind==='boom'?' • 💥 ตกรอบ':' • 💀 ตายแล้ว'):''}{p.online===false?<span className="off-tag"> • 📴 หลุด</span>:''}</small></div><span className="score-chip">{scores[p.id]||0} แต้ม</span>{p.v!==APP_VERSION&&<span className="old-tag">เวอร์ชันเก่า</span>}{p.id===room.hostId&&<span className="host-tag">HOST</span>}{isHost&&p.id!==myId&&<button type="button" className="kick-btn" onClick={()=>kickPlayer(p)} title={"เตะ "+p.name+" ออก"} aria-label={"เตะ "+p.name+" ออก"}>✕</button>}</div>)}{players.length<G.min&&<p className="hint">รอเพื่อนอีก {G.min-players.length} คน… เกมเริ่มได้เมื่อครบ {G.min} คน</p>}<VoicePanel key={roomCode} db={db} roomCode={roomCode} myId={myId} nameOf={nameOf} msg={msg} gate={voiceGate}/></section>
+      <div className={'room-grid'+(room.status!=='lobby'?' playing':'')+(!G.type&&(room.status==='playing'||room.status==='voting')&&room.round?' has-board':'')}><section className="panel players-panel"><div className="panel-title"><h2><Users size={20}/> แก๊งนี้มีใครบ้าง</h2><span>{players.length}/{G.max||12}</span></div>{players.map((p,i)=><div className="player-row" key={p.id}>{p.id===myId?<button type="button" className="av-edit" onClick={openDress} title="แต่งตัวละคร" aria-label="แต่งตัวละคร"><Avatar id={p.id} av={av} size={40} dead={['wolf','boom'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]}/><i>✏️</i></button>:<Avatar id={p.id} av={av} size={40} dead={['wolf','boom'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]}/>}<div><b>{p.name} {p.id===myId&&'(คุณ)'}</b><small>{p.id===room.hostId?'👑 หัวหน้าห้อง':'ผู้เล่น'}{p.id===myId?' • แตะตัวละครเพื่อแต่งตัว':''}{['wolf','boom'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]?(room.round.kind==='boom'?' • 💥 ตกรอบ':' • 💀 ตายแล้ว'):''}{p.online===false?<span className="off-tag"> • 📴 หลุด</span>:''}</small></div><span className="score-chip">{scores[p.id]||0} แต้ม</span>{p.v!==APP_VERSION&&<span className="old-tag">เวอร์ชันเก่า</span>}{p.id===room.hostId&&<span className="host-tag">HOST</span>}{isHost&&p.id!==myId&&<button type="button" className="kick-btn" onClick={()=>kickPlayer(p)} title={"เตะ "+p.name+" ออก"} aria-label={"เตะ "+p.name+" ออก"}>✕</button>}</div>)}{players.length<G.min&&<p className="hint">รอเพื่อนอีก {G.min-players.length} คน… เกมเริ่มได้เมื่อครบ {G.min} คน</p>}<VoicePanel key={roomCode} db={db} roomCode={roomCode} myId={myId} nameOf={nameOf} msg={msg} gate={voiceGate}/></section>
       <section className="panel game-panel">{room.status==='lobby'&&<LobbyStage gid={G.id} ids={players.map(p=>p.id)} av={av} Cake={CakeStage}/>}{room.status==='lobby'&&G.type==='head'&&<><span className="eyebrow">พร้อมยัง?</span><h2>ตั้งวงก่อน แล้วค่อยเดาคำบนหัว</h2><label>⏱️ เวลาต่อตา {isHost?'(หัวหน้าห้องตั้ง)':'(หัวหน้าห้องเป็นคนตั้ง)'}</label><select value={room.settings?.headSec??60} disabled={!isHost} onChange={e=>update(ref(db,`rooms/${roomCode}/settings`),{headSec:+e.target.value})}><option value={30}>30 วินาที</option><option value={45}>45 วินาที</option><option value={60}>1 นาที</option><option value={90}>1 นาที 30 วินาที</option><option value={120}>2 นาที</option><option value={0}>ไม่จับเวลา</option></select><p className="hint">ตอนเริ่ม ระบบจะสุ่ม 1 หมวดจากที่ติ๊กไว้ แล้วแจกคำให้ทุกคนคนละคำ (เล่นได้ 2–12 คน){(room.settings?.headSec??60)>0?' • หมดเวลาแล้วข้ามตาให้อัตโนมัติ':''}</p><div className="score-rules"><b>🏅 คะแนน</b><span>ทายถูกอันดับ 1 ได้ (จำนวนคน − 1) แต้ม อันดับถัดไปลดลงทีละ 1</span><span>ยังทายไม่ได้ตอนจบเกม = 0 แต้ม</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>{outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}{isHost?<button className="primary wide" disabled={players.length<G.min||outdated.length>0} onClick={startGame}>🎲 เริ่มเกมเลย ({players.length} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่เด้อ</div>}</>}
       {room.status==='lobby'&&!G.type&&<><span className="eyebrow">พร้อมยัง?</span><h2>ตั้งวงก่อน เดี๋ยวค่อยโป๊ะ</h2>{G.id==='spy'&&<><label>🎙️ เวลาใบ้คำต่อคน {isHost?'(หัวหน้าห้องตั้ง)':'(หัวหน้าห้องเป็นคนตั้ง)'}</label><select value={room.settings?.clueSec??0} disabled={!isHost} onChange={e=>update(ref(db,`rooms/${roomCode}/settings`),{clueSec:+e.target.value})}><option value={0}>ไม่จับเวลา (กดข้ามเอง)</option><option value={15}>15 วินาที</option><option value={20}>20 วินาที</option><option value={30}>30 วินาที</option><option value={45}>45 วินาที</option><option value={60}>1 นาที</option></select></>}<label>เวลาต่อรอบ</label><select value={duration} onChange={e=>setDuration(+e.target.value)}><option value={3}>3 นาที</option><option value={5}>5 นาที</option><option value={8}>8 นาที</option><option value={10}>10 นาที</option></select><p className="hint">หัวหน้าห้องเป็นคนเริ่มเกมและเพิ่มชุด{I} • หมดเวลาแล้วจะเข้าหน้าโหวตอัตโนมัติ</p><div className="score-rules"><b>🏅 กติกาคะแนน</b><span>จับสายลับได้: ชาวบ้านทุกคน +{SCORE.teamWin}</span><span>โหวตถูกตัวสายลับ: +{SCORE.rightVote}</span><span>สายลับรอด: +{SCORE.spyEscape} • เดา{I}ถูก: +{SCORE.spyGuess}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>{!G.roles&&<label className="cat-toggle"><input type="checkbox" className="tick" checked={showCat} disabled={!isHost} onChange={e=>setShowCat(e.target.checked)}/> บอกหมวดหมู่ให้ทุกคนรู้ (สายลับเดาง่ายขึ้น)</label>}{outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}{isHost?<button className="primary wide" disabled={players.length<3||outdated.length>0} onClick={startGame}>🎲 เริ่มเกมเลย ({players.length} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่เด้อ</div>}</>}
       {active&&!G.type&&room.round&&(()=>{const spy=role?.type==='spy';const low=secondsLeft<=30;return <>
@@ -799,14 +763,6 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🖼️ แจกภาพ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='pic'&&room.status!=='lobby'&&room.round?.kind==='pic'&&<PicGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
-      {G.type==='tale'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=TALE_MIN&&n<=TALE_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>เปิดนิทาน ป่วนกันเลย!</h2>
-        <p className="hint">เล่นได้ {TALE_MIN}–{TALE_MAX} คน (2 ทีม) • หัวหน้าห้องเปิด ComfyUI ไว้จะมีภาพประกอบทุกตา • เปิดห้องเสียงไว้ช่วยทีมคิดกันสนุกกว่า</p>
-        {n>TALE_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {TALE_MAX} คน — ตอนนี้มี {n} คน</div>}
-        <TaleLobby db={db} roomCode={roomCode} room={room} isHost={isHost} sound={sound} players={players} av={av} nameOf={nameOf}/>
-        <div className="score-rules"><b>🏅 คะแนน</b><span>ทีมที่ชนะแต่ละเรื่องได้คนละ +{TALE_SCORE.win}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
-        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
-        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>📖 เริ่มเล่านิทาน ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
-      {G.type==='tale'&&room.status!=='lobby'&&room.round?.kind==='tale'&&<TaleGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='dr'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=DR_MIN&&n<=DR_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>หยิบดินสอ วาดกันเลย!</h2>
         <p className="hint">เล่นได้ {DR_MIN}–{DR_MAX} คน • หัวหน้าห้องต้องเปิด ComfyUI ในคอมไว้ ให้ AI แต่งภาพ • ใช้เมาส์วาดบนคอมสะดวกสุด</p>
         {n>DR_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {DR_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -815,6 +771,14 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🎨 แจกคำ เริ่มวาด ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='dr'&&room.status!=='lobby'&&room.round?.kind==='dr'&&<DrGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
+      {G.type==='tk'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=TK_MIN&&n<=TK_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>แดดกำลังดี มาตากผ้ากัน!</h2>
+        <p className="hint">เล่นได้ {TK_MIN}–{TK_MAX} คน • ทุกคนอยู่ทีมเดียวกัน • เปิดห้องเสียงไว้คุยกันตอนเรียง</p>
+        {n>TK_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {TK_MAX} คน — ตอนนี้มี {n} คน</div>}
+        <TkLobby db={db} roomCode={roomCode} room={room} isHost={isHost} n={n}/>
+        <div className="score-rules"><b>🏅 คะแนน (ได้เท่ากันทุกคน)</b><span>เรียงถูกทุกผืน +{TK_SCORE.perfect} • ผิดแค่ผืนเดียว +{TK_SCORE.near} (ต้องมีผ้า 5 ผืนขึ้นไป)</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
+        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
+        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🧺 แจกผ้า ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
+      {G.type==='tk'&&room.status!=='lobby'&&room.round?.kind==='tk'&&<TkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='ins'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=INS_MIN&&n<=INS_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครรู้มากเกินไป?</h2>
         <p className="hint">เล่นได้ {INS_MIN}–{INS_MAX} คน • 👑 Master 1 • 🤫 Insider 1 • ที่เหลือ 🙂 Commons • เปิดห้องเสียงไว้ถามตอบกัน</p>
         {n>INS_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {INS_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -831,14 +795,6 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>⚡ สุ่มหมวด เริ่มเลย ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='kw'&&room.status!=='lobby'&&room.round?.kind==='kw'&&<KwGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
-      {G.type==='wc'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=WC_MIN&&n<=WC_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครจะตันก่อน?</h2>
-        <p className="hint">เล่นได้ {WC_MIN}–{WC_MAX} คน • ผลัดกันต่อคำ • หัวใจหมดตกรอบ</p>
-        {n>WC_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {WC_MAX} คน — ตอนนี้มี {n} คน</div>}
-        <WcLobby db={db} roomCode={roomCode} room={room} isHost={isHost} sound={sound}/>
-        <div className="score-rules"><b>🏅 คะแนน</b><span>คนสุดท้ายที่รอด +{WC_SCORE.win} • อันดับ 2 +{WC_SCORE.second} (3 คนขึ้นไป)</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
-        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
-        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🔗 เริ่มต่อคำ {WC_LANGS[room.settings?.wc?.lang==='en'?'en':'th'].e} ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
-      {G.type==='wc'&&room.status!=='lobby'&&room.round?.kind==='wc'&&<WcGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='qz'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=QZ_MIN&&n<=QZ_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครไวที่สุดบนเวที?</h2>
         <p className="hint">เล่นได้ {QZ_MIN}–{QZ_MAX} คน • ทุกคนตอบพร้อมกันจากเครื่องตัวเอง • ตอบถูก 500–1,000 แต้ม ยิ่งไวยิ่งได้มาก</p>
         {n>QZ_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {QZ_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -847,22 +803,6 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>⚡ เริ่มศึกควิซ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='qz'&&room.status!=='lobby'&&room.round?.kind==='qz'&&<QzGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
-      {G.type==='ani'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=ANI_MIN&&n<=ANI_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครหน้านิ่งที่สุด?</h2>
-        <p className="hint">เล่นได้ {ANI_MIN}–{ANI_MAX} คน • ไพ่ 6 ชนิด ชนิดละ 9 ใบ แจกจนหมด (เศษวางไว้ข้าง ๆ) • เปิดห้องเสียงไว้ ตีหน้านิ่งกัน</p>
-        {n>ANI_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {ANI_MAX} คน — ตอนนี้มี {n} คน</div>}
-        <AniLobby db={db} roomCode={roomCode} room={room} isHost={isHost} sound={sound}/>
-        <div className="score-rules"><b>🏅 คะแนน</b><span>จบเกม: ทุกคนที่ไม่แพ้ได้คนละ +{ANI_SCORE}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
-        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
-        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🐷 แจกไพ่สัตว์ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
-      {G.type==='ani'&&room.status!=='lobby'&&room.round?.kind==='ani'&&<AniGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
-      {G.type==='gb'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=GB_MIN&&n<=GB_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ทองหรือระเบิด กล้าเปิดไหม?</h2>
-        <p className="hint">เล่นได้ {GB_MIN}–{GB_MAX} คน • คนละ 4 ห่อ: ทอง 3 ระเบิด 1 • เปิดห้องเสียงไว้ จะได้ข่มขวัญกันตอนท้า</p>
-        {n>GB_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {GB_MAX} คน — ตอนนี้มี {n} คน</div>}
-        <GbLobby/>
-        <div className="score-rules"><b>🏅 คะแนน</b><span>เปิดทองสำเร็จ {GB_WIN} ครั้ง หรือรอดคนสุดท้าย +{GB_SCORE}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
-        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
-        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>⛏️ เข้าเหมือง ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
-      {G.type==='gb'&&room.status!=='lobby'&&room.round?.kind==='gb'&&<GbGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='yd'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=YD_MIN&&n<=YD_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครคอแข็ง ใครหน้าเนียน?</h2>
         <p className="hint">เล่นได้ {YD_MIN}–{YD_MAX} คน • ไพ่ J Q K A + โจ๊กเกอร์แทนอะไรก็ได้ • เปิดห้องเสียงไว้ จะได้ตะโกน “โกหก!” ใส่กัน</p>
         {n>YD_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {YD_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -919,14 +859,6 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>💥 สับไพ่แล้วแจก ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องแจกไพ่อยู่</div>}</>})()}
       {G.type==='boom'&&room.status!=='lobby'&&room.round?.kind==='boom'&&<BoomGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
-      {G.type==='curse'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=CURSE_MIN&&n<=CURSE_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>บ้านนาดง…มีผีปอปสิงอยู่</h2>
-        <p className="hint">เล่นได้ {CURSE_MIN}–{CURSE_MAX} คน • ควรเข้าห้องเสียงไว้ ตอนกลางวันคุยกันได้ทุกคน คืนเดือนดับได้ยินกันเฉพาะผีปอป • เกมละประมาณ 20–40 นาที</p>
-        <CurseLobby n={n}/>
-        <label className="cat-toggle"><input type="checkbox" className="tick" checked={csOpts.ritual} disabled={!isHost} onChange={e=>setCsOpts(o=>({...o,ritual:e.target.checked}))}/> ใส่ไพ่ “ปอปย้ายร่าง” ในกอง (ทุกคนส่งไพ่ดวงให้คนถัดไป ปอปอาจย้ายไปสิงคนอื่น!)</label>
-        <div className="score-rules"><b>🏅 คะแนน</b><span>เปิดปอปสิงได้ครบ: ชาวบ้านทุกคน (รวมคนที่ตาย) +{CURSE_SCORE.town}</span><span>ชาวบ้านตายหมด: ผีปอป +{CURSE_SCORE.dark}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
-        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
-        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>👻 แจกไพ่ดวง ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องแจกไพ่ดวงอยู่</div>}</>})()}
-      {G.type==='curse'&&room.status!=='lobby'&&room.round?.kind==='curse'&&<CurseGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} msg={msg} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='pd'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=PD_MIN&&n<=PD_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ล้อมวง…ใครจะป๊อก?</h2>
         <p className="hint">เล่นได้ {PD_MIN}–{PD_MAX} คน • 🎩 เจ้ามือ 1 คน ที่เหลือเป็นลูกขา • ชิปปลอมในเกมเท่านั้น ไม่มีเงินจริง</p>
         {n>PD_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {PD_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -945,15 +877,15 @@ function App() {
       {G.type==='pk'&&room.status!=='lobby'&&room.round?.kind==='pk'&&<PkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {room.status==='lobby'&&<TimingSet gid={G.id} db={db} roomCode={roomCode} room={room} isHost={isHost}/>}
       </section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
-      {room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','dr','tale','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
-      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','curse','tam','deal','checkpoint','clue','uc','ins','dr','tale','wc','kw','pic','dig','snake','ani','yd','gb','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
+      {room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
+      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
     </main>}
     <footer><span>🎲 {BRAND} • เวอร์ชัน {APP_VERSION}</span><span>ทำมาให้แก๊งเพื่อนจับโป๊ะกัน 🇹🇭</span></footer>
   </div>
 }
 // ⏱️ เวลาต่อเทิร์น / 🎙️ เวลาอธิบาย / 🗳️ เวลาโหวต ที่หัวหน้าห้องตั้งเองได้ (วินาที = ค่าปกติของเกม) • เก็บที่ settings/timing/<game> แล้วคัดลอกเข้า round เป็น tmT/tmK/tmV ตอนเริ่มเกม
 // เกมที่ไม่มีในนี้: ไม่มีตัวจับเวลาเทิร์น/โหวต หรือมีตัวตั้งเวลาของตัวเองในล็อบบี้อยู่แล้ว
-const TIMING={spy:{vote:90},insider:{vote:90},pics:{turn:45,talk:40,vote:75},tam:{turn:30},deal:{turn:30},gold:{turn:30},yadong:{turn:40},animal:{turn:45},quiz:{turn:20,tl:'⏱️ เวลาตอบต่อข้อ'},snake:{turn:60,tl:'⏱️ เวลาเลือกภาพ (ผู้ตาย/งูพิษ)'},checkpoint:{turn:180,tl:'⏱️ เวลาจ่าตรวจ'}};
+const TIMING={spy:{vote:90},insider:{vote:90},pics:{turn:45,talk:40,vote:75},tam:{turn:30},deal:{turn:30},yadong:{turn:40},quiz:{turn:20,tl:'⏱️ เวลาตอบต่อข้อ'},snake:{turn:60,tl:'⏱️ เวลาเลือกภาพ (ผู้ตาย/งูพิษ)'},checkpoint:{turn:180,tl:'⏱️ เวลาจ่าตรวจ'}};
 const TIME_OPTS=[15,30,45,60,90,120,180];
 function TimingSet({gid,db,roomCode,room,isHost}){
   const T=TIMING[gid];if(!T)return null;const cur=room.settings?.timing?.[gid]||{};

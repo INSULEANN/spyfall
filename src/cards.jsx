@@ -1,4 +1,4 @@
-// ไพ่ของเกมไพ่ (ทุเรียนตูม / จับผีปอป) — กรอบไพ่ + ภาพวาด SVG ของไพ่ทุกใบ
+// ไพ่ของเกมไพ่ (กล่องแมวโมโห / ขุดสมบัติ) — กรอบไพ่ + ภาพวาด SVG ของไพ่ทุกใบ
 import React, { useState } from 'react';
 import './cardgames.css';
 
@@ -9,11 +9,9 @@ export { CARD_ART };
 // cat: สี/หมวดของไพ่ • back: ด้านหลัง
 // ---------- ภาพการ์ดที่เจนจริง (public/cards/*.webp) — โหลดไม่ขึ้นจะกลับไปใช้ SVG ----------
 export const CARD_SETS = {
-  boom: [],   // ทุเรียนตูม/ผีปอป/ขุดสมบัติ กลับไปใช้ภาพวาด SVG (cardart.jsx)
-  curse: [],
+  boom: [],   // กล่องแมวโมโห/ขุดสมบัติ กลับไปใช้ภาพวาด SVG (cardart.jsx)
   deal: [],   // ปิดดีลกลับไปใช้ภาพ SVG (ภาพเจนหลุดธีม)
   dig: [],
-  animal: ['ani_0', 'ani_1', 'ani_2', 'ani_3', 'ani_4', 'ani_5'],
   checkpoint: ['cp_pork', 'cp_ball', 'cp_tea', 'cp_shirt', 'cp_lamp', 'cp_spk', 'cp_pipe', 'cp_fire'],
 };
 const IMG_KEYS = new Set(Object.values(CARD_SETS).flat());

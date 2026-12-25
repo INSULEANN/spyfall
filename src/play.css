@@ -406,7 +406,7 @@ button,a,.tick,.ptile,.tm-cell{touch-action:manipulation;-webkit-tap-highlight-c
 .tm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;margin:0}
 .tm-row select{width:auto;min-width:118px;margin:0}
 
-/* ---------- ต่อตัวท้าย ---------- */
+/* ---------- คำไว (wc-*, kw-*) ---------- */
 .wc-need{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 10px;padding:12px;border-radius:var(--radius,16px);background:var(--inset);border:2px dashed var(--accent)}
 .wc-need small{color:var(--muted);font-size:.95rem}
 .wc-need b{font-size:3.2rem;line-height:1;color:var(--accent);font-family:var(--display);min-width:1.2em;text-align:center}

@@ -112,41 +112,6 @@ export function WolfStage({ mode, dead = 0 }) {
   </Stage>;
 }
 
-// ---------- 👻 จับผีปอป ----------
-const Pop = ({ cls = '', s = 1 }) => <g transform={`scale(${s})`}><g className={cls}>
-  <path d="M-20 -8 Q-23 -36 0 -40 Q23 -36 20 -8 Q24 16 18 40 L13 27 L8 44 L3 29 L-2 46 L-7 29 L-12 42 L-16 27 L-20 38 Q-24 16 -20 -8 Z" fill="#0b0808" />
-  <path d="M-12 4 Q-17 28 -13 46 L-8 42 L-3 48 L2 42 L7 48 L11 42 L14 46 Q17 28 12 4 Z" fill="#e6efe0" opacity=".85" />
-  <ellipse cy="-14" rx="12" ry="14" fill="#cfe6bf" /><path d="M-13 -19 Q-6 -26 0 -22 Q6 -26 13 -19 Q5 -21 0 -17 Q-5 -21 -13 -19 Z" fill="#0b0808" />
-  <circle cx="-5" cy="-14" r="2.4" fill="#e0303a" /><circle cx="5" cy="-14" r="2.4" fill="#e0303a" />
-  <path d="M-6 -5 Q0 0 6 -5 Q4 2 0 2 Q-4 2 -6 -5 Z" fill="#3a0d14" /><path d="M-2 0 Q-3 12 1 16 Q4 10 2 0 Z" fill="#e0525a" className="st-tongue" /></g></g>;
-const Stilt = ({ x, w = 60, fill }) => <g fill={fill}><path d={`M${x} 104 L${x + w / 2} 80 L${x + w} 104 Z`} /><rect x={x + 5} y="102" width={w - 10} height="26" /><rect x={x + 8} y="126" width="4" height="24" /><rect x={x + w - 12} y="126" width="4" height="24" /><rect x={x + w / 2 - 2} y="126" width="4" height="24" /></g>;
-export function CurseStage({ mode }) {
-  const sky = { day: 'dusk', reveal: 'dusk', night: 'ghost', townWin: 'dawn', popWin: 'blood' }[mode] || 'dusk';
-  const cap = { day: '🗣️ ซุบซิบใส่ความ หาตัวคนถูกปอปสิง', reveal: '⚖️ ไต่สวน! เปิดไพ่ดวง 1 ใบ', night: '🌑 คืนเดือนดับ — ผีปอปออกหากิน', townWin: '🌅 บ้านนาดงปลอดภัยแล้ว', popWin: '👻 ผีปอปกินทั้งหมู่บ้าน' }[mode];
-  const dark = sky === 'ghost' || sky === 'blood';
-  return <Stage kind="curse" mode={mode} cap={cap} tone={mode === 'popWin' || mode === 'night' ? 'bad' : mode === 'townWin' ? 'good' : ''}>
-    <Sky id={'cu-' + mode} kind={sky} />
-    <g fill={dark ? '#050a07' : '#3a1a14'} opacity=".9"><rect x="170" y="56" width="4" height="94" /><g transform="translate(172 56)">{[-60, -30, 0, 30, 60, 90, 120, 150, 180, 210].map(a => <path key={a} d="M0 0 L26 -5 L26 2 Z" transform={`rotate(${a})`} />)}</g></g>
-    <Stilt x={14} fill={dark ? '#06100b' : '#4a2a1a'} /><Stilt x={318} w={64} fill={dark ? '#06100b' : '#4a2a1a'} />
-    <Ground c={dark ? '#050a07' : '#3a2010'} />
-    {mode === 'day' && <>
-      {[[110, '#c9a46a'], [146, '#e6b07a'], [254, '#9fd36a'], [290, '#ff8fb3']].map(([x, c], i) => <Folk key={i} x={x} y={150} c={c} cls={'st-whisper a' + i} />)}
-      <Bubble x={128} y={96} text="ซุบซิบ…" w={44} cls="st-talk a" /><Bubble x={272} y={96} text="คนนั้นแหละ!" w={58} cls="st-talk b" />
-      <g className="st-pointing"><text x="200" y="110" textAnchor="middle" fontSize="22">👉</text></g>
-    </>}
-    {mode === 'reveal' && <>
-      <path d="M200 0 L160 150 L240 150 Z" fill="#fff4c9" opacity=".15" className="st-pulse" />
-      <g transform="translate(200 104)"><g className="st-flip"><rect x="-20" y="-28" width="40" height="56" rx="6" fill="#1d3a26" stroke="#a8f07a" strokeWidth="2.5" /><text y="4" textAnchor="middle" fontSize="20" fill="#c8ff9a" fontWeight="900" fontFamily="sans-serif">?</text></g></g>
-      {[[120, '#c9a46a'], [280, '#9fd36a']].map(([x, c], i) => <Folk key={i} x={x} y={150} c={c} cls="st-think" />)}
-    </>}
-    {mode === 'night' && <><g className="st-float"><Pop s={0.9} /></g>
-      <g transform="translate(84 150)"><Folk x={0} y={0} c="#f3efe0" /><rect x="10" y="-40" width="3" height="20" fill="#6b4220" transform="rotate(16 11 -30)" /><g transform="translate(16 -42)" className="st-flick"><path d="M0 -9 Q-5 -2 0 3 Q5 -2 0 -9 Z" fill="#ffcf5a" /></g><circle cx="16" cy="-42" r="18" fill="#ffcf5a" opacity=".12" /></g>
-      {[[60, 70], [356, 160]].map(([x, y], i) => <g key={i} className={'st-wisp w' + i}><circle cx={x} cy={y} r="4" fill="#9ff07a" /><circle cx={x} cy={y} r="10" fill="#9ff07a" opacity=".15" /></g>)}</>}
-    {mode === 'townWin' && <><g className="st-fadeup"><Pop s={0.7} /></g>{[[120, '#c9a46a'], [160, '#f3efe0'], [240, '#9fd36a'], [280, '#ff8fb3']].map(([x, c], i) => <Folk key={i} x={x} y={150} c={c} cls={'st-jump j' + i} />)}</>}
-    {mode === 'popWin' && <g transform="translate(200 92)"><g className="st-laugh"><Pop s={1.25} /></g></g>}
-  </Stage>;
-}
-
 // ---------- 🧭 ออกสำรวจ ----------
 const Explorer = ({ x, y, c = '#c9a46a', cls = '', lantern }) => <g transform={`translate(${x} ${y}) scale(1.35)`}><g className={cls}>
   <path d="M-8 0 Q-8 -14 0 -14 Q8 -14 8 0 Z" fill={c} /><circle cy="-20" r="6.5" fill="#ffd2a8" /><path d="M-11 -24 h22 v-2 h-22 z M-6 -26 q6 -9 12 0 z" fill="#8a6a3a" />
@@ -193,7 +158,6 @@ export function LobbyStage({ gid, ids = [], av, Cake }) {
   if (gid === 'spyfall' || gid === 'spy') return <SpyStage game={gid} mode="talk" ids={ids} av={av} speaker={gid === 'spy' ? ids[0] : null} />;
   if (gid === 'werewolf') return <WolfStage mode="night" />;
   if (gid === 'explore') return <ExploreStage mode="mission" stage={1} hist={[{ stage: 0, ok: true }]} />;
-  if (gid === 'curse') return <CurseStage mode="night" />;
   if (gid === 'headword') return <HeadStage mode="ask" a={av?.(ids[0])} word="ส้มตำ" others={ids.slice(1)} av={av} />;
   if (gid === 'cake' && Cake) return <Cake mode="vanish" hour={3} />;
   return null;

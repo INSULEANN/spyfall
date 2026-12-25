@@ -6,7 +6,7 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
 - **Reply in Thai.** Keep reports short. Test only what changed (the user cares about usage quota).
 - **Commit and push only when the user says so** (usually "Commit แล้ว push"). Commit directly on `main`. End every commit message with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Leave `.claude/` untracked.
 - New games must be **original games in a genre** (own Thai name, theme and art). Never a renamed copy of a specific commercial game.
-- **Art:** hand-drawn SVG is preferred. Generated images were rejected as off-theme, except the checkpoint game's `cp_*` cards (keep those). Card art lives in `src/cardart.jsx` (boom / curse / dig) and in `CARD_ART` inside `src/deal.jsx`.
+- **Art:** hand-drawn SVG is preferred. Generated images were rejected as off-theme, except the checkpoint game's `cp_*` cards (keep those). Card art lives in `src/cardart.jsx` (boom / dig) and in `CARD_ART` inside `src/deal.jsx`.
 
 ## Stack and deploy
 - Vite + React 18 + Firebase Realtime Database (project `spyfall-3a10a`), with plain CSS (mobile-first). Icons come from `lucide-react`.
@@ -26,8 +26,8 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
   - `quiz.jsx` (type `qz`, ศึกควิซไวไฟ): question banks live in `src/quiz/<cat>.js` (300 each, lazy-loaded; first choice = correct answer); validate with `node scripts/checkquiz.mjs`
   - `src/ai/` (shared): `llm.js` = `chat(role, system, user)` to the Cloudflare Worker in `../rpg-gm-worker` (`VITE_RPG_API`, localhost:8787 in dev; role `gm` = Gemini, `helper` = Groq). `comfy.js` = images from the host's local ComfyUI (127.0.0.1:8188, `C:\AI\start_comfy_rpg.bat`; in dev it goes through the `/comfy` proxy in `vite.config.js`), stored in RTDB `aipic/{room}/{key}`. `genFromSketch` = FLUX.2 Klein with the sketch as a ReferenceLatent (keeps the outline; prompt = style only).
   - `draw.jsx` (type `dr`, วาดตามสั่ง): everyone draws their own word (`src/draw/words.js`, 10 categories x 50), the host's browser sends each sketch to ComfyUI, then players guess each picture from choices (answer + decoys, half from the same category). Drawing pad: `src/draw/pad.jsx`.
-  - `tale.jsx` (type `tale`, นิทานอีสัส): 2 teams, good side vs bad side on one AI-written story (hero, goal, 5 stages, 5 hearts). Bad team types a trouble, good team types what the hero does; AI (`src/tale/ai.js`, role `gm`) accepts or rejects and decides the short result + damage + stage cleared. All AI work (premise, judging, pictures) runs in the host's browser, locked by `round.job.id`. In dev the worker used is the real one (`VITE_RPG_API` overrides).
-  - games: `werewolf.jsx`, `explore.jsx`, `cake.jsx`, `boom.jsx`, `curse.jsx`, `tam.jsx`, `deal.jsx`, `checkpoint.jsx`, `clue.jsx`, `undercover.jsx` (SPY, type `uc`), `insider.jsx` (type `ins`), `dig.jsx`, `snake.jsx`, and `pics.jsx` (type `pic`; disabled with `soon:true` because it has no art yet)
+  - `taak.jsx` (type `tk`, ตากผ้าเรียงใจ): cooperative, genre of "ito". Secret numbers 1-100, one player picks 1 of 2 topics (`src/taak/topics.js`, 64 pairs, `'topic|low end|high end'`), everyone hangs their cloth face down and reorders the shared line. Phases `pick -> play -> reveal`, several rounds per game. `tkMove` places a card relative to its neighbours, so simultaneous moves merge. Cloth patterns and backdrop: `src/taak/cloth.jsx`. `rooms/{code}/tkMem` remembers the next chooser and used topics.
+  - games: `werewolf.jsx`, `explore.jsx`, `cake.jsx`, `boom.jsx`, `tam.jsx`, `deal.jsx`, `checkpoint.jsx`, `clue.jsx`, `undercover.jsx` (SPY, type `uc`), `insider.jsx` (type `ins`), `dig.jsx`, `snake.jsx`, and `pics.jsx` (type `pic`; disabled with `soon:true` because it has no art yet)
 - `src/ui.jsx`: shared UI pieces:
   - `Avatar`, `Figure`, `PlayerGrid`, `WhoDone`, `Phase`, `Outcome`, `Leaderboard`
   - `HostBar` (host skip/kick), `TimerRing`
