@@ -58,7 +58,7 @@
 /* ฉากเส้นทางด้านบน */
 .xt{position:relative;border-radius:18px;overflow:hidden;border:1px solid #ffffff1a;box-shadow:0 10px 28px #0008;margin:0 0 14px;line-height:0;background:#14231b}
 .xt svg{display:block;width:100%;height:auto}
-.xt *{transform-box:fill-box}
+.xt *{transform-box:fill-box}.xt .bk,.xt .bk *{transform-box:view-box}
 .xt-name{font-family:Kanit,sans-serif;font-weight:800;fill:#fff;paint-order:stroke;stroke:#000d;stroke-width:4px;stroke-linejoin:round}.xt-name.me{fill:#ffd34d}
 @keyframes xtBob{50%{transform:translateY(-3px)}}
 .xt-march{--wd:.86s;animation:xtMarch 6s linear infinite}/* --wd คู่กับระยะ 120px/6วิ = เท้าไม่ลื่น */

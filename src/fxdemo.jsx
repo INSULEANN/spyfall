@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
-import { SpyStage, ExploreStage, HeadStage } from './stages.jsx';
+import { WolfStage, SpyStage, ExploreStage, HeadStage } from './stages.jsx';
 import { CakeStage } from './cakestage.jsx';
 import IntroFilm from './intro.jsx';
 import { CatScare } from './boom.jsx';
@@ -11,6 +11,7 @@ import { BombFx } from './clue.jsx';
 import { SnakeFx } from './snake.jsx';
 import { randomLook, Char, HATS, FITS, ACCS, HOLDS } from './char.jsx';
 import { WolfFx } from './wolffx.jsx';
+import { EndFx, MissionFx } from './explore.jsx';
 
 const IDS = ['a', 'b', 'c', 'd', 'e', 'f'];
 const NAMES = { a: 'ต้น', b: 'มายด์', c: 'บอส', d: 'แพร', e: 'เจ', f: 'ฟ้า' };
@@ -23,12 +24,12 @@ const H = ({ children }) => <h3 style={{ margin: '26px 0 10px' }}>{children}</h3
 
 function Demo() {
   const [looks, setLooks] = useState(mkLooks);
-  const av = id => looks[id];
+  const av = id => looks[id[0]];
   const [film, setFilm] = useState(null);
   const [pop, setPop] = useState(null);
   const [snake, setSnake] = useState(null);
   const [wolf, setWolf] = useState([]);
-  const playWolf = kind => setWolf(w => [...w, { key: 'w' + Date.now(), events: [{ kind, who: 'c', role: 'ชาวบ้าน' }] }]);
+  const playWolf = kind => setWolf(w => [...w, { key: 'w' + Date.now(), events: [kind.startsWith('calm') ? { kind: 'calm', day: kind === 'calmday', folk: kind === 'calmbig' ? [...IDS, ...IDS].map((x, i) => i < 6 ? x : x + '2') : IDS, text: 'ทุกคนหลับสบาย ไม่มีอะไรเกิดขึ้น' } : { kind, who: 'c', role: 'ชาวบ้าน' }] }]);
   const btn = { padding: '10px 14px', margin: 4, fontSize: 15, borderRadius: 10 };
   const close = () => setPop(null);
   return <div style={{ padding: 16, maxWidth: 1100, margin: '0 auto' }}>
@@ -45,7 +46,7 @@ function Demo() {
     {[['hat', HATS, 'หมวก/ของบนหัว', false], ['fit', FITS, 'ชุด', true], ['acc', ACCS, 'ของบนหน้า', false], ['hold', HOLDS, 'ของถือ', true]].map(([k, L, t, full]) => <div key={k}><b style={{ display: 'block', margin: '10px 0 4px' }}>{t} ({L.length - 1})</b><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{L.map((x, i) => i > 0 && <div key={i} style={{ width: 84, textAlign: 'center', background: '#ffffff0d', borderRadius: 10, padding: 4 }}><Char look={{ hair: 2, hc: 1, eyes: 1, mouth: 0, [k]: i }} color={(i * 5) % 16} full={full} size={full ? 60 : 72} mood="still" /><small style={{ display: 'block', fontSize: 10 }}>{x.n}</small></div>)}</div></div>)}
 
     <H>🐺 มนุษย์หมาป่า — กดเพื่อเล่น (ตัวละคร "บอส")</H>
-    {[['bite', 'หมาป่ากัด'], ['save', 'หมอช่วยไว้'], ['vote', 'โหวตประหาร'], ['shot', 'นายพรานยิง'], ['heart', 'คู่รักตายตาม'], ['calm', 'คืนสงบ']].map(([k, t]) => <button key={k} style={btn} onClick={() => playWolf(k)}>{t}</button>)}
+    {[['bite', 'หมาป่ากัด'], ['save', 'หมอช่วยไว้'], ['vote', 'โหวตประหาร'], ['shot', 'นายพรานยิง'], ['heart', 'คู่รักตายตาม'], ['calm', 'คืนสงบ'], ['calmday', 'เช้าสงบ'], ['calmbig', 'สงบ 12 คน'], ['peek', 'บาริสต้าแอบฟัง']].map(([k, t]) => <button key={k} style={btn} onClick={() => playWolf(k)}>{t}</button>)}
     <WolfFx items={wolf} av={av} nameOf={nameOf} />
 
     <H>💥 ป๊อปอัปเหตุการณ์ในเกม — กดเพื่อเล่น</H>
@@ -53,10 +54,14 @@ function Demo() {
     <button style={btn} onClick={() => setPop('open-bad')}>ด่านตรวจ: เปิดกระเป๋า จับได้</button>
     <button style={btn} onClick={() => setPop('open-ok')}>ด่านตรวจ: เปิดกระเป๋า ของจริง</button>
     <button style={btn} onClick={() => setPop('pass')}>ด่านตรวจ: ปล่อยผ่าน + ซองใต้โต๊ะ</button>
+    {[['saved', 'สำรวจ: จบ นักสำรวจชนะ'], ['killed', 'สำรวจ: จบ จับตะเกียงได้'], ['sabotage', 'สำรวจ: จบ วิหารถล่ม'], ['mok', 'สำรวจ: ผ่านด่าน'], ['mbad', 'สำรวจ: ด่านพัง']].map(([k, t]) => <button key={k} style={btn} onClick={() => setPop(k)}>{t}</button>)}
+    {['saved', 'killed', 'sabotage'].includes(pop) && <EndFx res={{ winner: pop === 'saved' ? 'good' : 'bad', reason: pop === 'killed' ? 'hunt' : 'fail' }} r={{ order: IDS, roles: { a: 'lantern', b: 'good', c: 'good', d: 'thief', e: 'good', f: 'thief' }, hunt: { target: 'b' } }} av={av} nameOf={nameOf} />}
+    {(pop === 'mok' || pop === 'mbad') && <MissionFx fx={{ ok: pop === 'mok', fails: pop === 'mok' ? 0 : 1, n: 3, stage: 1, k: pop }} />}
     <button style={btn} onClick={() => setPop('bomb')}>รหัสลับ: เปิดเจอระเบิด</button>
     <button style={btn} onClick={() => setSnake({ key: Date.now(), kind: 'kill', ico: '🗡️', text: 'มายด์ ถูกฆาตกรรม' })}>ฆาตกรรม: มีคนตาย</button>
     <button style={btn} onClick={() => setSnake({ key: Date.now(), kind: 'calm', ico: '🛡️', text: 'เมื่อคืนไม่มีใครตาย' })}>ฆาตกรรม: ไม่มีใครตาย</button>
 
+    <H>🐺 ฉากในเกมหมาป่า</H><Grid>{['night', 'day', 'hunter', 'wolfWin', 'villageWin', 'foolWin'].map(m => <Card key={m} t={m}><WolfStage mode={m} dead={m === 'day' ? 2 : 0} /></Card>)}</Grid>
     <H>🕵️ สายลับ (Spyfall)</H>
     <Grid>{['talk', 'vote', 'caught', 'escape'].map(m => <Card key={m} t={m}><SpyStage game="spyfall" mode={m} ids={IDS} av={av} /></Card>)}</Grid>
     <H>🤫 SPY (ใบ้คำ)</H>

@@ -373,13 +373,13 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
   const roleTxt = id => `${W_ROLES[r.roles[id]]?.icon} ${W_ROLES[r.roles[id]]?.name}`;
   // อนิเมชันเหตุการณ์ (ทุกเครื่องเห็นพร้อมกัน): เช้า = ถูกกัด/หมอช่วย/ไม่มีใครตาย • โหวต = ประหาร • นายพรานยิง • คู่รักตรอมใจ
   const rTxt = id => (r.reveal ? roleTxt(id) : '');
-  const fxItems = [];
+  const fxItems = []; const folk = Object.keys(r.alive || {}).filter(id => r.alive[id] && room.players?.[id]);   // คืนสงบ: ทุกคนที่ยังอยู่หลับในบ้านตัวเอง
   if (r.dawn) { const d = r.dawn; const ev = (d.dead || []).map(id => ({ kind: 'bite', who: id, role: rTxt(id) }));
-    if (d.saved) ev.push({ kind: 'save' }); if (!ev.length) ev.push({ kind: 'calm', day: true, text: '☀️ เช้านี้ไม่มีใครตาย 🙏' });
+    if (d.saved) ev.push({ kind: 'save' }); if (!ev.length) ev.push({ kind: 'calm', day: true, folk, text: '☀️ เมื่อคืนทุกคนหลับสบาย เช้านี้ไม่มีใครตาย' });
     (d.love || []).forEach(id => ev.push({ kind: 'heart', who: id, role: rTxt(id) })); fxItems.push({ key: r.number + 'dawn' + d.day, events: ev }); }
   // บาริสต้าถูกจับได้ตอนเช้า: เด้งฉากแอบดูเฉพาะคนที่รู้ (หมาป่า + บทกลางคืน + ตัวบาริสต้าเอง + คนตายที่ดูได้หมด)
   const bs = r.baristaSeen; if (bs && r.phase !== 'night' && bs.day === r.day && (barKnown || bs.by === myId || seeAll)) fxItems.push({ key: r.number + 'peek' + bs.day, events: [{ kind: 'peek', who: bs.by }] });
-  if (r.lastVote) { const v = r.lastVote; const ev = v.out ? [{ kind: 'vote', who: v.out, role: rTxt(v.out) }] : [{ kind: 'calm', text: '🕊️ วันนี้ไม่มีใครถูกประหาร' }];
+  if (r.lastVote) { const v = r.lastVote; const ev = v.out ? [{ kind: 'vote', who: v.out, role: rTxt(v.out) }] : [{ kind: 'calm', folk, text: '🏠 วันนี้ไม่มีใครถูกประหาร ทุกคนกลับบ้านนอน' }];
     (v.love || []).forEach(id => ev.push({ kind: 'heart', who: id, role: rTxt(id) })); fxItems.push({ key: r.number + 'vote' + v.day, events: ev }); }
   if (r.shot?.target) fxItems.push({ key: r.number + 'shot' + r.day + r.shot.target, events: [{ kind: 'shot', who: r.shot.target, role: rTxt(r.shot.target) }, ...(r.shot.love || []).map(id => ({ kind: 'heart', who: id, role: rTxt(id) }))] });
   const deadNames = ids => (ids || []).map(id => `${nameOf(id)}${r.reveal ? ` (${roleTxt(id)})` : ''}`).join(', ');

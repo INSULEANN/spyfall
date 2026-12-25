@@ -33,8 +33,6 @@ div>.wfx-wolf-svg{width:100%;display:block;overflow:visible}
 .save .victim{animation:wfx-shake .7s 1.5s ease-in-out,wfx-bob 1s 3.1s ease-in-out infinite}
 .wfx-doc{position:absolute;bottom:52px;left:110%;width:92px;height:129px}
 .wfx-cap{pointer-events:none}
-.wfx-nurse{position:absolute;left:0;top:0;width:92px;height:129px;overflow:visible}
-.wfx-syr{position:absolute;left:-30px;top:78px;width:52px;transform:scaleX(-1)}
 .save .wfx-doc{animation:wfx-docin 1s 1.3s ease-out forwards,wfx-poke .25s 2.3s ease-in-out 2 alternate}
 @keyframes wfx-docin{from{left:110%}to{left:76%}}
 @keyframes wfx-poke{to{transform:translateX(-12px)}}
@@ -118,8 +116,9 @@ div>.wfx-wolf-svg{width:100%;display:block;overflow:visible}
 /* ----- โหวต (3.9 วิ): ฝูงชนโห่ • 0.3 เหงื่อ • 0.3–0.85 ง้างค้อน • 0.85–1.15 เหวี่ยง • 1.15 โป๊ก! • 1.5 ดาวหมุน • 2.4 ล้ม • 2.8 วิญญาณ ----- */
 .vote .wfx-actor{left:calc(50% - 46px)}
 .vote .wfx-soul{left:50%}
-.wfx-mob{animation:wfx-mob .9s infinite}
-@keyframes wfx-mob{0%,100%{transform:none}22%{transform:translateY(3px)}42%{transform:translateY(-12px)}56%{transform:translateY(-10px)}}
+.wfx .wfx-mob .m-idle .ch-ar{animation:wfx-pump .9s var(--md,0s) infinite}.wfx .wfx-mob .m-idle .ch-hd{animation:wfx-pumph .9s calc(var(--md,0s) + .04s) infinite}
+@keyframes wfx-pump{0%,100%{transform:rotate(-26deg)}20%{transform:rotate(-14deg);animation-timing-function:cubic-bezier(.2,.8,.3,1)}45%,58%{transform:rotate(-74deg)}}
+@keyframes wfx-pumph{0%,100%{transform:rotate(22deg)}20%{transform:rotate(16deg)}45%,58%{transform:rotate(66deg)}}
 .wfx-flame{animation:wfx-flame .25s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes wfx-flame{to{transform:scale(1.15,.88)}}
 .wfx-sunrays{animation:wfx-spin 14s linear infinite}
@@ -154,17 +153,14 @@ div>.wfx-wolf-svg{width:100%;display:block;overflow:visible}
 .shot .wfx-soul{left:calc(52% + 70px)}
 .wfx-hunter{position:absolute;bottom:52px;left:7%;width:92px;height:129px}
 .wfx-hunter .char{display:block;overflow:visible}
-.wfx-hat{position:absolute;left:0;top:-6px;width:92px;height:129px;overflow:visible}
-.wfx-bow{position:absolute;left:74px;top:30px;width:28px;transform-origin:20% 50%}
-.wfx-nock{position:absolute;left:24px;top:60px;width:90px}
 .wfx-arrow-svg{width:100%;display:block}
 .shot .wfx-nock{animation:wfx-drawback .5s .1s ease-out forwards,wfx-out .01s .65s forwards}
 @keyframes wfx-drawback{to{transform:translateX(-14px)}}
-.shot .wfx-bow{animation:wfx-twangbow .25s .65s ease-out}
-@keyframes wfx-twangbow{30%{transform:scaleX(1.25) rotate(-4deg)}70%{transform:scaleX(.9) rotate(2deg)}}
+.wfx-string{transform-origin:0 50%}.shot .wfx-string{animation:wfx-twangbow .25s .65s ease-out}
+@keyframes wfx-twangbow{30%{transform:translateX(3px)}70%{transform:translateX(-2px)}}
 .wfx-twang{position:absolute;left:calc(7% + 70px);top:84px;font-family:var(--display);font-size:20px;color:#fff;-webkit-text-stroke:1.6px #2a2340;paint-order:stroke;opacity:0}
 .shot .wfx-twang{animation:wfx-shout .8s .65s forwards}
-.wfx-arrow{position:absolute;left:calc(7% + 86px);bottom:112px;width:96px;opacity:0}
+.wfx-arrow{position:absolute;left:calc(7% + 78px);bottom:102px;width:96px;opacity:0}
 .wfx-trail{position:absolute;right:100%;top:5px;width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,transparent,#fff9);transform-origin:100% 50%}
 .shot .wfx-arrow{animation:wfx-flyin .3s .65s cubic-bezier(.3,0,.9,.6) forwards}
 @keyframes wfx-flyin{0%{opacity:1;left:calc(7% + 86px)}99%{opacity:1;left:calc(52% - 66px)}100%{opacity:0;left:calc(52% - 66px)}}
@@ -196,7 +192,14 @@ div>.wfx-wolf-svg{width:100%;display:block;overflow:visible}
 .heart .wfx-cap{animation-delay:1.8s}
 
 /* ไม่มีใครตาย */
-.calm .wfx-sun{position:absolute;left:calc(50% - 40px);top:60px;font-size:80px;animation:wfx-pop .7s forwards,wfx-bob 1.4s .7s ease-in-out infinite}
+.calm .wfx-dawn{position:absolute;inset:0;opacity:0;animation:wfx-in 1s 1.3s forwards}
+.calm .wfx-doze{animation:wfx-doze 3s ease-in-out infinite}
+.calm .wfx-asleep{animation:wfx-out .25s 2.1s forwards}
+.calm .wfx-awake{opacity:0;animation:wfx-in .25s 2.1s forwards}
+.calm .wfx-zz{font:800 13px/1 sans-serif;fill:#fff;opacity:0;animation:wfx-zz 2.2s linear infinite}
+.calm .wfx-zz.b{font-size:18px}
+@keyframes wfx-doze{50%{transform:translateY(1.8px)}}
+@keyframes wfx-zz{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(7px,-14px)}}
 .calm .wfx-cap{animation-delay:.6s}
 
 @media(max-width:560px){.wfx-stage{height:280px}.wfx-cap{font-size:13px}}
@@ -256,7 +259,6 @@ div>.wfx-wolf-svg{width:100%;display:block;overflow:visible}
 .peek .wfx-actor.spy{left:calc(70% - 46px);bottom:40px;transform:translateY(38px);clip-path:inset(-80px -60px 32% -60px);animation:wfx-peekup .6s .8s ease-out forwards,wfx-startle .55s 2.75s ease-out forwards}
 .peek .spy .wfx-body{animation:wfx-lean 1s 1.4s 2 alternate ease-in-out}
 .peek .spy .wfx-shadow{display:none}
-.wfx-cup{position:absolute;right:-18px;top:46px;width:34px}
 .wfx-steam{animation:wfx-steam 1s infinite alternate}
 .peek .spy .wfx-sweat{position:absolute;left:4px;top:18px;width:16px;opacity:0;animation:wfx-in .1s 2.9s forwards}
 .wfx-bush{position:absolute;bottom:40px;left:calc(70% - 75px);width:150px;z-index:2}

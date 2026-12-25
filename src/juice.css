@@ -39,7 +39,7 @@
 /* ฉากหลังประจำเกม (backdrops.jsx) */
 .bx .b1{fill:color-mix(in srgb,var(--accent) 15%,var(--bg))}.bx .b2{fill:color-mix(in srgb,var(--accent-2) 24%,var(--bg))}.bx .b3{fill:color-mix(in srgb,var(--bg) 45%,#000)}.bx .bl{fill:var(--accent)}
 .backdrop:has(.bx){height:min(82vh,760px)}
-.app:has(.in-game) .backdrop:has(.bx){opacity:.6}
+.app:has(.in-game) .backdrop:has(.bx){opacity:.4}
 /* พัดไพ่ในมือ: เผื่อที่ให้ใบริมที่เอียง ไม่โดนตัดมุม และไม่มีแถบเลื่อนโผล่ทั้งที่ไพ่พอดี */
 @media(min-width:1000px){.in-game .fan{margin:0 -16px 4px;padding:0 16px 18px;box-sizing:content-box;scrollbar-color:var(--accent) transparent}}
 /* สี่สีป่วน: เศษกระดาษ 4 สีตามไพ่ */

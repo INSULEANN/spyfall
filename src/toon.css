@@ -1,0 +1,90 @@
+/* ---------- ปุ่มการ์ตูนทั้งเว็บ (โหลดหลังสุด) ----------
+   เส้นหมึกเดียวกับตัวละคร + สีทึบ + แถบสว่างบน + แถบเงาล่าง + ฐานหมึก
+   --f0 = สีหน้าปุ่ม, --tx = สีตัวหนังสือ เปลี่ยนสองตัวนี้พอ ที่เหลือคำนวณเอง
+   #tn เป็น id หลอกในลิสต์ :is() เพื่อให้ชนะสไตล์ปุ่มเดิมทุกไฟล์โดยไม่ต้องใช้ !important */
+:root{--ink:#2a2340}
+
+/* พื้นฐานของปุ่มทึบทุกแบบ */
+:is(.primary,.secondary,.icon-btn,.sound,.ha-create,.ha-join,.hb-cta,.hs-mascot button,.hub-random button,.pin-row button,.pin-taken button,.kw-sugg button,.ng-st button,.update-bar,.draw-btn,.rp-btn,.rp-mode,.of-btn,.opt-btn,.chip-btn,.ct-mini-btn,.ct-chipbtn,.ct-allin,.ct-adds button,.invite,.intro-skip,.ch-tabs button,.ch-g button,.ch-moods button,.cp-dec-ask button,.cp-dec-btns button,.cp-lines button,.cp-money button,.cp-declpick button,.cp-pass,.cp-open,.cw-lbtn button,.cw-nums button,.dr-cats button,.dr-choices button,.dr-mode button,.dr-sizes button,.dr-tools button,.uc-cat,.uc-all button,.uc-sugg button,.qz-cat,.qz-n,.skip-vote,.choice,.tk-pick button,.ins-ready,.asheet-pill,.kick-btn,.mixer-mute,.pick-p button,.ext-btn,.nope-btn,.fl-btn,#tn){
+  --f0:color-mix(in srgb,var(--text) 17%,var(--chip));--tx:var(--text);--f:var(--f0);--d:4px;
+  border:2.5px solid var(--ink);background:var(--f);color:var(--tx);
+  box-shadow:inset 0 2.5px 0 color-mix(in srgb,var(--f) 68%,#fff),inset 0 -4px 0 color-mix(in srgb,var(--f) 74%,var(--ink)),0 var(--d) 0 var(--ink);
+  text-shadow:none;filter:none;transition:translate .1s,box-shadow .1s,background-color .15s}
+
+/* สีหลัก = สีประจำเกม */
+:is(.primary,.ha-create,.hb-cta,.hs-mascot button,.hub-random button,.pin-row button,.pin-taken button,.kw-sugg button,.ng-st button,.update-bar,.asheet-pill,.rp-btn.play,.ext-btn.go,#tn){--f0:var(--accent);--tx:var(--on-accent)}
+/* ไฮไลต์มันวาวจุดเดียวแบบบนตัวละคร (แทนแสงวิ่งเดิม) */
+:is(.primary,#tn)::after{left:9px;top:5px;bottom:auto;width:15px;height:5px;border-radius:50%;background:#ffffffb8;transform:rotate(-14deg);animation:none;pointer-events:none}
+:is(.ha-join,#tn){--f0:var(--text);--tx:var(--bg)}
+
+:is(.asheet-pill,#tn) :is(b,em,span){color:inherit}
+:is(.dr-colors button,#tn){border:2.5px solid var(--ink)}
+
+/* ปุ่มที่สีมีความหมาย */
+:is(.ext-btn.yes,.cp-pass,.choice.good,#tn){--f0:#3fae68;--tx:#fff}
+:is(.ext-btn.no,.cp-open,.nope-btn,.ct-allin,.draw-btn.hot,.choice.bad,.yd-liar,#tn){--f0:#d9475a;--tx:#fff}
+:is(.kick-btn,.mixer-mute.off,#tn){--f0:#8f3148;--tx:#ffe1e4}
+:is(.draw-btn:not(.hot),.ins-ready,#tn){--f0:color-mix(in srgb,var(--accent-2) 55%,var(--chip))}
+:is(.fl-btn,#tn){--f0:var(--flc);--tx:#fff}
+:is(.opt-btn,.pick-p button,#tn){--f0:color-mix(in srgb,var(--pc) 42%,var(--chip))}
+:is(.ct-adds button,.ct-chipbtn,.kick-btn,.of-btn,.cw-lbtn button,.cp-dec-ask button,.ch-g button,.ch-moods button,.uc-all button,.mixer-mute,.ng-st button,.opt-btn,.rp-btn,.rp-mode,.hostbar button,.dr-sizes button,.dr-tools button,#tn){--d:3px}
+:is(.kick-btn,.cw-lbtn button,.ng-st button,.uc-all button,.ct-adds button,#tn){--d:2px;border-width:2px}
+
+/* เลือกอยู่: สีเกมเต็ม กดจมลง และมีวงขาว */
+:is(.uc-cat.on,.qz-cat.on,.qz-n.on,.skip-vote.sel,.choice.sel,.cw-nums button.on,.dr-cats button.on,.dr-choices button.on,.dr-mode button.on,.dr-sizes button.on,.dr-tools button.on,.ch-tabs button.on,.ch-g button.on,.ch-moods button.on,.uc-sugg button.on,.secondary.on,.sound.open,#tn){--f0:var(--accent);--tx:var(--on-accent);translate:0 2px;
+  box-shadow:inset 0 3px 0 color-mix(in srgb,var(--f) 74%,var(--ink)),0 2px 0 var(--ink),0 0 0 2.5px #fff}
+:is(.uc-cat.on,.qz-cat.on,.dr-mode button.on,.choice.sel,.skip-vote.sel,.dr-tools button.on,#tn) :is(small,b,i,em,span){color:inherit}
+:is(.choice.good.sel,#tn){--f0:#3fae68;--tx:#fff}:is(.choice.bad.sel,#tn){--f0:#d9475a;--tx:#fff}
+:is(.cp-declpick button.on,#tn){--f0:color-mix(in srgb,var(--gc) 60%,var(--panel));translate:0 2px;box-shadow:0 2px 0 var(--ink),0 0 0 2.5px #fff}
+:is(.opt-btn.on,.nego-acts button.on,.ng-mini button.on,.fl-btn.on,#tn){outline:3px solid #fff;outline-offset:2px}
+:is(.opt-btn.on,#tn){--f0:var(--pc);--tx:#fff}
+
+/* ชี้ / กด / โฟกัสคีย์บอร์ด / กดไม่ได้ (ใช้ translate แยกจาก transform ปุ่มที่จัดกลางด้วย transform จึงไม่กระโดด) */
+@media(hover:hover){:is(.primary,.secondary,.icon-btn,.sound,.ha-create,.ha-join,.hb-cta,.hs-mascot button,.hub-random button,.pin-row button,.pin-taken button,.kw-sugg button,.ng-st button,.update-bar,.draw-btn,.rp-btn,.rp-mode,.of-btn,.opt-btn,.chip-btn,.ct-mini-btn,.ct-chipbtn,.ct-allin,.ct-adds button,.invite,.intro-skip,.ch-tabs button,.ch-g button,.ch-moods button,.cp-dec-ask button,.cp-dec-btns button,.cp-lines button,.cp-money button,.cp-declpick button,.cw-lbtn button,.cw-nums button,.dr-cats button,.dr-choices button,.dr-mode button,.dr-sizes button,.dr-tools button,.uc-cat,.uc-all button,.uc-sugg button,.qz-cat,.qz-n,.skip-vote,.choice,.tk-pick button,.ins-ready,.asheet-pill,.kick-btn,.mixer-mute,.pick-p button,.ext-btn,.nope-btn,.fl-btn,#tn):not(:disabled):hover{--f:color-mix(in srgb,var(--f0) 84%,#fff);background:var(--f);filter:none}}
+:is(button,a,summary,#tn):focus-visible{outline:3px solid var(--text);outline-offset:3px}
+:is(.primary,.secondary,.icon-btn,.sound,.ha-create,.ha-join,.hb-cta,.hs-mascot button,.hub-random button,.pin-row button,.pin-taken button,.kw-sugg button,.ng-st button,.update-bar,.draw-btn,.rp-btn,.rp-mode,.of-btn,.opt-btn,.chip-btn,.ct-mini-btn,.ct-chipbtn,.ct-allin,.ct-adds button,.invite,.intro-skip,.ch-tabs button,.ch-g button,.ch-moods button,.cp-dec-ask button,.cp-dec-btns button,.cp-lines button,.cp-money button,.cp-declpick button,.cw-lbtn button,.cw-nums button,.dr-cats button,.dr-choices button,.dr-mode button,.dr-sizes button,.dr-tools button,.uc-cat,.uc-all button,.uc-sugg button,.qz-cat,.qz-n,.skip-vote,.choice,.tk-pick button,.ins-ready,.asheet-pill,.kick-btn,.mixer-mute,.pick-p button,.ext-btn,.nope-btn,.fl-btn,#tn):not(:disabled):active{translate:0 calc(var(--d) - 1px);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--f) 74%,var(--ink)),0 1px 0 var(--ink)}
+:is(.primary,.secondary,.ha-create,.hb-cta,.draw-btn,.fl-btn,.ext-btn,.nope-btn,.choice,#tn):not(:disabled):is(:hover,:active){transform:none}
+:is(.primary,.secondary,.ha-create,.pin-row button,.draw-btn,.rp-btn,.of-btn,.opt-btn,.ct-mini-btn,.ct-chipbtn,.ct-allin,.cp-money button,.cp-pass,.cp-open,.cw-nums button,.dr-tools button,.dr-choices button,.ext-btn,.fl-btn,.choice,.ins-ready,.uc-cat:not(.on),.qz-cat:not(.on),.qz-n:not(.on),#tn):disabled{--f:color-mix(in srgb,var(--f0) 26%,var(--panel));--tx:color-mix(in srgb,var(--text) 58%,var(--panel));background:var(--f);opacity:1;filter:none;translate:0 2px;box-shadow:inset 0 2px 0 color-mix(in srgb,var(--f) 90%,#fff);cursor:not-allowed}
+
+/* คำตอบควิซ: สีเดิมของแต่ละข้อ ใส่เส้นหมึก */
+:is(.qz-opt,#tn){border:2.5px solid var(--ink);box-shadow:inset 0 3px 0 color-mix(in srgb,var(--c) 68%,#fff),inset 0 -5px 0 color-mix(in srgb,var(--c) 74%,var(--ink)),0 5px 0 var(--ink)}
+/* การ์ดคนที่กดโหวตได้ */
+:is(.choice small,.cp-dec-btns small,#tn){color:inherit;opacity:.88}
+:is(.ptile.pick,#tn){background-color:color-mix(in srgb,var(--text) 13%,var(--chip));border:2.5px solid var(--ink);box-shadow:inset 0 2.5px 0 #ffffff26,inset 0 -4px 0 #0003,0 4px 0 var(--ink)}
+:is(.ptile.pick,#tn):not(:disabled):hover{background-color:color-mix(in srgb,var(--accent) 26%,var(--chip))}
+:is(.ptile.pick.sel,#tn){background-color:color-mix(in srgb,var(--accent) 42%,var(--slab,var(--chip)));box-shadow:0 2px 0 var(--ink),0 0 0 3px var(--accent)}
+
+/* แถบสลับ (กรองจำนวนคน / สัปดาห์นี้) */
+:is(.seg,.gang-tabs,#tn){border:2.5px solid var(--ink)}
+:is(.seg button.on,.gang-tabs button.on,.hs-nav .on,#tn){background:var(--accent);color:var(--on-accent);box-shadow:inset 0 2px 0 color-mix(in srgb,var(--accent) 68%,#fff),inset 0 -3px 0 color-mix(in srgb,var(--accent) 74%,var(--ink))}
+
+/* ปุ่มรอง ๆ (ลิงก์ในประโยค): ป้ายบาง ไม่แย่งสายตาปุ่มหลัก */
+:is(.link-btn,.gang-more,.uc-link,.pin-edit,.asheet-min,.back-link,#tn){background:color-mix(in srgb,var(--text) 9%,transparent);border:2px solid var(--ink);border-radius:9px;padding:4px 10px;min-height:30px;line-height:1.5;text-decoration:none;box-shadow:none}
+:is(.link-btn,.gang-more,.uc-link,.pin-edit,.asheet-min,.back-link,#tn):not(:disabled):hover{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--text)}
+:is(.uc-link,#tn){margin-left:8px}
+
+/* ---------- ฉากหลังเต็มจอ: ภาพทึบต่อเนื่องบนลงล่าง + ม่านสีพื้นของเกมทับให้ตัวหนังสืออ่านง่าย ---------- */
+:is(.backdrop,#tn):has(.bx){height:100vh;height:100lvh;opacity:1;-webkit-mask-image:none;mask-image:none;background:var(--bg)}
+.backdrop:has(.bx)::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:.42}
+.app:has(.in-game) .backdrop:has(.bx)::after{opacity:.64}
+.stage-light i{display:none}
+
+/* ป้ายย่อของป๊อปอัปไม่ทับปุ่มท้ายหน้า */
+body:has(.asheet-pill) .app{padding-bottom:96px}
+
+/* ---------- จอมือถือ/แท็บเล็ต ---------- */
+@media(max-width:1099px){
+  /* ป้ายย่อป๊อปอัปลอยเหนือแถบอีโมจิ ไม่ทับกัน */
+  .rx-bar.off{width:max-content;max-width:calc(100% - 16px);white-space:nowrap;font-size:11.5px;padding:10px 14px}
+  body .asheet-pill{bottom:calc(66px + env(safe-area-inset-bottom))}
+  body:has(.asheet-pill) .app{padding-bottom:140px}
+  /* หัวห้อง: ปุ่มคัดลอกอยู่แถวเดียวกับรหัส ตอนเล่นหัวเตี้ยลงให้เห็นเกมเร็วขึ้น */
+  .in-lobby .room-heading h1{gap:8px;flex-wrap:nowrap}
+  .in-lobby .room-code{font-size:30px;letter-spacing:3px;padding:3px 14px 3px 16px}
+  .room-page.in-game .room-heading{padding:10px 14px;margin-bottom:12px}
+  .room-page.in-game .room-heading h1{font-size:23px;margin:2px 0 0}
+  .room-page.in-game .room-heading :is(p,.invite){display:none}
+  /* พื้นที่แตะขั้นต่ำของปุ่มเล็ก */
+  :is(.kick-btn,.cw-lbtn button,.link-btn,.asheet-min,.back-link,#tn){min-height:36px}
+  .kick-btn{min-width:36px}
+}

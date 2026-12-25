@@ -106,7 +106,7 @@ const CAST = {
 };
 const LOOKS = {};
 export const castLook = who => LOOKS[who] ||= (() => { const [c, hair, hc, hat, fit, eyes] = CAST[who]; return { c, look: { hair: N(HAIRS, hair), hc, eyes: eyes ? 11 : who === 'sleeper' ? 2 : 1, mouth: 0, hat: N(HATS, hat), fit: N(FITS, fit), acc: 0, hold: 0 } }; })();
-export function Extra({ who, x = 0, y = 0, size = 28, mood = 'idle', flip, back, mad, children }) {
+export function Extra({ who, x = 0, y = 0, size = 28, mood = 'idle', flip, back, mad, on, children }) {
   const { c, look: l } = castLook(who); const look = mad ? { ...l, eyes: N(EYES, 'ขึงขัง'), mouth: N(MOUTHS, 'ตะโกน') } : l;
-  return <g style={{ transformBox: 'view-box', transformOrigin: '0 0' }} transform={`translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}`}>{back}<Char look={look} color={c} full size={size} x={-size / 2} y={-size * 1.285} mood={mood} />{children}</g>;
+  return <g style={{ transformBox: 'view-box', transformOrigin: '0 0' }} transform={`translate(${x} ${y})${flip ? ' scale(-1 1)' : ''}`}>{back}<Char look={look} color={c} full size={size} x={-size / 2} y={-size * 1.285} mood={mood} on={on} />{children}</g>;
 }

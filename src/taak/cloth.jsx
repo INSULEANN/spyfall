@@ -1,4 +1,5 @@
 // ลายผ้า 12 ลาย (viewBox 100×140) — ต่างกันทั้งรูปและสี ให้จำได้ว่าผืนไหนของใคร • ผ้าตอนจั่วใช้ลายครามเรียบเหมือนกันหมด
+import { Ink, At, Sun, Cloud, Hill, Tree, House, Palm, Bush, Grass } from '../scenery.jsx';
 import React from 'react';
 
 const K = { stroke: '#1d1712', strokeWidth: 3, strokeLinejoin: 'round', strokeLinecap: 'round' };
@@ -42,11 +43,13 @@ export function ClothArt({ pat }) {
   </svg>;
 }
 // ฉากหลังราวตากผ้า: ฟ้าเช้า เมฆ ทุ่งนา บ้านใต้ถุนสูง ต้นตาล
-export const LineBackdrop = () => <svg className="tk-bg" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+export const LineBackdrop = () => <svg className="tk-bg" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><Ink w={2.6}>
   <defs><linearGradient id="tk-sky" x2="0" y2="1"><stop offset="0" stopColor="#5fb4e6" /><stop offset=".62" stopColor="#bfe6f2" /><stop offset="1" stopColor="#ffe9bd" /></linearGradient></defs>
-  <rect width="1200" height="360" fill="url(#tk-sky)" /><circle cx="1050" cy="70" r="70" fill="#fff3c4" opacity=".5" /><circle cx="1050" cy="70" r="38" fill="#ffdf7a" />
-  <g fill="#fff" opacity=".8">{[[140, 60, 1], [470, 40, .8], [790, 90, 1.1]].map(([x, y, s], i) => <path key={i} transform={`translate(${x} ${y}) scale(${s})`} d="M-60 14Q-60 -8 -34 -8Q-24 -30 2 -22Q22 -32 34 -12Q62 -12 60 14Z" />)}</g>
-  <path d="M0 290Q200 240 420 280T840 270T1200 285V360H0Z" fill="#8fc46a" /><path d="M0 325Q300 295 620 322T1200 318V360H0Z" fill="#6aa84f" />
-  <g transform="translate(120 268)"><path d="M-58 0L0 -46L58 0Z" fill="#a34c2b" /><rect x="-44" y="0" width="88" height="34" fill="#c98a52" /><rect x="-10" y="8" width="20" height="26" fill="#6b3f22" /><path d="M-38 34V62M38 34V62M0 34V62" stroke="#6b3f22" strokeWidth="6" /></g>
-  {[[270, 300, 1], [1120, 305, 1.2]].map(([x, y, s], i) => <g key={i} transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 0Q5 -50 0 -100" stroke="#7a5a36" strokeWidth="8" fill="none" /><g fill="#3f8a45">{[0, 45, 90, 135, 180, 225, 270, 315].map(a => <path key={a} d="M0 0Q22 -13 42 0Q22 6 0 0Z" transform={`translate(0 -102) rotate(${a})`} />)}</g></g>)}
-</svg>;
+  <rect width="1200" height="360" fill="url(#tk-sky)" stroke="none" /><At x={1070} y={66}><Sun r={34} /></At>
+  <Ink w={1.6} c="#7fb8c0">{[[140, 66, 1.3], [470, 44, 1], [800, 92, 1.2]].map(([x, y, s], i) => <At key={i} x={x} y={y} s={s}><Cloud /></At>)}</Ink>
+  <Ink w={1.6} c="#6aa873"><Hill d="M-6 292Q200 232 420 268T840 258T1206 276V366H-6Z" c="#a9d88f" />{[[420, 276, 1.1], [474, 278, .9], [760, 266, 1.1], [860, 270, .95]].map(([x, y, s], i) => <At key={i} x={x} y={y} s={s}><Tree c="#8cc790" t="#8aa07a" /></At>)}</Ink>
+  <path d="M-6 318Q300 292 620 314T1206 310V366H-6Z" fill="#7dbf66" />
+  <At x={104} y={322} s={2}><House c="#d99a62" r="#b0503a" lit="#fff3c4" /></At>
+  <At x={236} y={326} s={1.7}><Palm /></At><At x={1132} y={324} s={2}><Palm /></At><At x={1050} y={330} s={1.5}><Bush c="#4f9a5a" /></At><At x={1176} y={338} s={1.2}><Bush c="#4f9a5a" /></At>
+  {[[330, 344], [560, 336], [700, 350], [930, 340]].map(([x, y], i) => <At key={i} x={x} y={y} s={1.3}><Grass c="#a5d982" /></At>)}
+</Ink></svg>;

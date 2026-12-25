@@ -356,27 +356,22 @@ export function CatScare({ name, onClose }) {
   return <div className="cat-scare" onClick={onClose} role="alert">
     <i className="cs-flash" />
     <svg className="cs-cat" viewBox="0 0 200 200" aria-hidden="true">
-      <defs>
-        <radialGradient id="cs-fur" cx=".5" cy=".42"><stop offset="0" stopColor="#ffb05a" /><stop offset=".7" stopColor="#f07a1e" /><stop offset="1" stopColor="#a8450d" /></radialGradient>
-        <radialGradient id="cs-eye" cx=".5" cy=".5"><stop offset="0" stopColor="#fff9b0" /><stop offset=".55" stopColor="#ffd60a" /><stop offset="1" stopColor="#e85d04" /></radialGradient>
-        <radialGradient id="cs-mouth" cx=".5" cy=".3"><stop offset="0" stopColor="#ff4d6d" /><stop offset="1" stopColor="#590d22" /></radialGradient>
-      </defs>
       <g className="cs-fur-spikes" fill="#c4560f">{Array.from({ length: 22 }, (_, i) => <path key={i} d="M100 22l-7 -16 14 0z" transform={`rotate(${i * 16.4 - 172} 100 106)`} />)}</g>
-      <path d="M34 70L22 6l52 40zM166 70l12 -64 -52 40z" fill="url(#cs-fur)" stroke="#5a1f00" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M34 70L22 6l52 40zM166 70l12 -64 -52 40z" fill="#ff9a3c" stroke="#2a2340" strokeWidth="4" strokeLinejoin="round" />
       <path d="M38 58l-6 -36 28 24zM162 58l6 -36 -28 24z" fill="#ff8fa3" />
-      <ellipse cx="100" cy="108" rx="84" ry="78" fill="url(#cs-fur)" stroke="#5a1f00" strokeWidth="3" />
-      <g fill="none" stroke="#a8450d" strokeWidth="5" strokeLinecap="round"><path d="M100 34v22M84 38l4 18M116 38l-4 18" /><path d="M24 100l18 4M22 116l18 0M176 100l-18 4M178 116l-18 0" /></g>
-      <path d="M44 74l40 18M156 74l-40 18" stroke="#3d1300" strokeWidth="8" strokeLinecap="round" />
-      <g><ellipse cx="68" cy="100" rx="20" ry="16" fill="url(#cs-eye)" stroke="#3d1300" strokeWidth="3" /><ellipse cx="132" cy="100" rx="20" ry="16" fill="url(#cs-eye)" stroke="#3d1300" strokeWidth="3" />
-        <ellipse cx="68" cy="101" rx="4" ry="13" fill="#140600" /><ellipse cx="132" cy="101" rx="4" ry="13" fill="#140600" />
+      <ellipse cx="100" cy="108" rx="84" ry="78" fill="#ff9a3c" stroke="#2a2340" strokeWidth="4" />
+      <g fill="none" stroke="#b85a1e" strokeWidth="5" strokeLinecap="round"><path d="M100 34v22M84 38l4 18M116 38l-4 18" /><path d="M24 100l18 4M22 116l18 0M176 100l-18 4M178 116l-18 0" /></g>
+      <path d="M44 74l40 18M156 74l-40 18" stroke="#2a2340" strokeWidth="8" strokeLinecap="round" />
+      <g><ellipse cx="68" cy="100" rx="20" ry="16" fill="#ffe14d" stroke="#2a2340" strokeWidth="4" /><ellipse cx="132" cy="100" rx="20" ry="16" fill="#ffe14d" stroke="#2a2340" strokeWidth="4" />
+        <ellipse cx="68" cy="101" rx="4" ry="13" fill="#2a2340" /><ellipse cx="132" cy="101" rx="4" ry="13" fill="#2a2340" />
         <circle cx="62" cy="94" r="3.4" fill="#fff" /><circle cx="126" cy="94" r="3.4" fill="#fff" /></g>
       <ellipse cx="68" cy="100" rx="30" ry="24" fill="#ffd60a" opacity=".18" className="cs-glow" /><ellipse cx="132" cy="100" rx="30" ry="24" fill="#ffd60a" opacity=".18" className="cs-glow" />
-      <path d="M92 122l8 8 8 -8z" fill="#ff4d6d" stroke="#3d1300" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M60 140q40 -14 80 0q-4 42 -40 42t-40 -42z" fill="url(#cs-mouth)" stroke="#3d1300" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M66 142l8 18 6 -16M134 142l-8 18 -6 -16" fill="#fff" stroke="#3d1300" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M92 122l8 8 8 -8z" fill="#ff4d6d" stroke="#2a2340" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M60 140q40 -14 80 0q-4 42 -40 42t-40 -42z" fill="#8a2433" stroke="#2a2340" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M66 142l8 18 6 -16M134 142l-8 18 -6 -16" fill="#fff" stroke="#2a2340" strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M86 170q14 -10 28 0q-6 8 -14 8t-14 -8z" fill="#ff8fa3" />
       <g stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity=".9"><path d="M54 132l-44 -8M54 140l-46 6M56 148l-40 18M146 132l44 -8M146 140l46 6M144 148l40 18" /></g>
-      <g fill="#fff" opacity=".9"><path d="M14 40l6 6M10 54l8 2M186 40l-6 6M190 54l-8 2" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></g>
+      <g fill="#fff" opacity=".9"><path d="M14 40l6 6M10 54l8 2M186 40l-6 6M190 54l-8 2" stroke="#fff" strokeWidth="4" strokeLinecap="round" /></g>
     </svg>
     <div className="cs-txt"><b>เหมียว!!</b><span>{name} โดนแมวข่วน ตกรอบ!</span><small>แตะเพื่อปิด</small></div>
   </div>;

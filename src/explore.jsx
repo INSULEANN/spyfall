@@ -7,6 +7,8 @@ import { Phase, RoleCard, useRoleCard, Outcome, RevealGrid, Leaderboard, HostBar
 import { play as sfx } from './sfx.js';
 import './explore.css';
 import { Char } from './char.jsx';
+import { TrailBack } from './stageback.jsx';
+import { Ink, At, Tree } from './scenery.jsx';
 import { shuffle, pickBad } from './rand.js';
 
 export const STAGES = [
@@ -155,25 +157,17 @@ function ExploreTrail({ r, res, av, nameOf, myId, leader, team, wide }) {
   const cap = { pick: `👑 ${leader === myId ? 'คุณ' : nameOf(leader)} กำลังเลือกคนไปด่าน${STAGES[st].name}`, approve: '🎒 คณะนี้ยืนรอ — ทุกคนโหวตว่าให้ไปไหม', mission: `🔦 คณะกำลังสำรวจ${STAGES[st].name}…`, hunt: '🔍 เฉลยโจรแล้ว! โจรกำลังตามหาผู้ถือตะเกียง', win: '💰 นักสำรวจได้สมบัติ!', lose: '💥 โจรชนะ วิหารพัง!' }[mode];
   return <div className={'xt' + (night ? ' night' : '') + (wide ? ' wide' : '')} aria-hidden="true">
     <svg viewBox={vb} preserveAspectRatio="xMidYMid meet">
-      <defs><linearGradient id="xt-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={night ? '#0b1324' : '#1f5a3e'} /><stop offset="1" stopColor={night ? '#1d2a3a' : '#8cc79a'} /></linearGradient></defs>
-      <rect width="800" height="200" fill="url(#xt-sky)" />
-      {night && <g fill="#fff">{[[60, 30], [180, 18], [330, 40], [470, 22], [620, 36], [740, 16]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="1.6" opacity=".8" />)}<circle cx="700" cy="40" r="14" fill="#fff4c9" /></g>}
-      <path d="M0 150 Q70 92 150 132 T320 118 T500 126 T660 112 T800 124 V200 H0 Z" fill={night ? '#12241a' : '#2f6338'} />
-      <g fill={night ? '#0e1d14' : '#24502c'}>{[30, 130, 205, 300, 365, 455, 520, 600, 655].map((x, i) => <path key={i} d={`M${x} 152 l18 -${46 + (i % 3) * 12} l18 ${46 + (i % 3) * 12} z`} />)}</g>
-      <g transform="translate(762 152)"><path d="M-34 0 V-62 L0 -92 L34 -62 V0 Z" fill="#7a6a48" /><path d="M-40 -60 L0 -98 L40 -60" stroke="#5a4a2e" strokeWidth="6" fill="none" /><rect x="-11" y="-38" width="22" height="38" fill="#2b1d10" />
-        {mode === 'lose' && <text y="-40" textAnchor="middle" fontSize="40">💥</text>}{mode === 'win' && <text y="-40" textAnchor="middle" fontSize="38" className="xt-bob">💰</text>}</g>
-      <rect y="152" width="800" height="48" fill={night ? '#1a2814' : '#4d6b2b'} />
-      <path d={`M0 184 ${TRAIL_X.map(x => `L${x} 184`).join(' ')} L740 184`} stroke="#e2c58a" strokeWidth="5" fill="none" strokeDasharray="3 9" strokeLinecap="round" opacity=".85" />
+      <TrailBack night={night} mode={mode} />
+      <path d={`M0 184 ${TRAIL_X.map(x => `L${x} 184`).join(' ')} L740 184`} stroke="#2a2340" strokeWidth="2.6" fill="none" strokeDasharray="1 9" strokeLinecap="round" opacity=".6" />
       {TRAIL_X.map((x, i) => { const h = hist.find(v => v.stage === i); const cur = !res && mode !== 'hunt' && i === st;
-        return <g key={i} transform={`translate(${x} 184)`}><circle r="13" fill={h ? (h.ok ? '#3fb56c' : '#e0525e') : cur ? '#ffcf5a' : '#f3e2b6'} stroke={cur ? '#fff' : '#3a2410'} strokeWidth="2.5" className={cur ? 'xt-pulse' : ''} />
+        return <g key={i} transform={`translate(${x} 184)`}><circle r="13" fill={h ? (h.ok ? '#3fb56c' : '#e0525e') : cur ? '#ffcf5a' : '#f3e2b6'} stroke="#2a2340" strokeWidth="2.4" className={cur ? 'xt-pulse' : ''} />
           <text y="1" textAnchor="middle" dominantBaseline="central" fontSize="15" fontWeight="900" fill={h ? '#fff' : '#3a2410'} fontFamily="sans-serif">{h ? (h.ok ? '✓' : '✕') : i + 1}</text>
           {!(cur && who.length) && <text x="0" y="-22" textAnchor="middle" fontSize="20">{h ? (h.ok ? '🚩' : '💥') : STAGES[i].icon}</text>}</g>; })}
       {mode === 'hunt' && <g><path d="M400 0 L330 170 L470 170 Z" fill="#fff4c9" opacity=".14" className="xt-search" /><text x="400" y="120" textAnchor="middle" fontSize="44">🔍</text></g>}
       {who.length > 0 && <g transform={`translate(${x0} 168)`}><g className={walk ? 'xt-march' : ''}>
         {who.map((id, i) => { const a = av(id); const x = (i - (who.length - 1) / 2) * (W * 0.86);
           return <g key={id} transform={`translate(${x} 0)`}>
-            {mode === 'pick' && id === leader && <g transform="translate(-34 -54)"><rect width="3" height="48" fill="#6b4220" /><path d="M0 0 h-22 l6 6 l-6 6 h22 z" fill="#ff5f6d" /></g>}
-            <g className={(walk ? 'xt-step s' : 'xt-wait s') + (i % 3)}><Char look={a?.look} color={a?.c ?? 13} full size={W} x={-W / 2} y={-H + 6} mood={walk ? 'walk' : mode === 'pick' ? 'think' : 'idle'} /></g>
+            <g className={(walk ? 'xt-step s' : 'xt-wait s') + (i % 3)}><Char look={a?.look} color={a?.c ?? 13} full size={W} x={-W / 2} y={-H + 6} mood={walk ? 'walk' : mode === 'pick' ? 'think' : 'idle'} on={mode === 'pick' && id === leader ? LEAD_FLAG : undefined} /></g>
             <text y={-H + 2} textAnchor="middle" fontSize={fs} className={'xt-name' + (id === myId ? ' me' : '')}>{id === myId ? 'คุณ' : nameOf(id)}</text></g>; })}
       </g></g>}
     </svg>
@@ -224,7 +218,7 @@ const bricks = (x1, x2, y1, y2, off = 0) => { let d = ''; const rows = Math.max(
   for (let i = 0; i < rows; i++) for (let x = x1 + ((i + off) % 2 ? 8 : 17); x < x2 - 4; x += 17) d += `M${x} ${(y1 + i * rh).toFixed(1)}v${rh.toFixed(1)}`;
   return d; };
 const Slab = ({ x1, x2, y1, y2, off = 0 }) => <>
-  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill={TC.s} stroke={TC.j} strokeWidth="1.5" />
+  <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill={TC.s} stroke="#2a2340" strokeWidth="2" />
   <rect x={x1 + 1} y={y1 + 1} width={x2 - x1 - 2} height="3" fill={TC.l} /><rect x={x1 + 1} y={y2 - 5} width={x2 - x1 - 2} height="4" fill={TC.d} opacity=".8" />
   <path d={bricks(x1, x2, y1 + 4, y2 - 5, off)} stroke={TC.j} strokeWidth="1" opacity=".5" /></>;
 const Vine = ({ x, y, len = 22 }) => <g><path d={`M${x} ${y} q4 ${len * .3} 0 ${len * .55} q-4 ${len * .25} 0 ${len * .45}`} stroke={TC.v} strokeWidth="2.2" fill="none" strokeLinecap="round" />
@@ -254,7 +248,7 @@ function Temple() {
       <path d={sd < 0 ? 'M-12 -6 V-30 Q-12 -42 0 -44 V-6 Z' : 'M12 -6 V-30 Q12 -42 0 -44 V-6 Z'} fill="#1e140a" stroke={TC.l} strokeWidth="2" />
     </Piece>)}
     <Piece x={12} r={34} d={0}>
-      <path d="M-30 -50 L-26 -60 L-21 -60 L-18 -71 L-13 -71 L-10 -82 L-6 -82 L0 -100 L6 -82 L10 -82 L13 -71 L18 -71 L21 -60 L26 -60 L30 -50 Z" fill={TC.s} stroke={TC.j} strokeWidth="1.5" />
+      <path d="M-30 -50 L-26 -60 L-21 -60 L-18 -71 L-13 -71 L-10 -82 L-6 -82 L0 -100 L6 -82 L10 -82 L13 -71 L18 -71 L21 -60 L26 -60 L30 -50 Z" fill={TC.s} stroke="#2a2340" strokeWidth="2" />
       <path d="M-26 -60 H26 M-18 -71 H18 M-10 -82 H10" stroke={TC.j} strokeWidth="1.2" opacity=".6" />
       <circle cy="-64" r="5" fill="#ffd34d" stroke={TC.j} strokeWidth="1.2" /><circle cy="-64" r="2" fill={TC.j} />
       <Moss x={-14} y={-60} w={7} /><Vine x={24} y={-59} len={14} />
@@ -262,16 +256,18 @@ function Temple() {
     <path d="M-6 -48 L4 -32 L-4 -20 L6 -4 L-2 12 M40 -4 L32 10 L42 24 L34 40 M-54 22 L-46 34 L-56 46" stroke="#1a1208" strokeWidth="2.5" fill="none" strokeLinejoin="round" className="efx-crack" />
   </g>;
 }
+// ธงหัวหน้าคณะ ถือในมือซ้าย (มือขวาแตะหัวคิดอยู่)
+const LEAD_FLAG = { handL: <g><path d="M0 12 V-44" stroke="#2a2340" strokeWidth="5" strokeLinecap="round" /><path d="M0 12 V-44" stroke="#a0673a" strokeWidth="2.6" strokeLinecap="round" /><path d="M-1 -44 h-22 l6 6 l-6 6 h22 z" fill="#ff5f6d" stroke="#2a2340" strokeWidth="1.6" strokeLinejoin="round" /></g> };
 // ตะเกียงน้ำมัน: จุดแขวน (หูหิ้ว) อยู่ที่ (0,0) ห้อยลงล่าง
 const Lantern = ({ glowCls = 'efx-lamp-glow on', out }) => <g>
   <circle cy="22" r="26" fill="#ffd34d" opacity=".35" className={glowCls} />
-  <path d="M-6 9 Q0 -3 6 9" stroke="#2e2418" strokeWidth="2.2" fill="none" />
-  <path d="M-9 9 H9 L7 14 H-7 Z" fill="#4a3a2a" stroke="#2e2418" strokeWidth="1" /><circle cy="8.5" r="1.8" fill="#6b5a3a" />
-  <rect x="-7.5" y="14" width="15" height="19" rx="3" fill="url(#efx-glass)" stroke="#2e2418" strokeWidth="1.2" />
+  <path d="M-6 9 Q0 -3 6 9" stroke="#2a2340" strokeWidth="2.2" fill="none" />
+  <path d="M-9 9 H9 L7 14 H-7 Z" fill="#4a3a2a" stroke="#2a2340" strokeWidth="1" /><circle cy="8.5" r="1.8" fill="#6b5a3a" />
+  <rect x="-7.5" y="14" width="15" height="19" rx="3" fill="url(#efx-glass)" stroke="#2a2340" strokeWidth="1.2" />
   <path d="M0 18 Q4.5 24 0 29 Q-4.5 24 0 18 Z" fill="#ff9a2a" className={out ? 'efx-flame' : 'efx-flick'} /><path d="M0 21 Q2.2 25 0 28 Q-2.2 25 0 21 Z" fill="#fff6c8" className={out ? 'efx-flame' : ''} />
   {out && <rect x="-7.5" y="14" width="15" height="19" rx="3" fill="#1a1a22" className="efx-dark" />}
-  <path d="M-7.5 14 V33 M7.5 14 V33 M0 14 V17 M0 30 V33" stroke="#2e2418" strokeWidth="1.6" />
-  <path d="M-9 33 H9 L7 37 H-7 Z" fill="#4a3a2a" stroke="#2e2418" strokeWidth="1" />
+  <path d="M-7.5 14 V33 M7.5 14 V33 M0 14 V17 M0 30 V33" stroke="#2a2340" strokeWidth="1.6" />
+  <path d="M-9 33 H9 L7 37 H-7 Z" fill="#4a3a2a" stroke="#2a2340" strokeWidth="1" />
 </g>;
 
 // ---------- จบเกม (ราว 4 วิ) ----------
@@ -282,8 +278,8 @@ export function EndFx({ res, r, av, nameOf }) {
   const roles = r.roles || {}; const ids = r.order || Object.keys(roles);
   const bads = ids.filter(id => sideOf(roles[id]) === 'bad'); const seer = ids.find(id => roles[id] === 'lantern');
   const kind = endKind(res);
-  const Guy = ({ id, x, y = 70, mood, cls = '', w = 50, name = true, children }) => { const a = av(id); const h = w * 1.4;
-    return <g transform={`translate(${x} ${y})`}><g className={cls}><Char look={a?.look} color={a?.c ?? 13} full size={w} x={-w / 2} y={-h + 4} mood={mood} />{children}</g>
+  const Guy = ({ id, x, y = 70, mood, cls = '', w = 50, name = true, on, children }) => { const a = av(id); const h = w * 1.4;
+    return <g transform={`translate(${x} ${y})`}><g className={cls}><Char look={a?.look} color={a?.c ?? 13} full size={w} x={-w / 2} y={-h + 4} mood={mood} on={on} />{children}</g>
       {name && <text y="16" textAnchor="middle" className="efx-name">{nameOf(id)}</text>}</g>; };
   const spread = (n, w) => Array.from({ length: n }, (_, i) => n === 1 ? 0 : -w / 2 + (w * i) / (n - 1));
   let art, title, sub;
@@ -309,10 +305,9 @@ export function EndFx({ res, r, av, nameOf }) {
     sub = res.reason === 'rejects' ? `ถูกค้านติดกัน ${MAX_REJECT} ครั้ง จนแตกคอกันเอง` : `ด่านพังครบ ${WIN_AT} ด่าน — วิหารถล่มทั้งหลัง`;
     art = <>
       <circle cy="-24" r="92" fill="#ff8a3a" opacity=".13" />
-      <g fill="#1c0d07">{[[-176, 78, 70], [-140, 78, 52], [150, 78, 64], [178, 78, 80]].map(([x, y, h], i) => <path key={i} d={`M${x - 26} ${y} Q${x - 22} ${y - h * .6} ${x} ${y - h} Q${x + 22} ${y - h * .6} ${x + 26} ${y} Z`} />)}
-        <rect x="-180" y="76" width="360" height="40" /></g>
+      <Ink w={2.2}>{[[-168, 80, 1.1], [-132, 80, .85], [138, 80, .95], [170, 80, 1.15]].map(([x, y, s], i) => <At key={i} x={x} y={y} s={s}><Tree c="#4f7a5c" t="#6b4a3c" /></At>)}<path d="M-184 79Q0 71 184 79Q150 98 60 100Q0 108 -60 100Q-150 98 -184 79Z" fill="#5a6a48" /></Ink>
       <g className="efx-quake"><Temple /></g>
-      <path d="M-124 86 L-112 74 L-96 70 L-80 62 L-60 60 L-44 52 L-22 50 L-4 44 L14 48 L32 50 L52 56 L70 60 L88 66 L104 72 L122 86 Z" fill="#6a5838" stroke={TC.j} strokeWidth="1.5" className="efx-rubble" style={{ '--d': '0s' }} />
+      <path d="M-124 86 L-112 74 L-96 70 L-80 62 L-60 60 L-44 52 L-22 50 L-4 44 L14 48 L32 50 L52 56 L70 60 L88 66 L104 72 L122 86 Z" fill="#6a5838" stroke="#2a2340" strokeWidth="2" className="efx-rubble" style={{ '--d': '0s' }} />
       {[[-100, 76, 11], [-78, 68, 13], [-56, 62, 12], [-34, 56, 15], [-12, 50, 13], [10, 52, 16], [32, 56, 12], [52, 62, 14], [74, 68, 12], [96, 76, 11], [-66, 80, 12], [-20, 70, 14], [22, 72, 13], [64, 80, 12], [0, 62, 10], [-44, 72, 10], [44, 70, 11]].map(([x, y, w], i) => <path key={i} d={`M${x - w} ${y + 4} L${x - w * .7} ${y - w * .55} L${x + w * .2} ${y - w * .7} L${x + w} ${y - w * .2} L${x + w * .85} ${y + 5} Z`} fill={[TC.s, TC.d, TC.l][i % 3]} stroke={TC.j} strokeWidth="1.2" className="efx-rubble" style={{ '--d': 0.04 + (i % 6) * 0.04 + 's' }} />)}
       <Moss x={-52} y={58} w={8} /><Vine x={30} y={50} len={12} />
       {[-96, -50, -4, 44, 92].map((x, i) => <ellipse key={i} cx={x} cy="58" rx="46" ry="34" fill="url(#efx-dust)" className="efx-dust" style={{ '--d': i * 0.07 + 's' }} />)}
@@ -329,16 +324,16 @@ export function EndFx({ res, r, av, nameOf }) {
       <g transform="translate(0 46)"><g className="efx-rays">{Array.from({ length: 12 }, (_, i) => <path key={i} d="M-6 0 L0 -110 L6 0 Z" fill="#ffd34d" opacity=".45" transform={`rotate(${i * 30})`} />)}</g></g>
       <g transform="translate(0 70)">
         <circle cy="-22" r="34" fill="#ffd34d" opacity=".35" className="efx-chest-glow" />
-        <rect x="-26" y="-24" width="52" height="26" rx="3" fill="#8a5530" stroke="#4a2a10" strokeWidth="2" /><rect x="-26" y="-14" width="52" height="5" fill="#ffd34d" /><rect x="-4" y="-18" width="8" height="10" rx="1" fill="#ffd34d" />
-        <path d="M-26 -24 Q0 -44 26 -24 Z" fill="#a0643c" stroke="#4a2a10" strokeWidth="2" className="efx-lid" />
-        {Array.from({ length: 9 }, (_, i) => <circle key={i} r="4.5" fill="#ffd34d" stroke="#c98a1a" strokeWidth="1.5" className="efx-coin" style={{ '--x': (i - 4) * 14 + 'px', '--y': -60 - (i % 3) * 18 + 'px', '--d': i * 0.05 + 's' }} />)}
+        <rect x="-26" y="-24" width="52" height="26" rx="3" fill="#8a5530" stroke="#2a2340" strokeWidth="2.2" strokeLinejoin="round" /><rect x="-26" y="-14" width="52" height="5" fill="#ffd34d" /><rect x="-4" y="-18" width="8" height="10" rx="1" fill="#ffd34d" />
+        <path d="M-26 -24 Q0 -44 26 -24 Z" fill="#a0643c" stroke="#2a2340" strokeWidth="2.2" strokeLinejoin="round" className="efx-lid" />
+        {Array.from({ length: 9 }, (_, i) => <circle key={i} r="4.5" fill="#ffd34d" stroke="#2a2340" strokeWidth="1.8" className="efx-coin" style={{ '--x': (i - 4) * 14 + 'px', '--y': -60 - (i % 3) * 18 + 'px', '--d': i * 0.05 + 's' }} />)}
       </g>
-      {seer && <Guy id={seer} x={-112} mood="happy" cls="efx-hop"><path d="M14 -26 L32 -82" stroke="#2e1a0a" strokeWidth="6" strokeLinecap="round" /><path d="M14 -26 L32 -82 l8 -2" stroke="#c08a4a" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><g transform="translate(40 -84) scale(1.35)"><Lantern /></g></Guy>}
+      {seer && <Guy id={seer} x={-112} mood="happy" cls="efx-hop" on={{ hand: <><path d="M-3 9 L8 -30" stroke="#2e1a0a" strokeWidth="6" strokeLinecap="round" /><path d="M-3 9 L8 -30 l8 -2" stroke="#c08a4a" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /><g transform="translate(16 -32)"><Lantern /></g></> }} />}
       {bads.map((id, i) => <Guy key={id} id={id} x={xs[i]} mood="shock" cls="efx-shake" w={42} />)}
       <g className="efx-cage">
-        <rect x={lo} y="-6" width={hi - lo} height="6" rx="2" fill="#5a4a3a" />
-        {Array.from({ length: Math.round((hi - lo) / 14) + 1 }, (_, i) => <rect key={i} x={lo + i * ((hi - lo) / Math.round((hi - lo) / 14)) - 1.5} y="-4" width="3" height="78" fill="#3a3028" />)}
-        <rect x={lo} y="70" width={hi - lo} height="5" rx="2" fill="#5a4a3a" />
+        <rect x={lo} y="-6" width={hi - lo} height="6" rx="2" fill="#8f93a8" stroke="#2a2340" strokeWidth="1.8" />
+        {Array.from({ length: Math.round((hi - lo) / 14) + 1 }, (_, i) => <rect key={i} x={lo + i * ((hi - lo) / Math.round((hi - lo) / 14)) - 1.5} y="-4" width="4" height="76" fill="#b9c0d0" stroke="#2a2340" strokeWidth="1.5" />)}
+        <rect x={lo} y="70" width={hi - lo} height="5" rx="2" fill="#8f93a8" stroke="#2a2340" strokeWidth="1.8" />
       </g>
     </>;
   }

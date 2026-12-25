@@ -182,8 +182,11 @@ const ARM_R = flip(ARM), LEG_R = flip(LEG), SHOE_R = flip(SHOE);
 const HAIR_FIT = 'translate(50 0) scale(1.07 1) translate(-50 -5)';
 const EI = n => Math.max(0, EYES.findIndex(x => x.n === n)), MI = n => Math.max(0, MOUTHS.findIndex(x => x.n === n));
 // สีหน้าตามท่า (ทับตา/ปากที่แต่งไว้) — ท่าอื่นใช้หน้าที่ผู้เล่นแต่ง
-const FACE = { happy: ['ยิ้มตาหยี', 'หัวเราะ'], sad: ['ตาเศร้า', 'เศร้า'], shock: ['ตกใจ', 'อ้าปากค้าง'], dead: ['ตา X', 'เบี้ยว'], wave: [null, 'ยิ้มกว้าง'], think: [null, 'ยิ้มมุมปาก'] };
-function CharImpl({ look, color = 0, full = false, size, x, y, mood }) {
+const FACE = { happy: ['ยิ้มตาหยี', 'หัวเราะ'], sad: ['ตาเศร้า', 'เศร้า'], shock: ['ตกใจ', 'อ้าปากค้าง'], dead: ['ตา X', 'เบี้ยว'], wave: [null, 'ยิ้มกว้าง'], sleep: ['ง่วง', 'ยิ้ม'], think: [null, 'ยิ้มมุมปาก'] };
+// on = ของที่ฉากใส่ให้ตัวละคร เกาะกระดูกจริงจึงขยับตามทุกท่า (ห้ามวาดหมวก/ของถือทับข้างนอก <Char>)
+//   hat (แทนหมวกเดิม) head face body arms (แทนแขนทั้งสอง วาดหน้าตัว) = พิกัดเดียวกับที่ใช้วาง x,y ของ Char
+//   hand (มือขวา แทนของถือเดิม) handL (มือซ้าย) = จุด 0,0 อยู่กลางฝ่ามือ ขนาดเท่าหน่วยของฉาก
+function CharImpl({ look, color = 0, full = false, size, x, y, mood, on }) {
   const l = fixLook(look); const body = (BODY_COLORS[color] || BODY_COLORS[0]).f; const hc = HAIR_COLORS[l.hc].f; const H = HAIRS[l.hair];
   const hat = HATS[l.hat], fit = FITS[l.fit], acc = ACCS[l.acc], hold = HOLDS[l.hold];
   const cid = 'ce' + useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -195,6 +198,11 @@ function CharImpl({ look, color = 0, full = false, size, x, y, mood }) {
   const mouth = fx[1] ? MOUTHS[MI(fx[1])].d() : MOUTHS[l.mouth].d();
   const vb = full ? '0 -8 100 140' : hat.tall ? '0 -16 100 100' : '6 -4 88 88';
   const dur = 8 + seed % 5, css = { '--bd': -((seed * 1.7) % dur).toFixed(2) + 's', '--ic': dur + 's' };
+  const k = 100 / (size || 100), at = s => on?.[s] && <g className="ch-on" transform={`translate(0 -8) scale(${k}) translate(${-(x || 0)} ${-(y || 0)})`}>{on[s]}</g>;
+  const grip = (s, gx) => <g className="ch-on" transform={`translate(${gx} 95) scale(${k})`}>{on[s]}</g>;
+  const held = () => on?.hand ? grip('hand', 87) : hold.d?.();
+  const heldL = () => on?.handL ? <g className="ch-hl">{grip('handL', 13)}{hand(13)}</g> : hand(13);
+  const capOn = () => on?.hat ? at('hat') : hat.d?.(hc);
   const hand = x => <circle cx={x} cy="95" r="5.6" fill={body} stroke={OL} strokeWidth="2.2" />;
   const svg = (cls, kids) => <svg viewBox={vb} width={size} height={full ? size * 1.4 : size} className={'char' + cls} style={css} overflow={full ? 'visible' : undefined} aria-hidden="true" x={x} y={y}><defs><clipPath id={cid}><path d={EGG} /></clipPath></defs>{kids}</svg>;
   const belly = <><path d={SHADE} fill={OL} opacity=".13" /><ellipse cx="33" cy="30" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-35 33 30)" /></>;
@@ -206,17 +214,17 @@ function CharImpl({ look, color = 0, full = false, size, x, y, mood }) {
     return svg(' side m-' + m, <>
       <ellipse cx="50" cy="128.5" rx="20" ry="3.2" fill="#000" opacity=".16" className="ch-shadow" />
       <g className="ch-rt">
-        <g className="ch-far"><g transform="translate(34 0)">{part(ARM, 'a', sl)}{hand(13)}</g></g>
+        <g className="ch-far"><g transform="translate(34 0)">{part(ARM, 'a', sl)}{heldL()}</g></g>
         {leg('f')}{leg('n')}
         <g className="ch-bd">
           <g transform="translate(-6 0)">{fit.bk?.()}</g>
           <g className="ch-hr"><g transform={'translate(-5 0) ' + HAIR_FIT}>{H.back?.(hc)}</g></g>
           <path d={EGG} fill={body} />
           <g clipPath={`url(#${cid})`}><g transform="translate(16 0)">{fit.cl?.()}</g>{belly}</g>{line}
-          <g transform="translate(60 0) scale(.86 1) translate(-50 0)">{fit.fr?.()}</g>
-          <g clipPath={`url(#${cid})`}><g transform="translate(80 5) scale(.84 1) translate(-50 0)">{cheeks}<g className="ch-ey">{eyes}</g>{mouth}{acc.d?.()}</g></g>
-          <g className="ch-hr"><g transform={'translate(5 0) ' + HAIR_FIT}>{H.front?.(hc)}</g>{hat.d?.(hc)}</g>
-          <g className="ch-near"><g transform="translate(-32 0)">{part(ARM_R, 'a', sl)}<g className="ch-hd">{hold.d?.()}{hand(87)}</g></g></g>
+          <g transform="translate(60 0) scale(.86 1) translate(-50 0)">{fit.fr?.()}</g>{at('body')}
+          <g clipPath={`url(#${cid})`}><g transform="translate(80 5) scale(.84 1) translate(-50 0)">{cheeks}<g className="ch-ey">{eyes}</g>{mouth}{acc.d?.()}</g></g>{at('face')}
+          <g className="ch-hr"><g transform={'translate(5 0) ' + HAIR_FIT}>{H.front?.(hc)}</g>{capOn()}{at('head')}</g>
+          <g className="ch-near"><g transform="translate(-32 0)">{part(ARM_R, 'a', sl)}<g className="ch-hd">{held()}{hand(87)}</g></g></g>
         </g>
       </g></>);
   }
@@ -244,24 +252,24 @@ function CharImpl({ look, color = 0, full = false, size, x, y, mood }) {
       <g className="ch-bd"><g className="ch-br">
         {fit.bk?.()}
         <g className="ch-hr"><g transform={HAIR_FIT}>{H.back?.(hc)}</g></g>
-        <g className="ch-al">{part(ARM, 'a', sl)}{hand(13)}</g>
-        <g className="ch-ar">{part(ARM_R, 'a', sl)}<g className="ch-hd">{hold.d?.()}{hand(87)}</g></g>
+        {!on?.arms && <><g className="ch-al">{part(ARM, 'a', sl)}{heldL()}</g>
+        <g className="ch-ar">{part(ARM_R, 'a', sl)}<g className="ch-hd">{held()}{hand(87)}</g></g></>}
         <path d={EGG} fill={body} />
         <g clipPath={`url(#${cid})`}>{fit.cl?.()}{belly}</g>{line}
-        {fit.fr?.()}
+        {fit.fr?.()}{at('body')}{at('arms')}
         <g className="ch-fc"><g transform="translate(0 5)">
           {cheeks}
           <g className="ch-ey"><g transform={m === 'think' ? 'translate(3 -2)' : undefined}>{eyes}</g></g>
           {m === 'talk' ? <><g className="ch-mo">{mouth}</g><g className="ch-mo2">{MOUTHS[MI('ปากโอ')].d()}</g></> : mouth}
           {m === 'sad' && <path className="ch-tear" d="M65 51 C63 56 64 59 66 59 C68 59 69 56 65 51Z" fill="#7cc4ff" stroke={OL} strokeWidth="1" />}
           {acc.d?.()}
-        </g></g>
-        <g className="ch-hr"><g transform={HAIR_FIT}>{H.front?.(hc)}</g>{hat.d?.(hc)}</g>
+        </g>{at('face')}</g>
+        <g className="ch-hr"><g transform={HAIR_FIT}>{H.front?.(hc)}</g>{capOn()}{at('head')}</g>
         {m === 'think' && <g className="ch-dots" fill="#fff" stroke={OL} strokeWidth="1.2"><circle cx="88" cy="20" r="2.6" /><circle cx="95" cy="11" r="3.4" /><circle cx="104" cy="0" r="4.4" /></g>}
       </g></g>
     </g></>);
 }
-export const Char = memo(CharImpl, (a, b) => a.color === b.color && a.full === b.full && a.size === b.size && a.x === b.x && a.y === b.y && a.mood === b.mood && JSON.stringify(a.look) === JSON.stringify(b.look));
+export const Char = memo(CharImpl, (a, b) => a.color === b.color && a.full === b.full && a.size === b.size && a.x === b.x && a.y === b.y && a.mood === b.mood && a.on === b.on && JSON.stringify(a.look) === JSON.stringify(b.look));
 
 // ---------- หน้าแต่งตัว ----------
 const TABS = [['color', '🎨 สีตัว'], ['hair', '💇 ทรงผม'], ['hc', '🖌️ สีผม'], ['eyes', '👀 ตา'], ['mouth', '👄 ปาก'], ['hat', '🎩 หมวก'], ['fit', '👕 ชุด'], ['acc', '🕶️ ของบนหน้า'], ['hold', '🎈 ของถือ']];

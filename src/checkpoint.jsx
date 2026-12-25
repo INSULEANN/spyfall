@@ -1,6 +1,8 @@
 // เกม "จ่าตรวจวัยรุ่นทรงเอ" — ด่านตรวจกลางดึก: วัยรุ่นยัดของใส่กระเป๋า บอกจ่าว่าเป็นของอะไร (โกหกได้) แล้วต่อรอง/ยัดเงินใต้โต๊ะ
 // จ่าเลือกเปิดตรวจ หรือปล่อยผ่าน • ทุกคนผลัดกันเป็นจ่า • จบเกมนับ ราคาของ + โบนัสที่ 1/2 ของแต่ละชนิด + เงิน
 // (กลไกแนวเกมบลัฟลักลอบขนของที่มีอยู่ทั่วไป แต่ชื่อ ของ ภาพ ธีมเป็นของเราเองทั้งหมด • ของเถื่อนเป็นของซ่าขำ ๆ เท่านั้น)
+import { Ink, Bike } from './scenery.jsx';
+import { Char } from './char.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ref, runTransaction } from 'firebase/database';
 import { RotateCcw } from 'lucide-react';
@@ -344,11 +346,15 @@ export function OpenFx({ fx, nameOf, myId, onClose }) {
     </div>
   </div>;
 }
+// วัยรุ่นขี่มอเตอร์ไซค์พร้อมกระเป๋า (หันขวา)
+const RideArt = () => <svg viewBox="-60 -84 124 92" width="170" style={{ transform: 'scaleX(-1)' }} aria-hidden="true"><Ink w={2.4}><Bike>
+  <g transform="translate(-10 -40)" stroke="none"><Char look={{ hair: 0, hc: 0, eyes: 1, mouth: 9, hat: 4, fit: 1, acc: 0, hold: 0 }} color={2} full size={46} x={-23} y={-46} mood="ride" /></g>
+  <g transform="translate(-36 -40)"><path d="M-14 12V-10Q-14 -20 -2 -20Q12 -20 12 -8V12Z" fill="#5fa65a" /><path d="M-9 -2H8V9H-9Z" fill="#7cc26a" strokeWidth="1.8" /></g></Bike></Ink></svg>;
 // ป๊อปอัปปล่อยผ่าน: มอเตอร์ไซค์ซิ่งผ่านด่าน + เงินใต้โต๊ะลอยไปหาจ่า
 export function PassFx({ fx, nameOf, myId, onClose }) {
   const you = id => (id === myId ? 'คุณ' : nameOf(id)); const bribe = fx.m > 0 || (fx.g || []).length > 0;
   return <div className="cp-pfx" onClick={onClose}>
-    <div className="cp-pfx-road"><span className="cp-pfx-bike">🛵<i>🎒</i></span>{bribe && Array.from({ length: 6 }, (_, i) => <i key={i} className="cp-coin" style={{ '--i': i }}>💸</i>)}</div>
+    <div className="cp-pfx-road"><span className="cp-pfx-bike"><RideArt /></span>{bribe && Array.from({ length: 6 }, (_, i) => <i key={i} className="cp-coin" style={{ '--i': i }}>💸</i>)}</div>
     <div className="cp-pfx-box"><b>✅ ปล่อยผ่าน!</b><span>{you(fx.id)} ซิ่งผ่านด่านพร้อมกระเป๋า {fx.n} ชิ้น</span>{bribe && <em>💸 ซองใต้โต๊ะ {fx.m > 0 ? money$(fx.m) : ''}{(fx.g || []).length ? ' + ' + icons(fx.g) : ''} → จ่า{you(fx.by)}</em>}</div>
   </div>;
 }
