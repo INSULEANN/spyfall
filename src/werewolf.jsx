@@ -473,14 +473,17 @@ export function WolfGame({ db, room, roomCode, myId, players, isHost, scores, so
       <Outcome art={res.winner === 'village' ? 'villager' : res.winner === 'fool' ? 'fool' : 'wolf'} tone={res.winner === 'village' ? 'good' : 'bad'} title={WIN_TXT[res.winner] || WIN_TXT.wolf}>
         หมาป่าคือ <Voters ids={wolves} av={av} size={24} /> <b>{wolves.map(nameOf).join(', ')}</b> • เล่นไป {r.day} วัน{lovers.length === 2 && <><br />💞 คู่รัก: <b>{nameOf(lovers[0])} ❤ {nameOf(lovers[1])}</b>{res.loveBonus ? ` — รอดทั้งคู่ +${WOLF_SCORE.love}` : ''}</>}</Outcome>
       <Replay scenes={wolfScenes(r, res)} av={av} nameOf={nameOf} />
+    </>}
+
+    </div><div className="gside">
+    {/* จบเกม: บทบาทกับคะแนนอยู่ช่องขวา ไม่ปล่อยครึ่งจอโล่ง */}
+    {res && <>
       <SecH icon="🎭">บทบาทของแต่ละคน</SecH>
       <RevealGrid av={av} nameOf={nameOf} items={players.map(p => { const k = r.roles?.[p.id]; const ri = W_ROLES[k] || W_ROLES.villager; return { id: p.id, art: W_ART[k] || 'villager', label: ri.name, bad: ri.side === 'wolf', dead: !alive[p.id], extra: (alive[p.id] ? 'รอดชีวิต' : '💀 ตาย') + (lovers.includes(p.id) ? ' • 💞' : '') }; })} />
       <SecH icon="🏅">ตารางคะแนนสะสม</SecH>
       <Leaderboard players={players} scores={scores} points={res.points} myId={myId} av={av} />
       {isHost ? <button className="primary wide" onClick={onBack}><RotateCcw size={17} /> กลับห้องรอแล้วเล่นรอบใหม่</button> : <div className="waiting">รอหัวหน้าห้องเริ่มรอบใหม่…</div>}
     </>}
-
-    </div><div className="gside">
     {/* ---------- บทบาท ---------- */}
     {!res && <RoleCard show={card.show} onToggle={card.toggle} onFake={card.fake} faking={card.disguise} art={W_ART[myRole] || 'villager'} cover="moon" name={info.name} side={info.side === 'wolf' ? 'bad' : info.side === 'fool' ? 'warn' : 'good'} sideLabel={SIDE_LABEL[info.side]}>
       <p>{info.desc}</p>

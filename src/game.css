@@ -204,7 +204,7 @@ html{scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
 }
 /* รายชื่อที่อยู่ใต้เกม: เรียงเป็นช่อง ไม่ยืดแถวละคนเต็มจอ */
 @media(min-width:1100px){
-  .room-grid.playing:not(.has-board):not(:has(.uc-game,.qz-game,.pic-game)) .players-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 28px}
+  .room-grid.playing:not(.has-board):not(:has(.uc-game,.qz-game,.pic-game)) .players-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:4px 28px}
   .room-grid.playing:not(.has-board):not(:has(.uc-game,.qz-game,.pic-game)) .players-panel>:not(.player-row){grid-column:1/-1}
 }
 

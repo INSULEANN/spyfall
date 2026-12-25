@@ -262,6 +262,10 @@ export function CakeGame({ db, room, roomCode, myId, players, isHost, scores, so
       <Replay scenes={cakeScenes(r, res, room.players)} av={av} nameOf={nameOf} title="เล่นย้อนเมื่อคืนทีละชั่วโมง" />
       <SecH icon="🌙">ย้อนดูเมื่อคืน <small>ใครตื่นตีไหน • รูปในช่อง = เค้กตอนตีนั้น (ยังอยู่ / ขโมยกิน / หายแล้ว)</small></SecH>
       <CakeClock r={r} h={HOURS + 1} myDie={myDie} srvNow={srvNow} mode="result" av={av} nameOf={nameOf} players={room.players} />
+    </>}
+    </div><div className="gside">
+    {/* จบเกม: บทบาทกับคะแนนอยู่ช่องขวา ไม่ปล่อยครึ่งจอโล่ง */}
+    {res && <>
       <SecH icon="🎭">บทบาทของทุกคน</SecH>
       <RevealGrid av={av} nameOf={nameOf} items={[...order].sort((a, b) => r.dice[a] - r.dice[b]).map(id => { const s = sideOf(r, id); return { id, art: s === 'thief' ? 'thief' : s === 'acc' ? 'acc' : 'hungry', label: s === 'thief' ? 'จอมแอบกิน' : s === 'acc' ? 'ลูกสมุน' : 'หิวโหย', bad: s !== 'hungry', extra: `🎲 ตื่นตี ${r.dice[id]}` }; })} />
       <SecH icon="🗳️">ใครโหวตใคร</SecH>
@@ -270,7 +274,6 @@ export function CakeGame({ db, room, roomCode, myId, players, isHost, scores, so
       <Leaderboard players={players} scores={scores} points={res.points} myId={myId} av={av} />
       {isHost ? <button className="primary wide" onClick={onBack}><RotateCcw size={17} /> กลับห้องรอแล้วเล่นรอบใหม่</button> : <div className="waiting">รอหัวหน้าห้องเริ่มรอบใหม่…</div>}
     </>}
-    </div><div className="gside">
     {/* ---------- บทบาท (ระหว่างเล่น) ---------- */}
     {!res && <RoleCard show={card.show} onToggle={card.toggle} onFake={card.fake} faking={card.disguise} art={role.art} name={role.name} side={role.side} sideLabel={role.label} cover="die" n={myDie} coverTitle="บทบาทลับของคุณ" coverText={`เต๋าของคุณ: ${myDie} (ตื่นตี ${myDie}) • กดเปิดดูบทบาทคนเดียว`}>
       <p>{role.desc}</p><div className="info-line"><Art name="die" n={myDie} size={30} /> ตื่นตอน <b>ตี {myDie}</b></div></RoleCard>}

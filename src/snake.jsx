@@ -293,14 +293,17 @@ export function SnakeGame({ db, room, roomCode, myId, players, isHost, scores, s
       {msgs.length > 0 && <><SecH icon="🩸">เฉลยภาพสุดท้ายทุกคืน</SecH>
         <div className="sn-history end">{msgs.map((m, i) => <div key={i} className="sn-hrow"><div className="sn-msg-who"><Avatar id={m.dead} av={av} size={36} dead /><span>คืนที่ {m.day}<br /><b>{nameOf(m.dead)}</b></span></div>
           <div className="sn-msg-cards">{m.cards.map((c, j) => <EvCard key={c} id={c} size="s" real={c === m.real} dim={c !== m.real} tag={c === m.real ? 'จริง' : 'ปลอม'} flip delay={(i * 3 + j) * 160} />)}</div></div>)}</div></>}
+    </>}
+
+    </div><div className="gside">
+    {/* จบเกม: บทบาทกับคะแนนอยู่ช่องขวา ไม่ปล่อยครึ่งจอโล่ง */}
+    {res && <>
       <SecH icon="🎭">บทบาทของแต่ละคน</SecH>
       <RevealGrid av={av} nameOf={nameOf} items={order.map(id => { const k = r.roles?.[id]; const ri = S_ROLES[k] || S_ROLES.folk; return { id, art: ri.art, label: ri.name, bad: ri.side === 'evil', dead: !alive[id], extra: alive[id] ? 'รอดชีวิต' : '💀 ตาย' }; })} />
       <SecH icon="🏅">ตารางคะแนนสะสม</SecH>
       <Leaderboard players={players} scores={scores} points={res.points} myId={myId} av={av} />
       {isHost ? <button className="primary wide" onClick={onBack}><RotateCcw size={17} /> กลับห้องรอแล้วเล่นรอบใหม่</button> : <div className="waiting">รอหัวหน้าห้องเริ่มรอบใหม่…</div>}
     </>}
-
-    </div><div className="gside">
     {!res && <RoleCard show={card.show} onToggle={card.toggle} onFake={card.fake} faking={card.disguise} art={info.art} cover="moon" name={info.name} side={info.side === 'evil' ? 'bad' : 'good'} sideLabel={SIDE_LABEL[info.side]}>
       <p>{info.desc}</p>
       {myRole === 'killer' && <div className="info-line">พวกเดียวกัน: {evilFriends.filter(id => id !== myId).length ? <><Voters ids={evilFriends.filter(id => id !== myId)} av={av} /> <b>{evilFriends.filter(id => id !== myId).map(id => `${nameOf(id)}${r.roles[id] === 'master' ? ' (ผู้บงการ)' : ''}`).join(', ')}</b></> : '— ไม่มี —'}</div>}
