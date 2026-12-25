@@ -5,11 +5,12 @@ const PROD_API = 'https://rpg-gm.rpg-gm-worker.workers.dev';
 export const AI_API = import.meta.env?.VITE_RPG_API || PROD_API;
 
 // ส่ง system + user แล้วได้ { text, data(JSON ที่ parse แล้ว ถ้า json:true), ... }
-export async function chat(role, system, user, { timeout = 45000, json = true, temperature } = {}) {
+// image: data URL ของรูป (ส่งให้ Gemini ดูได้) — ไม่บังคับ
+export async function chat(role, system, user, { timeout = 45000, json = true, temperature, image } = {}) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), timeout);
   try {
     const res = await fetch(AI_API + '/chat', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role, system, messages: [{ role: 'user', content: user }], json, ...(temperature != null ? { temperature } : {}) }) });
+      body: JSON.stringify({ role, system, messages: [{ role: 'user', content: user, ...(image ? { image } : {}) }], json, ...(temperature != null ? { temperature } : {}) }) });
     const r = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(r.error || 'HTTP ' + res.status);
     if (json) r.data = parseJson(r.text);

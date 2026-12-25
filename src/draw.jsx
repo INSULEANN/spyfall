@@ -13,6 +13,7 @@ import { Avatar, WhoDone, Outcome, Leaderboard, HostBar, SecH, TimerRing } from 
 import { DR_CATS, DR_WORDS, DR_CAT_OF } from './draw/words.js';
 import { DrawPad } from './draw/pad.jsx';
 import { comfyOk, genFromSketch, savePic, loadPic, seedOf } from './ai/comfy.js';
+import { chat } from './ai/llm.js';
 import './draw.css';
 
 export const DR_MIN = 2, DR_MAX = 10;
@@ -23,9 +24,24 @@ const ALL_CATS = DR_CATS.map((_, i) => i);
 export const DR_DEF = { secs: 60, rounds: 2, decoys: 5, show: 'ai', gsec: 25, cats: ALL_CATS, own: false };
 // สไตล์ภาพ (prompt บอกแค่สไตล์ ห้ามบอกเนื้อหา) • ผู้ใช้ขอให้เป็นภาพสมจริงอย่างเดียว
 export const DR_STYLES = [['photorealistic photograph', 'สมจริง']];
-// ให้ AI เดาว่าภาพร่างคืออะไร แล้วสร้างภาพใหม่ทั้งภาพ + ฉากหลังที่เข้ากับของ (ไม่ใช่แค่ลงสีตามเส้น) ยึดแค่ท่าทาง/ตำแหน่งคร่าวๆ
-// บทเรียน: Klein 4B เอาคำตัวอย่างใน prompt ไปวาดตรงๆ (ห้ามยกตัวอย่างฉาก) และคำว่า natural lighting / realistic background ทำให้ออกป่าแทบทุกภาพ
-const stylePrompt = i => `A real ${DR_STYLES[i % DR_STYLES.length][0]} of the thing drawn in this sketch. Recognize the object, then show it as a real photo inside a full scene that matches that object, with a background chosen to fit it. Do not just color in the sketch lines; keep only the rough pose and layout.`;
+// Klein 4B เลือกฉากเองไม่เป็น (ให้เลือกเอง → ออกป่าแทบทุกภาพ แม้วาดคลื่นทะเล) และเอาคำตัวอย่างใน prompt ไปวาดตรงๆ
+// v2.43: คอมหัวหน้าห้องส่ง "ภาพร่าง" ให้ AI ที่ดูรูปได้ (Gemini ผ่าน worker) ดูว่าเหมือนอะไร + ควรอยู่ที่ไหน — ดูจากภาพร่างอย่างเดียว ไม่ใช้โจทย์
+//   (ผู้ใช้สั่ง: โจทย์ปลาแต่วาดเหมือนแมว ต้องได้แมว ไม่ใช่แมวใต้น้ำ) • เทสแล้ว: คลื่น→ทะเล ปลา→ใต้น้ำ รถ→ถนน เค้ก→งานวันเกิด แมว→ห้องนั่งเล่น
+//   ถ้าถาม AI ไม่ได้ ใช้ prompt ไม่มีฉาก (ออกฉากเรียบ ๆ ไม่ใช่ป่า)
+const stylePrompt = (i, see) => see?.thing
+  ? `Photorealistic photograph of ${see.thing}.${see.place ? ` Setting: ${see.place}.` : ''} Real and full size, not a toy, plush or sculpture. Keep only the rough pose and layout of the sketch.`
+  : `A real ${DR_STYLES[i % DR_STYLES.length][0]} of the thing drawn in this sketch. Recognize the object, then show it as the real thing, not a toy or sculpture. No trees, plants, leaves or grass unless the sketch draws them. Do not just color in the sketch lines; keep only the rough pose and layout.`;
+const SEE_SYS = 'You help an image generator turn a rough player sketch into a photo. Look ONLY at the sketch and decide what it most looks like, including its colours as clues. Reply as JSON {"thing": "...", "place": "..."}: thing = what the sketch shows, in English, at most 8 words; place = where that thing would really be found, at most 10 words.';
+const clean = (v, n) => typeof v === 'string' ? v.replace(/[\n"]/g, ' ').trim().slice(0, n) : '';
+async function seeSketch(dataUrl) {
+  try {
+    const bmp = await createImageBitmap(await (await fetch(dataUrl)).blob());
+    const c = document.createElement('canvas'); c.width = 384; c.height = Math.round(384 * bmp.height / bmp.width);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const { data } = await chat('helper', SEE_SYS, 'What does this sketch show, and where should it be set?', { timeout: 12000, temperature: 0.3, image: c.toDataURL('image/webp', 0.8) });
+    return { thing: clean(data?.thing, 80), place: clean(data?.place, 100) };
+  } catch (e) { console.warn('dr see', e); return null; }
+}
 
 const clampSet = (s = {}) => ({
   secs: s.secs === 0 ? 0 : Math.max(15, Math.min(180, +s.secs || DR_DEF.secs)),
@@ -210,7 +226,8 @@ export function DrGame({ db, room, roomCode, myId, players, isHost, scores, soun
         try {
           if (await comfyOk()) {
             const url = await loadPic(db, roomCode, x.sk[id]);
-            const out = url && await genFromSketch(stylePrompt(x.sty[id]), url, { seed: seedOf(`${roomCode}|${tag}|${id}`), name: `dr_${roomCode}_${x.ids.indexOf(id)}.png` });
+            const see = url ? await seeSketch(url) : null;
+            const out = url && await genFromSketch(stylePrompt(x.sty[id], see), url, { seed: seedOf(`${roomCode}|${tag}|${id}`), name: `dr_${roomCode}_${x.ids.indexOf(id)}.png` });
             if (out) key = await savePic(db, roomCode, `a${gk}_${x.rnd}_${id}`, out);
           }
         } catch (e) { console.warn('dr ai', e); }
