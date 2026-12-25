@@ -276,7 +276,7 @@ function TamTable({ r, room, myId, av, nameOf, res, canDraw, onDraw, pick, onPic
 const sortKey = id => { const { c, v } = parse(id); return [c ? FL.indexOf(c) : 9, isNum(v) ? +v : 10 + ACT_ORDER.indexOf(v)]; };
 function TamFan({ ids, selected, onTap, playable }) {
   const box = useRef(null); const [w, setW] = useState(360);
-  useEffect(() => { const el = box.current; if (!el) return; const f = () => setW(el.clientWidth || 360); f(); if (typeof ResizeObserver === 'undefined') return; const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
+  useEffect(() => { const el = box.current; if (!el) return; const f = () => setW((el.clientWidth - 2 * parseFloat(getComputedStyle(el).paddingLeft)) || 360); f(); if (typeof ResizeObserver === 'undefined') return; const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
   const n = ids.length; const cw = w >= 640 ? 100 : Math.round(Math.max(66, Math.min(92, w * 0.235)));
   const pad = 14; const step = n > 1 ? Math.max(cw * 0.36, Math.min(cw + 6, (w - pad * 2 - cw) / (n - 1))) : 0; const total = cw + step * Math.max(0, n - 1); const x0 = Math.max(pad, (w - total) / 2);
   return <div className="fan tam-fan" ref={box} style={{ '--fcw': cw + 'px', height: Math.round(cw * 1.4) + 46 }}>

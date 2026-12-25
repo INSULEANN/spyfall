@@ -1,4 +1,5 @@
 // ซาวด์เอฟเฟกต์สังเคราะห์ด้วย Web Audio (ไม่ใช้ไฟล์เสียง โหลดเร็ว ไม่ติดลิขสิทธิ์)
+import { plan, playParts, preload } from './samples.js';
 let ctx = null;
 // AudioContext เดียวใช้ร่วมกันทั้งเอฟเฟกต์และเพลงประกอบ (music.js)
 export function ac() {
@@ -9,20 +10,44 @@ export function ac() {
   } catch { return null; }
 }
 // เอฟเฟกต์ทุกเสียงผ่าน bus นี้ → ปรับความดังได้จากหลอดเสียง
+let theme = 'hub';
 let sfxBus = null, sfxVol = 0.8;
-function out(c) { if (!sfxBus) { sfxBus = c.createGain(); sfxBus.gain.value = sfxVol; sfxBus.connect(c.destination); } return sfxBus; }
+// bus → compressor → ลำโพง และแยกไปห้องก้อง (convolver) ตามสถานที่ของแต่ละเกม เสียงจึงไม่แห้ง
+let wetIn = null, room = null, roomKey = '';
+function out(c) {
+  if (!sfxBus) {
+    sfxBus = c.createGain(); sfxBus.gain.value = sfxVol * sfxVol;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
+    wetIn = c.createGain(); sfxBus.connect(comp); sfxBus.connect(wetIn); room = c.createConvolver(); wetIn.connect(room); room.connect(comp);
+    const lim = c.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08; comp.connect(lim); lim.connect(c.destination); // กันเสียงแตกตอนหลายเสียงซ้อน
+  }
+  const key = ROOMS[theme] ? theme : 'hub';
+  if (roomKey !== key) { roomKey = key; const [sec, wet, damp] = ROOMS[key]; room.buffer = impulse(c, sec, damp); wetIn.gain.value = wet; }
+  return sfxBus;
+}
+// [ความยาวก้อง (วิ), ความดังก้อง, ความทึบ 0-1]
+const ROOMS = { hub: [0.7, 0.16, 0.5], spyfall: [1.6, 0.26, 0.45], spy: [1.1, 0.24, 0.6], insider: [1.1, 0.24, 0.6], explore: [1.8, 0.26, 0.55], werewolf: [2.4, 0.34, 0.6], snake: [2.0, 0.32, 0.6], cake: [0.8, 0.2, 0.5], dig: [2.4, 0.36, 0.7], checkpoint: [1.2, 0.2, 0.4], yadong: [0.9, 0.22, 0.65], pokdeng: [0.8, 0.16, 0.6], poker: [0.9, 0.18, 0.65], quiz: [1.4, 0.24, 0.35], clue: [1.3, 0.22, 0.4], headword: [0.9, 0.18, 0.4], taak: [1.0, 0.12, 0.3] };
+function impulse(c, sec, damp) {
+  const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; const a = 1 - damp * (0.4 + 0.55 * k); y += a * ((Math.random() * 2 - 1) - y); d[i] = y * Math.pow(1 - k, 2.8); } }
+  return b;
+}
+let NB = null; // เสียงซ่ายาว 2 วิ ใช้ซ้ำ ไม่ต้องสร้างใหม่ทุกครั้ง
+const nbuf = c => { if (!NB) { NB = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } return NB; };
+let pit = 1;   // ระดับเสียงเพี้ยนนิดหน่อยต่อครั้ง เสียงซ้ำ ๆ จะไม่เหมือนเครื่องจักร
 export const sfxOut = c => out(c);   // ให้โมดูลอื่น ส่งเสียงผ่าน bus เดียวกัน ปรับดังเบาตามหลอดเสียง
-export const setSfxVolume = v => { sfxVol = v; if (sfxBus && ctx) sfxBus.gain.setTargetAtTime(v, ctx.currentTime, 0.03); };
+export const setSfxVolume = v => { sfxVol = v; if (sfxBus && ctx) sfxBus.gain.setTargetAtTime(v * v, ctx.currentTime, 0.03); };
 // เบราว์เซอร์ยอมให้เล่นเสียงหลังผู้ใช้แตะจอครั้งแรก — ปลดล็อกไว้ก่อน เสียงจากเหตุการณ์ของคนอื่นจะได้ดังด้วย
 if (typeof window !== 'undefined') {
   // iPhone/Safari นับว่า "ผู้ใช้อนุญาตเสียง" เฉพาะตอนยกนิ้ว (touchend) หรือ click ไม่ใช่ตอนแตะลง → ฟังทุกแบบไว้
   // ไม่ถอดตัวฟังออก: ถ้าเสียงโดนพักอีก (สลับแอป/ล็อกจอ) แตะครั้งถัดไปจะปลุกกลับมาเอง
-  const unlock = () => { ac(); };
+  const unlock = () => { ac(); warm(); };
   ['pointerdown', 'touchend', 'click', 'keydown'].forEach(e => window.addEventListener(e, unlock, { passive: true }));
 }
 
 function tone(f, dur, { type = 'sine', gain = 0.08, at = 0, to = null, vib = 0, vibRate = 6, attack = 0.01, lp = 0 } = {}) {
   const c = ac(); if (!c) return; const t = c.currentTime + at;
+  f *= pit; if (to) to *= pit;
   const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
   if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
   if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = vibRate; lg.gain.value = vib; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + dur); }
@@ -32,12 +57,10 @@ function tone(f, dur, { type = 'sine', gain = 0.08, at = 0, to = null, vib = 0, 
 }
 function noise(dur, { gain = 0.15, at = 0, freq = 1200, to = null, type = 'lowpass', q = 0.8 } = {}) {
   const c = ac(); if (!c) return; const t = c.currentTime + at;
-  const len = Math.max(1, Math.floor(c.sampleRate * dur)); const buf = c.createBuffer(1, len, c.sampleRate); const d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const s = c.createBufferSource(); s.buffer = buf; const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(freq, t);
+  freq *= pit; const s = c.createBufferSource(); s.buffer = nbuf(c); s.loop = true; const fl = c.createBiquadFilter(); fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(freq, t);
   if (to) fl.frequency.exponentialRampToValueAtTime(to, t + dur);
   const g = c.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(fl); fl.connect(g); g.connect(out(c)); s.start(t); s.stop(t + dur);
+  s.connect(fl); fl.connect(g); g.connect(out(c)); s.start(t, Math.random() * 1.9); s.stop(t + dur);
 }
 const thump = (at = 0, gain = 0.35) => tone(150, 0.35, { at, gain, to: 40, attack: 0.005 });
 const arp = (notes, step, opts) => notes.forEach((f, i) => tone(f, opts?.dur || step * 2.2, { ...opts, at: (opts?.at || 0) + i * step }));
@@ -219,7 +242,7 @@ export const THEMES = {
     win: () => { arp([523, 659, 784, 1047, 1319, 1568], 0.08, { type: 'triangle', gain: 0.08 }); [0.55, 0.7, 0.85].forEach(at => bell(2637, 0.8, { at, gain: 0.045 })); },
     lose: () => { [392, 370, 349, 262].forEach((f, i) => tone(f, i === 3 ? 0.8 : 0.28, { type: 'triangle', gain: 0.07, at: i * 0.28, to: i === 3 ? 196 : null })); },
   },
-  // 🌶️ ตำแหลก!: ครกตำป๊อก ๆ กระดิ่งรถเข็น ส้มตำมาแล้ว
+  // 🎨 สี่สีป่วน: เคาะโต๊ะ กระดิ่ง
   tam: {
     start: () => { knock(0); knock(0.16); knock(0.32); arp([659, 784, 988, 1319], 0.07, { type: 'triangle', gain: 0.07, at: 0.5 }); },
     join: () => { knock(0); knock(0.13); },
@@ -291,6 +314,56 @@ export const FILMS = {
 };
 export const playFilm = (on, id) => { if (!on) return; try { FILMS[id]?.(); } catch { /* ignore */ } };
 
+// เสียงคนดูปรบมือ เฮ ตอนมีคนชนะ (ซ้อนใต้เพลงชนะของทุกธีม)
+function crowd(at = 0) { for (let i = 0; i < 46; i++) { const k = i / 46; noise(0.03, { at: at + k * 1.9 + Math.random() * 0.05, gain: 0.05 * Math.sin(Math.PI * Math.min(1, k + 0.15)) + 0.006, freq: 1100 + Math.random() * 1500, type: 'bandpass', q: 1.1 }); } noise(1.7, { at, gain: 0.018, freq: 900, to: 1500, type: 'bandpass', q: 0.7 }); }
+// อีโมจิของเพื่อน: คนละเสียง
+Object.assign(SFX, {
+  'rx😂': () => [0, 0.11, 0.22, 0.33].forEach((at, i) => tone(620 - i * 40, 0.08, { type: 'triangle', at, gain: 0.06, to: 480 - i * 40 })),
+  'rx😱': () => tone(500, 0.5, { type: 'triangle', gain: 0.06, to: 1250, vib: 30, vibRate: 13 }),
+  'rx🤨': () => tone(300, 0.3, { type: 'triangle', gain: 0.07, to: 520 }),
+  'rx🤔': () => { tone(392, 0.16, { type: 'triangle', gain: 0.05 }); tone(370, 0.28, { type: 'triangle', gain: 0.05, at: 0.17 }); },
+  'rx👀': () => { pop(0, 0.08); pop(0.11, 0.08); },
+  'rx😡': () => { tone(120, 0.35, { type: 'sawtooth', gain: 0.06, to: 85, lp: 700 }); thump(0, 0.2); },
+  'rx👏': () => [0, 0.12, 0.24, 0.36, 0.48].forEach(at => noise(0.035, { at, gain: 0.16, freq: 1600, type: 'bandpass', q: 1.1 })),
+  'rx💀': () => [392, 330, 262].forEach((f, i) => ranat(f, i * 0.12, 0.06)),
+  'rx🔥': () => noise(0.55, { gain: 0.1, freq: 500, to: 3200, type: 'bandpass', q: 0.8 }),
+  'rx🙏': () => bell(1047, 1.3, { gain: 0.045 }),
+});
+// ชุดเสียงของเกมที่เคยใช้แต่เสียงกลาง
+const chip = (at = 0, g = 0.06) => { tone(3100, 0.05, { at, gain: g, attack: 0.001 }); tone(4600, 0.035, { at: at + 0.012, gain: g * 0.6, attack: 0.001 }); };
+const chips = (n = 5, at = 0) => { for (let i = 0; i < n; i++) chip(at + i * 0.055 + Math.random() * 0.02, 0.05); };
+const flick = (at = 0) => { noise(0.07, { at, gain: 0.11, freq: 2400, to: 5200, type: 'bandpass', q: 1 }); thump(at + 0.05, 0.08); };
+const zap = (at = 0) => { tone(1800, 0.12, { type: 'sawtooth', at, gain: 0.04, to: 240, lp: 4200 }); noise(0.09, { at, gain: 0.08, freq: 5000, type: 'highpass' }); };
+const scratch = (at = 0) => [0, 0.07, 0.15].forEach((d, i) => noise(0.06, { at: at + d, gain: 0.07, freq: 2800 + i * 500, type: 'bandpass', q: 2.2 }));
+const shovel = (at = 0) => { noise(0.16, { at, gain: 0.16, freq: 1800, to: 500, type: 'bandpass', q: 0.9 }); tone(1250, 0.12, { at, gain: 0.03, attack: 0.002 }); noise(0.2, { at: at + 0.16, gain: 0.07, freq: 420 }); };
+const CASINO = {
+  start: () => { [0, 0.09, 0.18, 0.27, 0.36].forEach(flick); chips(6, 0.55); },
+  join: () => chips(3), click: () => chip(0, 0.045), select: () => { chip(0); chip(0.05); }, vote: () => chips(2),
+  confirm: () => { chips(5); thump(0.12, 0.16); }, card: () => flick(0), draw: () => { flick(0); flick(0.1); },
+  yourTurn: () => { bell(1319, 0.7, { gain: 0.05 }); bell(1976, 0.8, { at: 0.13, gain: 0.04 }); },
+  win: () => { chips(12); arp([523, 659, 784, 1047, 1319], 0.09, { type: 'triangle', gain: 0.075, at: 0.15 }); },
+};
+THEMES.pokdeng = CASINO; THEMES.poker = CASINO;
+THEMES.draw = {
+  start: () => { scratch(0); scratch(0.28); arp([659, 784, 988, 1319], 0.08, { type: 'triangle', gain: 0.06, at: 0.5 }); },
+  join: () => scratch(0), click: () => tone(1500, 0.04, { type: 'triangle', gain: 0.045, attack: 0.002 }), select: () => scratch(0),
+  confirm: () => { noise(0.3, { gain: 0.08, freq: 900, to: 4500, type: 'bandpass', q: 1 }); bell(1568, 0.7, { at: 0.2, gain: 0.045 }); },
+};
+THEMES.insider = { ...THEMES.spy, yourTurn: () => { pluck(196, 0); pluck(233, 0.13); bell(1175, 0.8, { at: 0.26, gain: 0.045 }); } };
+THEMES.kwai = {
+  start: () => { zap(0); zap(0.16); zap(0.32); arp([784, 988, 1319, 1568], 0.06, { type: 'square', gain: 0.025, at: 0.48 }); },
+  join: () => zap(0), click: () => tone(1500, 0.03, { type: 'square', gain: 0.022 }), select: () => tone(1700, 0.04, { type: 'square', gain: 0.024 }),
+  confirm: () => { zap(0); tone(1568, 0.14, { type: 'triangle', gain: 0.05, at: 0.08 }); },
+  yourTurn: () => { zap(0); bell(1760, 0.5, { at: 0.08, gain: 0.05 }); }, wrong: () => { tone(150, 0.45, { type: 'sawtooth', gain: 0.07, to: 70, lp: 900 }); zap(0); },
+};
+THEMES.dig = {
+  start: () => { bell(196, 2.2, { gain: 0.09 }); shovel(0.5); shovel(0.95); shovel(1.4); },
+  join: () => shovel(0), click: () => knock(0), select: () => noise(0.08, { gain: 0.1, freq: 900, type: 'bandpass' }), vote: () => knock(0),
+  confirm: () => shovel(0), card: () => shovel(0), yourTurn: () => { shovel(0); bell(880, 1, { at: 0.2, gain: 0.05 }); },
+  win: () => { arp([392, 523, 659, 784, 1047], 0.1, { type: 'triangle', gain: 0.075 }); for (let i = 0; i < 8; i++) bell([2093, 2637, 3136][i % 3], 0.5, { at: 0.5 + i * 0.07, gain: 0.025 }); },
+};
+const shutter = (at = 0) => { noise(0.03, { at, gain: 0.16, freq: 3500, type: 'highpass' }); noise(0.05, { at: at + 0.07, gain: 0.1, freq: 2200, type: 'bandpass' }); };
+THEMES.pics = { start: () => { shutter(0); shutter(0.25); shutter(0.5); bell(1319, 0.9, { at: 0.75, gain: 0.05 }); }, join: () => shutter(0), confirm: () => { shutter(0); bell(1568, 0.6, { at: 0.12, gain: 0.04 }); }, card: () => flick(0) };
 THEMES.quiz = THEMES.clue || THEMES.deal; // ศึกควิซไวไฟ
 // ไพ่เนียนซาลูน: ตะโกนโกหก • หัวใจเต้นตอนกระดก • รอด / ฟุบ
 THEMES.yadong = { ...(THEMES.deal || {}),
@@ -301,7 +374,27 @@ THEMES.yadong = { ...(THEMES.deal || {}),
 };
 THEMES.taak = { ...(THEMES.deal || {}), win: () => { arp([523, 659, 784, 988, 1319], 0.09, { type: 'triangle', gain: 0.08 }); [0.5, 0.66].forEach(at => bell(2093, 0.6, { at, gain: 0.03 })); } }; // ตากผ้าเรียงใจ
 THEMES.snake = THEMES.werewolf; // อีนังงูพิษ ใช้ชุดเสียงกลางคืน/โหวตเดียวกับแวร์วูฟ
-let theme = 'hub';
-export const setSfxTheme = t => { theme = t || 'hub'; };
+export const setSfxTheme = t => { theme = t || 'hub'; warmed = ''; if (ctx?.state === 'running') warm(); };
+let warmed = ''; const warm = () => { if (warmed === theme || !ctx) return; warmed = theme; preload(ctx, theme); };
+let synthOnly = false; export const setSynthOnly = v => { synthOnly = v; }; // หน้าลองฟัง: เทียบเสียงเดิม
 // เรียกแบบปลอดภัย: ปิดเสียงอยู่ = ไม่เล่น • เลือกเสียงตามธีมเกมที่เปิดอยู่ก่อน
-export const play = (on, name) => { if (!on) return; const f = THEMES[theme]?.[name] || SFX[name]; if (f) try { f(); } catch { /* ignore */ } };
+// ทุกชื่อเสียงแจ้งไปที่ juice.jsx ด้วย (แม้ปิดเสียงอยู่) เพื่อเล่นภาพคู่กัน
+const subs = new Set(); let lastAt = 0, lastCount = 0, enabled = false;
+export const onSfx = f => { subs.add(f); return () => subs.delete(f); };
+export const setSfxOn = v => { enabled = v; };
+const VARY = new Set(['click', 'select', 'vote', 'card', 'draw', 'flip', 'coin', 'count']);
+export const play = (on, name) => {
+  lastAt = performance.now(); if (name === 'count') lastCount = lastAt;
+  subs.forEach(f => { try { f(name); } catch { /* ignore */ } });
+  if (!on) return; const f = THEMES[theme]?.[name] || SFX[name];
+  pit = VARY.has(name) ? 0.95 + Math.random() * 0.1 : 1;
+  try {
+    const p = synthOnly ? null : plan(theme, name, !!THEMES[theme]?.[name]); const c = p && ac(); const ok = c && playParts(c, out(c), p.parts, pit);
+    if (!ok || p.synth) f?.();
+    if (name === 'win' && !ok) crowd(0.35);
+  } catch { /* ignore */ } finally { pit = 1; }
+};
+// 5 วิสุดท้ายของวงเวลา (หลายวงพร้อมกันนับครั้งเดียว • เกมที่นับเองอยู่แล้วไม่ซ้อน)
+export const tickDown = n => { setTimeout(() => { const t = performance.now(); if (t - lastCount < 700) return; lastCount = t; subs.forEach(f => f('tick')); if (enabled) try { tone(n <= 2 ? 1180 : 880, 0.07, { type: 'triangle', gain: 0.045, attack: 0.002 }); thump(0, 0.12 + (5 - n) * 0.03); } catch { /* ignore */ } }, 30); };
+// ปุ่มที่เกมไม่ได้ใส่เสียงไว้: ให้มีเสียงคลิกเบา ๆ เสมอ
+if (typeof window !== 'undefined') window.addEventListener('click', e => { const b = e.target.closest?.('button'); if (!b || b.disabled) return; const t = performance.now(); setTimeout(() => { if (lastAt < t - 60) play(enabled, 'click'); }, 45); }, { passive: true, capture: true });

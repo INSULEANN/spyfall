@@ -1,0 +1,53 @@
+/* ห้องรอ + หัวห้อง: ที่นั่งรอบโต๊ะ ตั๋วรหัสห้อง ปุ่มเริ่มติดจอ (ใช้ร่วมทุกเกม) */
+.in-lobby .room-heading{padding:16px 22px;margin-bottom:16px}
+.in-lobby .room-heading .eyebrow{font-size:13px;letter-spacing:0}
+.in-lobby .room-heading h1{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:6px 0 0;font-size:22px}
+.in-lobby .room-code{padding:3px 18px 3px 20px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:36px;line-height:1.3;letter-spacing:5px;-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) 100% 0/51% 100% no-repeat}
+.in-lobby .room-heading .icon-btn{margin:0}
+.in-lobby .room-heading p{display:none}
+
+@media(min-width:900px){
+  .in-lobby .room-heading>div:nth-child(2){display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+  .in-lobby .room-heading .eyebrow{flex-basis:100%}
+  .in-lobby .room-heading .invite{margin-top:6px;padding:11px 18px;font-size:14px}
+  .in-lobby .room-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+
+  /* รายชื่อ = ที่นั่ง 4 ช่องต่อแถว */
+  .in-lobby .players-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+  .in-lobby .players-panel>*{grid-column:1/-1}
+  .in-lobby .players-panel>.panel-title{margin:0 0 2px;padding-bottom:12px}
+  .in-lobby .players-panel>.player-row,.in-lobby .players-panel>.seat-empty{grid-column:auto;min-height:122px;border-radius:14px}
+  .in-lobby .player-row{position:relative;flex-direction:column;justify-content:center;gap:5px;padding:12px 8px 10px;border:0;background:var(--chip);text-align:center}
+  .in-lobby .player-row .av{width:52px!important;height:52px!important}
+  .in-lobby .player-row>div{flex:none;width:100%;gap:0}
+  .in-lobby .player-row b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .in-lobby .player-row small{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .in-lobby .player-row .host-tag{position:absolute;left:8px;top:8px;background:var(--accent);color:var(--on-accent);border:0;font-size:10px;font-weight:700}
+  .in-lobby .player-row .kick-btn{position:absolute;right:6px;top:6px;width:26px;height:26px;margin:0;opacity:0;transition:opacity .15s}
+  .in-lobby .player-row:hover .kick-btn,.in-lobby .kick-btn:focus-visible{opacity:1}
+  .seat-empty{display:grid;place-content:center;justify-items:center;gap:4px;border:2px dashed color-mix(in srgb,var(--text) 16%,transparent);color:var(--muted)}
+  .seat-empty i{font:600 22px/1 var(--display)}
+  .seat-empty small{font-size:12px}
+
+  /* ปุ่มเริ่มเกมติดขอบล่าง ไม่ต้องเลื่อนหา */
+  .in-lobby .game-panel>.primary.wide{position:sticky;bottom:14px;z-index:5;padding:15px;font-size:17px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 58%,#000),0 0 0 14px var(--panel)}
+  .in-lobby~.rx-bar,.app:has(.in-lobby) .rx-bar{left:28px;transform:none}
+  .in-lobby .game-panel label{font-size:13.5px}
+  .in-lobby .game-panel select{max-width:none}
+  .in-lobby .game-panel .hint,.in-lobby .score-rules{font-size:13px}
+}
+@media(max-width:899px){.seat-empty{display:none}}
+
+/* ระหว่างเล่น: หัวเว็บกับหัวห้องเหลือบรรทัดเดียว คืนที่ให้กระดาน */
+@media(min-width:1100px){
+  .app:has(.room-page) .topbar{height:52px}
+  .in-lobby{padding-top:12px}
+  .app:has(.in-game) .room-page{padding-top:10px}
+  .room-page.in-game .room-heading{padding:5px 14px;margin-bottom:10px}
+  .room-page.in-game .room-heading>div:nth-child(2){display:flex;flex-direction:row-reverse;align-items:center;gap:16px}
+  .room-page.in-game .room-heading h1{font-size:19px;margin:0}
+  .room-page.in-game .room-heading .icon-btn{padding:6px}
+  .room-page.in-game .room-heading .secondary{padding:8px 13px}
+  .room-grid.playing .game-panel:has(.tk-game){padding:12px 16px}
+}
+@media(min-width:1100px){.tk-game .tk-topic h2{font-size:26px}}

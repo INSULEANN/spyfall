@@ -1,0 +1,70 @@
+/* 🐺🐭 โมเดลสัตว์ (beasts.jsx) — ทุกข้อขยับหน่วงกัน: สะโพก/ไหล่ > ข้อ > อุ้งเท้า, ตัว > หัว > หู/หาง */
+svg.bw [class],svg.bw g,.bm [class],.bm g{transform-box:view-box!important}
+.bw{overflow:visible}
+.bw .bw-gal{transform-origin:74px 76px}.bw .bw-head{transform-origin:108px 48px}.bw .bw-tail{transform-origin:38px 54px}.bw .bw-jaw{transform-origin:128px 47px}
+.bw .bw-ear{transform-origin:112px 25px;animation:bwEar 5.3s infinite}.bw .bw-eye{transform-origin:125px 33px;animation:bwBlink 4.7s infinite}
+.bw .bw-body{transform-origin:74px 76px}.bw .bw-neck{transform-origin:98px 58px}.bw .bw-shade{transform-origin:74px 104px}
+@keyframes bwEar{0%,61%,66%,71%,100%{transform:none}63%{transform:rotate(-14deg)}68%{transform:rotate(-9deg)}}
+@keyframes bwBlink{0%,45%,48%,100%{transform:scaleY(1)}46.5%{transform:scaleY(.1)}}
+/* ยืน: หายใจที่อก หางแกว่ง */
+.bw .bw-body{animation:bwBreath 2.6s infinite}.bw .bw-head{animation:bwNod 2.6s .15s infinite}.bw .bw-tail{animation:bwTail 1.7s ease-in-out infinite alternate}
+@keyframes bwBreath{0%,100%{transform:none}45%{transform:scale(1.012,1.03)}}@keyframes bwNod{0%,100%{transform:none}50%{transform:translateY(-1.2px) rotate(-1.4deg)}}@keyframes bwTail{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+/* ควบ: หลังถีบ > ลอยยืด > หน้ารับ > ตัวหดขาสอดใต้ท้อง (--g1/--gn/--g2 = ช่วงที่วิ่งจริงในฉาก) */
+.p-run .bw-hip{animation:bwGal var(--gd,.36s) calc(var(--g1,0s) + var(--lg,0s)) var(--gn,infinite),bwGal var(--gd,.36s) calc(var(--g2,0s) + var(--lg,0s)) infinite}
+.p-run .bw-kn{animation:bwGalK var(--gd,.36s) calc(var(--g1,0s) + var(--lg,0s)) var(--gn,infinite),bwGalK var(--gd,.36s) calc(var(--g2,0s) + var(--lg,0s)) infinite}
+.p-run .hf{--lg:.03s}.p-run .fn{--lg:.16s}.p-run .ff{--lg:.2s}
+.p-run .fn.bw-kn,.p-run .ff.bw-kn{animation-name:bwGalF,bwGalF}
+.p-run .bw-gal{animation:bwGalB var(--gd,.36s) var(--g1,0s) var(--gn,infinite),bwGalB var(--gd,.36s) var(--g2,0s) infinite}
+.p-run .bw-body{animation:bwBreath 2.6s infinite,bwSpine var(--gd,.36s) var(--g1,0s) var(--gn,infinite),bwSpine var(--gd,.36s) var(--g2,0s) infinite}
+.p-run .bw-tail{animation:bwTail 1.7s ease-in-out infinite alternate,bwTailR var(--gd,.36s) calc(var(--g1,0s) + .06s) var(--gn,infinite),bwTailR var(--gd,.36s) calc(var(--g2,0s) + .06s) infinite}
+@keyframes bwGal{0%,100%{transform:rotate(-34deg);animation-timing-function:linear}38%{transform:rotate(38deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}72%{transform:rotate(-14deg)}}
+@keyframes bwGalK{0%,100%{transform:rotate(8deg)}38%{transform:rotate(6deg)}62%{transform:rotate(62deg)}84%{transform:rotate(24deg)}}
+@keyframes bwGalF{0%,100%{transform:rotate(0)}38%{transform:rotate(4deg)}60%{transform:rotate(74deg)}84%{transform:rotate(20deg)}}
+@keyframes bwGalB{0%,100%{transform:rotate(3deg)}25%{transform:translateY(1px) rotate(-3deg)}55%{transform:translateY(-6px) rotate(-4deg)}80%{transform:translateY(-2px) rotate(3deg)}}
+@keyframes bwSpine{0%,100%{transform:scale(.95,1.05)}40%{transform:scale(1.06,.95)}}
+@keyframes bwTailR{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-6deg)}}
+/* ย่อง: เดินทีละขา หัวต่ำเสมอหลัง เท้าที่รับน้ำหนักถอยความเร็วคงที่ • --ww หนึ่งรอบ */
+.p-prowl .bw-hip{animation:bwWalk var(--ww,.8s) var(--lg,0s) infinite}.p-prowl .bw-kn{animation:bwWalkK var(--ww,.8s) var(--lg,0s) infinite}
+.p-prowl .fn{--lg:calc(var(--ww,.8s) * -.75)}.p-prowl .hf{--lg:calc(var(--ww,.8s) * -.5)}.p-prowl .ff{--lg:calc(var(--ww,.8s) * -.25)}
+.p-prowl .bw-kn.fn,.p-prowl .bw-kn.ff{animation-name:bwWalkF}
+.p-prowl .bw-gal{animation:bwWalkB calc(var(--ww,.8s) / 2) infinite}.p-prowl .bw-head{animation:bwLow calc(var(--ww,.8s) / 2) .07s infinite}.p-prowl .bw-tail{animation:bwTailL var(--ww,.8s) ease-in-out infinite alternate}
+@keyframes bwWalk{0%,100%{transform:rotate(-20deg);animation-timing-function:linear}60%{transform:rotate(20deg);animation-timing-function:cubic-bezier(.4,0,.6,1)}}
+@keyframes bwWalkK{0%,55%,100%{transform:none}76%{transform:rotate(38deg)}}@keyframes bwWalkF{0%,58%,100%{transform:none}78%{transform:rotate(52deg)}}
+@keyframes bwWalkB{0%,100%{transform:translateY(1px)}50%{transform:translateY(-1.2px) rotate(.7deg)}}
+@keyframes bwLow{0%,100%{transform:translate(4px,15px) rotate(9deg)}50%{transform:translate(4px,13px) rotate(7deg)}}@keyframes bwTailL{from{transform:rotate(-26deg)}to{transform:rotate(-18deg)}}
+/* หอน: สูดลม ก้ม > เงยยาว ปากอ้า ค้าง > ผ่อน */
+.p-howl .bw-tail{transform-origin:42px 92px;animation:bwTail 1.7s ease-in-out infinite alternate}
+.p-howl .bw-neck{animation:bwHowl 4.2s infinite}.p-howl .bw-head{animation:none}.p-howl .bw-jaw{animation:bwHowlJ 4.2s infinite}.p-howl .bw-eye{animation:bwHowlE 4.2s infinite}
+.p-howl .bw-body{transform-origin:70px 102px;animation:bwHowlB 4.2s infinite}
+@keyframes bwHowl{0%,100%{transform:rotate(-4deg)}10%{transform:translateY(2px) rotate(9deg)}24%{transform:rotate(-54deg)}30%,68%{transform:rotate(-48deg)}50%{transform:rotate(-51deg)}84%{transform:rotate(2deg)}}
+@keyframes bwHowlJ{0%,16%,80%,100%{transform:none}27%,68%{transform:rotate(26deg)}48%{transform:rotate(20deg)}}
+@keyframes bwHowlE{0%,12%,82%,100%{transform:scaleY(1)}20%,72%{transform:scaleY(.12)}}
+@keyframes bwHowlB{0%,100%{transform:none}10%{transform:scale(1.02,.97)}26%{transform:scale(.99,1.03)}68%{transform:scale(1.01,.98)}84%{transform:none}}
+/* โดนยิง: ผงะถอย หูลู่ หางจุก */
+.p-hurt .bw-gal{animation:bwHurt 1.4s infinite}.p-hurt .bw-head{animation:bwHurtH 1.4s .06s infinite}.p-hurt .bw-ear{animation:none;transform:rotate(-34deg)}.p-hurt .bw-tail{animation:none;transform:rotate(-46deg)}.p-hurt .bw-jaw{transform:rotate(14deg)}
+@keyframes bwHurt{0%,60%{transform:none}66%{transform:translateX(-6px) scale(.95,.97)}76%{transform:translateX(-3px)}100%{transform:none}}@keyframes bwHurtH{0%,60%,100%{transform:translateY(6px) rotate(6deg)}68%{transform:translate(-6px,-2px) rotate(-16deg)}}
+
+/* 🐭 หนู */
+.bm .bm-all{transform-origin:2px 0}.bm .bm-body{transform-origin:2px -4px}.bm .bm-head{transform-origin:0 -30px}.bm .bm-tail{transform-origin:10px -9px}.bm .bm-leg{transform-origin:3px -18px}.bm .bm-arm,.bm .bm-item{transform-origin:0 -25px}
+.bm .bm-ear{transform-origin:4px -44px;animation:bmEar 2.9s infinite}.bm .bm-ear.f{transform-origin:-6px -48px;animation-delay:.09s}.bm .bm-eye{transform-origin:-10px -41px;animation:bwBlink 3.7s infinite}.bm .bm-knot{transform-origin:11px -41px;animation:bmKnot .5s ease-in-out infinite alternate}.bm .bm-wh{transform-origin:-18px -32px;animation:bmWh .28s ease-in-out infinite alternate}.bm .bm-nose{transform-origin:-26px -36px;animation:bmNose .9s infinite}
+.bm .bm-tail{animation:bmTail 1.3s ease-in-out infinite alternate}.bm .bm-body{animation:bmBr 1.6s infinite}
+@keyframes bmEar{0%,58%,70%,100%{transform:none}62%{transform:rotate(-13deg)}66%{transform:rotate(5deg)}}@keyframes bmKnot{from{transform:rotate(-7deg)}to{transform:rotate(12deg)}}@keyframes bmWh{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}@keyframes bmNose{0%,40%,100%{transform:none}50%,70%{transform:scale(1.14,.88)}60%{transform:none}}
+@keyframes bmTail{from{transform:rotate(-9deg)}to{transform:rotate(10deg)}}@keyframes bmBr{50%{transform:scale(1.02,.975)}}
+/* วิ่งสองขา ตัวเอนไปหน้า หูกับหางลู่ตามลม */
+:is(.m-run,.m-carry) .bm-leg{animation:bmRun var(--rd,.28s) linear infinite}:is(.m-run,.m-carry) .bm-leg.far{animation-delay:-.14s}
+:is(.m-run,.m-carry) .bm-all{animation:bmHop .14s infinite}:is(.m-run,.m-carry) .bm-head{animation:bmHead .14s .03s infinite}
+:is(.m-run,.m-carry) .bm-tail{animation:bmTailR .28s .05s ease-in-out infinite alternate}:is(.m-run,.m-carry) .bm-ear{animation:bmEarR .14s ease-in-out infinite alternate}
+.m-run .bm-arm{animation:bmPump .28s ease-in-out infinite}.m-run .bm-arm.far{animation-delay:-.14s}
+@keyframes bmRun{0%,100%{transform:rotate(38deg)}50%{transform:rotate(-38deg);animation-timing-function:ease-in}72%{transform:translateY(-5px) rotate(-26deg) scaleY(.8)}88%{transform:translateY(-3px) rotate(34deg)}}
+@keyframes bmHop{0%,100%{transform:rotate(-9deg)}55%{transform:translateY(-3px) rotate(-10deg) scale(.985,1.02)}}@keyframes bmHead{0%,100%{transform:rotate(5deg)}50%{transform:translateY(1px) rotate(7deg)}}
+@keyframes bmTailR{from{transform:rotate(4deg)}to{transform:rotate(24deg)}}@keyframes bmEarR{from{transform:rotate(10deg)}to{transform:rotate(17deg)}}@keyframes bmPump{0%,100%{transform:rotate(-26deg)}50%{transform:rotate(-104deg)}}
+/* หยุดหยิบ: ชะงัก ย่อ เอื้อม */
+.m-grab .bm-arm{animation:bmReach .7s infinite}.m-grab .bm-arm.far{animation-delay:.06s}.m-grab .bm-all{animation:bmCrouch .7s infinite}
+@keyframes bmReach{0%,100%{transform:rotate(0)}40%{transform:rotate(30deg)}60%{transform:rotate(24deg)}}@keyframes bmCrouch{0%,100%{transform:none}40%{transform:rotate(-7deg) scale(1.02,.97)}}
+/* กิน: ยกเค้กเข้าปาก งับ เคี้ยวแก้มตุ่ย กลืนแล้วเหลือบดูรอบตัว */
+.m-munch :is(.bm-arm,.bm-item){animation:bmLift 2.4s infinite}.m-munch .bm-arm.far{animation-delay:.03s}.m-munch .bm-head{animation:bmChew 2.4s infinite}.m-munch .bm-cheek{transform-origin:-7px -31px;animation:bmCheek .26s ease-in-out infinite alternate}
+@keyframes bmLift{0%,34%,100%{transform:rotate(14deg)}44%{transform:rotate(-4deg);animation-timing-function:cubic-bezier(.3,0,.2,1)}56%,66%{transform:rotate(27deg)}76%{transform:rotate(14deg)}}
+@keyframes bmChew{0%,8%,16%,24%{transform:none}4%,12%,20%,28%{transform:translateY(1.5px) rotate(-2deg)}44%{transform:rotate(8deg)}58%{transform:rotate(-9deg)}68%{transform:rotate(-3deg)}76%,92%{transform:translateY(-1px) rotate(5deg)}100%{transform:none}}
+.bm .cs-bite{transform-origin:-12px -20px}
+@keyframes bmCheek{from{transform:none}to{transform:scale(1.35,1.45)}}
+@media (prefers-reduced-motion:reduce){.beast *{animation:none!important}}

@@ -178,11 +178,12 @@ export function TkGame({ db, room, roomCode, myId, players, isHost, scores, soun
   }
 
   const wait = tkWait(view), notHung = r.order.filter(id => !r.line.includes(id)); const R = r.res;
+  const roundTxt = `ราวที่ ${r.no}/${r.rounds}`, ptsTxt = `🧺 สะสม ${(r.pts || 0) - (r.phase === 'reveal' && !done ? r.res?.pts || 0 : 0)} แต้ม`;
   const clothOf = (id, i) => { const isOpen = r.phase === 'reveal' && i < shown, off = done && R && !arr(R.good).includes(id);
     return <Cloth key={id} pat={r.pat[id]} num={isOpen ? r.nums[id] : null} open={isOpen} word={r.words[id] || ''} name={id === myId ? 'คุณ' : nameOf(id)}
       cls={(id === myId ? 'mine ' : '') + (sel === id ? 'sel ' : '') + (drag?.id === id ? 'ghosted ' : '') + (off ? 'off ' : done ? 'good ' : '') + (playing && r.mv?.id === id && srvNow - r.mv.at < 1800 ? 'moved ' : '') + (playing && mine ? 'grab' : '')} {...grab(id)} />; };
   return <div className="tk-game">
-    <div className="round-top"><span className="eyebrow">ราวที่ {r.no}/{r.rounds}</span><span className="cat-tag">🧺 สะสม {(r.pts || 0) - (r.phase === 'reveal' && !done ? r.res?.pts || 0 : 0)} แต้ม</span></div>
+    {!T && <div className="round-top"><span className="eyebrow">{roundTxt}</span><span className="cat-tag">{ptsTxt}</span></div>}
 
     {r.phase === 'pick' && <>
       <Phase art="think" tone={chooser ? 'me' : ''} kicker="📋 เลือกโจทย์" title={chooser ? 'คุณเป็นคนเลือกโจทย์รอบนี้' : `${nameOf(r.chooser)} กำลังเลือกโจทย์…`} aside={<TimerRing secs={secs(r.until - srvNow)} total={PICK_MS / 1000} label="วิ" />}>ทุกคนได้เลขลับแล้ว (ดูด้านล่าง) ห้ามบอกใคร! • ไม่เลือกในเวลา ระบบสุ่มให้</Phase>
@@ -191,7 +192,7 @@ export function TkGame({ db, room, roomCode, myId, players, isHost, scores, soun
       </ActionSheet>
     </>}
 
-    {T && <div className="tk-topic"><div><small>โจทย์รอบนี้</small><h2>{T.t}</h2></div>{playing ? (r.until ? <TimerRing secs={secs(r.until - srvNow)} total={(r.until - r.at) / 1000} size={64} label="วิ" /> : <span className="ct-free">⏳<small>ไม่จับเวลา</small></span>) : null}</div>}
+    {T && <div className="tk-topic"><div><small>{roundTxt} • โจทย์</small><h2>{T.t}</h2></div><span className="cat-tag">{ptsTxt}</span>{playing ? (r.until ? <TimerRing secs={secs(r.until - srvNow)} total={(r.until - r.at) / 1000} size={56} /> : <span className="ct-free">⏳<small>ไม่จับเวลา</small></span>) : null}</div>}
 
     {r.phase !== 'pick' && <section className={'tk-line' + (drag ? ' dragging' : '')} ref={box}>
       <LineBackdrop />

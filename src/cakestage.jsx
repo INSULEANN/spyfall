@@ -4,6 +4,7 @@
 // ขยับด้วย transform/opacity เท่านั้น • ชิ้นที่มี className ห้ามมี transform= ในแอตทริบิวต์ (จะหมุนผิดจุดเพราะ fill-box)
 import React from 'react';
 import './cakestage.css';
+import { Mouse, Extra } from './beasts.jsx';
 
 const OL = '#241c3a';
 const Cake = ({ x = 0, y = 0, s = 1 }) => <g transform={`translate(${x} ${y}) scale(${s})`}>
@@ -11,20 +12,6 @@ const Cake = ({ x = 0, y = 0, s = 1 }) => <g transform={`translate(${x} ${y}) sc
   <path d="M-16 4 L16 -2 L10 -7 L-20 -1 Z" fill="#fff" /><path d="M-20 -1 L-16 4 L-16 16 L-20 11 Z" fill="#f4d7ae" />
   <path d="M-18 1 q3 4 6 0 q3 4 6 0 q3 4 6 0" stroke="#fff" strokeWidth="2" fill="none" />
   <circle cx="-2" cy="-6" r="4" fill="#ff4f6d" /><circle cx="-3.2" cy="-7.2" r="1.2" fill="#fff" opacity=".8" /><path d="M-4 -11 l2 2 l2 -2" stroke="#3fb56a" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-</g>;
-// หนูขโมย (หันซ้าย) ใส่หน้ากากโจร
-const Mouse = ({ munch }) => <g className="cs-mouse-body">
-  <path className="cs-tail" d="M18 4 q18 -2 20 -18 q1 -6 -4 -6" stroke="#ff9fb3" strokeWidth="3" fill="none" strokeLinecap="round" />
-  <ellipse className="cs-leg a" cx="-6" cy="12" rx="5" ry="3.5" fill="#6f748a" /><ellipse className="cs-leg b" cx="9" cy="12" rx="5" ry="3.5" fill="#6f748a" />
-  <ellipse cx="2" cy="0" rx="21" ry="13" fill="#a3a9be" stroke={OL} strokeWidth="1.4" /><ellipse cx="6" cy="4" rx="12" ry="7" fill="#c3c8d8" /><path d="M-6 -9 q10 -5 20 0" stroke="#c9cede" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-  <circle cx="-18" cy="-14" r="7" fill="#a3a9be" stroke={OL} strokeWidth="1.2" /><circle cx="-18" cy="-14" r="4" fill="#ff9fb3" />
-  <circle cx="-27" cy="-11" r="7" fill="#a3a9be" stroke={OL} strokeWidth="1.2" /><circle cx="-27" cy="-11" r="4" fill="#ff9fb3" />
-  <circle className={munch ? 'cs-cheek' : ''} cx="-22" cy="-3" r="11" fill="#b4bacd" stroke={OL} strokeWidth="1.2" />
-  <path d="M-33 -7 h20 v6 h-20 z" fill={OL} /><path d="M-13 -5 l6 -3 M-13 -3 l6 2" stroke={OL} strokeWidth="1.6" strokeLinecap="round" />
-  <g className="cs-blink"><circle cx="-27" cy="-4" r="1.9" fill="#fff" /><circle cx="-19" cy="-4" r="1.9" fill="#fff" /></g>
-  <circle cx="-33" cy="1" r="2.6" fill="#ff7a9a" /><g className="cs-whisk" stroke="#6f748a" strokeWidth="1"><path d="M-31 2 l-9 -3 M-31 3 l-9 2 M-31 4 l-8 5" /></g>
-  {munch && <g className="cs-crumbs" fill="#ffe9c7"><circle cx="-40" cy="-2" r="2" /><circle cx="-44" cy="6" r="1.6" /><circle cx="-38" cy="10" r="1.4" fill="#ff8fb3" /></g>}
-  <ellipse cx="-30" cy="8" rx="4" ry="3" fill="#b4bacd" stroke={OL} strokeWidth="1" />
 </g>;
 const Twinkle = ({ x, y, s = 1, d = 0, c = '#fff4c9' }) => <g transform={`translate(${x} ${y}) scale(${s})`}><path className="cs-spark" style={{ animationDelay: d + 's' }} d="M0 -6 L1.5 -1.5 L6 0 L1.5 1.5 L0 6 L-1.5 1.5 L-6 0 L-1.5 -1.5 Z" fill={c} /></g>;
 
@@ -106,10 +93,9 @@ export function CakeStage({ mode = 'sleep', hour = 0 }) {
         <rect x="374" y="100" width="12" height="50" rx="3" fill="#4a3d6a" /><rect x="258" y="106" width="16" height="44" rx="4" fill="#4a3d6a" />
         <rect x="262" y="120" width="120" height="26" rx="6" fill="#6b5a8a" />
         <ellipse cx="290" cy="116" rx="17" ry="8" fill="#e8e4f8" />
-        <g className="cs-breath"><path d="M288 122 Q318 98 376 112 L376 128 L288 128 Z" fill="#ff8fb3" /><path d="M300 112 q20 -8 40 -4 M330 118 q14 -2 28 0" stroke="#ffb3c8" strokeWidth="2" fill="none" /></g>
-        <circle cx="292" cy="110" r="11" fill="#ffd2a8" stroke={OL} strokeWidth="1.2" /><path d="M286 110 q3 2 6 0 M294 110 q3 2 6 0" stroke={OL} strokeWidth="1.6" fill="none" /><ellipse cx="284" cy="114" rx="2.4" ry="1.4" fill="#ff9fb3" opacity=".7" />
-        <path d="M282 104 Q290 88 304 98 L300 104 Z" fill="#7a8cff" /><circle cx="306" cy="98" r="3.4" fill="#fff" />
-        <g className="cs-bubble"><circle cx="300" cy="117" r="3" fill="#cfe8ff" opacity=".8" /></g>
+        <g transform="translate(322 119) rotate(-90)"><Extra who="sleeper" size={33} mood="" /></g>
+        <g className="cs-breath"><path d="M301 124 Q322 95 376 110 L376 130 L301 130 Z" fill="#ff8fb3" /><path d="M312 112 q14 -8 32 -5 M330 118 q14 -2 28 0" stroke="#ffb3c8" strokeWidth="2" fill="none" /></g>
+        <g className="cs-bubble"><circle cx="291" cy="124" r="3" fill="#cfe8ff" opacity=".8" /></g>
         <g className="cs-z" fill="#ffe9c7" fontFamily="sans-serif" fontWeight="900"><text x="300" y="94" fontSize="12">z</text><text x="310" y="82" fontSize="15">z</text><text x="322" y="68" fontSize="18">Z</text></g>
         <g transform="translate(244 128)"><rect x="-10" y="0" width="20" height="22" rx="2" fill="#4a3d6a" /><path d="M-7 0 L-5 -14 H5 L7 0 Z" fill="#ffd877" opacity=".5" /><rect x="-1" y="-20" width="2" height="6" fill="#4a3d6a" /></g></g>}
       {/* โต๊ะครัวด้านขวา (ตอนตื่น) */}
@@ -119,9 +105,9 @@ export function CakeStage({ mode = 'sleep', hour = 0 }) {
       {/* รอยเท้าหนู */}
       {(mode === 'gone' || mode === 'morning' || mode === 'vanish') && <g className="cs-steps" fill={night ? '#ffe9c780' : '#7a5a3a'}>{[0, 1, 2, 3, 4, 5, 6].map(i => <g key={i} style={{ animationDelay: i * 0.18 + 's' }}><ellipse cx={250 + i * 22} cy={166 + (i % 2) * 6} rx="3" ry="2" /><ellipse cx={256 + i * 22} cy={162 + (i % 2) * 6} rx="1.2" ry="1" /><ellipse cx={255 + i * 22} cy={168 + (i % 2) * 6} rx="1.2" ry="1" /></g>)}</g>}
       {/* หนูขโมย */}
-      {mode === 'vanish' && <g className="cs-run"><g className="cs-flip"><Mouse /><g className="cs-hold"><Cake x={-36} y={2} s={0.55} /></g></g></g>}
+      {mode === 'vanish' && <g className="cs-run"><g transform="scale(.82)"><g className="cs-m1"><Mouse pose="run" /></g><g className="cs-m2"><Mouse pose="grab" /></g><g className="cs-m3"><g transform="scale(-1 1)"><Mouse pose="carry" item={<Cake x={-24} y={-22} s={0.72} />} /></g></g></g></g>}
       {mode === 'vanish' && <g className="cs-dust" fill="#c9c2dd">{[0, 1, 2].map(i => <circle key={i} style={{ animationDelay: i * 0.12 + 's' }} cx="300" cy="158" r="5" />)}</g>}
-      {mode === 'thief' && <g transform="translate(262 146)"><g className="cs-eat"><Mouse munch /><g className="cs-bite"><Cake x={-36} y={0} s={0.6} /></g></g></g>}
+      {mode === 'thief' && <g transform="translate(288 164)"><Mouse pose="munch" item={<g className="cs-bite"><Cake x={-26} y={-21} s={0.85} /></g>} /></g>}
       {mode === 'thief' && <><g className="cs-yum"><text x="226" y="112" fontSize="14" fontWeight="900" fill="#ffd23f" stroke={OL} strokeWidth="3" paintOrder="stroke" fontFamily="sans-serif">งั่ม!</text></g><Twinkle x={286} y={118} s={.9} d={.2} c="#ff9fb3" /><Twinkle x={240} y={126} s={.7} d={.8} c="#ff9fb3" /></>}
       {mode === 'gone' && <g className="cs-tailout"><path d="M386 150 q14 -2 16 -14" stroke="#ff9fb3" strokeWidth="3" fill="none" strokeLinecap="round" /></g>}
       {mode === 'gone' && <g className="cs-dust out" fill="#c9c2dd">{[0, 1, 2].map(i => <circle key={i} style={{ animationDelay: i * 0.25 + 's' }} cx="384" cy="154" r="5" />)}</g>}

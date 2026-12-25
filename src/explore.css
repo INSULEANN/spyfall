@@ -60,12 +60,10 @@
 .xt svg{display:block;width:100%;height:auto}
 .xt *{transform-box:fill-box}
 .xt-name{font-family:Kanit,sans-serif;font-weight:800;fill:#fff;paint-order:stroke;stroke:#000d;stroke-width:4px;stroke-linejoin:round}.xt-name.me{fill:#ffd34d}
-.xt-wait{animation:xtBob 1.8s ease-in-out infinite}.xt-wait.s1{animation-delay:-.6s}.xt-wait.s2{animation-delay:-1.2s}
 @keyframes xtBob{50%{transform:translateY(-3px)}}
-.xt-march{animation:xtMarch 6s linear infinite}
-@keyframes xtMarch{0%{transform:translateX(-24px)}100%{transform:translateX(96px)}}
-.xt-step{animation:xtStep .38s ease-in-out infinite alternate}.xt-step.s1{animation-delay:-.13s}.xt-step.s2{animation-delay:-.26s}
-@keyframes xtStep{to{transform:translateY(-4px)}}
+.xt-march{--wd:.86s;animation:xtMarch 6s linear infinite}/* --wd คู่กับระยะ 120px/6วิ = เท้าไม่ลื่น */
+@keyframes xtMarch{0%{transform:translateX(-24px);opacity:0}5%,94%{opacity:1}100%{transform:translateX(96px);opacity:0}}
+.xt-step.s1{--wo:-.29s}.xt-step.s2{--wo:-.57s}
 .xt-pulse{animation:xtPulse 1.3s ease-in-out infinite}@keyframes xtPulse{50%{stroke-width:6px}}
 .xt-bob{animation:xtBob 1.2s ease-in-out infinite}
 .xt-search{transform-origin:50% 0;animation:xtSweep 3s ease-in-out infinite alternate}@keyframes xtSweep{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
@@ -200,10 +198,10 @@
 .efx-spot{animation:mfxPop .5s ease-out .15s both}
 .efx-in{animation:efxInL .55s cubic-bezier(.2,1.2,.4,1) .3s both}.efx-in.r{animation-name:efxInR}
 @keyframes efxInL{from{transform:translateX(-90px);opacity:0}}@keyframes efxInR{from{transform:translateX(90px);opacity:0}}
-.efx-before{animation:efxGone .01s linear 1.35s both}
+.efx-before{transform-origin:50% 100%;animation:efxKnee .4s .97s both}@keyframes efxKnee{0%{transform:none;opacity:1}30%{transform:translateY(3px) scale(1.08,.86)}98%{transform:rotate(-52deg);opacity:1}100%{transform:rotate(-56deg);opacity:0}}
 @keyframes efxGone{to{opacity:0}}
 .efx-fall{transform-origin:50% 100%;animation:efxFall .5s cubic-bezier(.5,0,.7,1) 1.35s both}
-@keyframes efxFall{0%{opacity:0;transform:rotate(0)}1%{opacity:1}100%{opacity:1;transform:rotate(84deg) translateY(4px);filter:grayscale(.8)}}
+@keyframes efxFall{0%{opacity:0;transform:translateY(-12px)}8%{opacity:1;animation-timing-function:ease-in}40%{transform:scale(1.05,.88)}65%{transform:translateY(-2px)}100%{opacity:1;transform:none;filter:grayscale(.8)}}
 .efx-lamp-glow{animation:efxGlow .6s ease-in-out infinite alternate,efxOut .4s ease-in 1.4s forwards}
 .efx-lamp-glow.on{animation:efxGlow .6s ease-in-out infinite alternate}
 @keyframes efxGlow{to{transform:scale(1.25);opacity:.6}}

@@ -249,7 +249,7 @@ Dennis Wise|เดนนิส ไวส์
 Marcel Desailly|เดอไซญี่
 Jimmy Floyd Hasselbaink|ฮัสเซลเบงค์
 `) },
-  { id: 'fmc', name: '🩵 นักเตะแมนซิตี้', words: L(`
+  { id: 'fmc', name: '💙 นักเตะแมนซิตี้', words: L(`
 Sergio Aguero|อเกวโร่|คุน
 David Silva|ดาบิด ซิลบา|ดาวิด ซิลวา
 Vincent Kompany|กอมปานี
@@ -472,7 +472,7 @@ Bixente Lizarazu|ลิซาราซู
 Owen Hargreaves|ฮาร์กรีฟส์
 Willy Sagnol|ซาญอล
 `) },
-  { id: 'fth', name: '🇹🇭 นักเตะทีมชาติไทย', words: L(`
+  { id: 'fth', name: '🐘 นักเตะทีมชาติไทย', words: L(`
 Chanathip Songkrasin|ชนาธิป|ชนาธิป สรงกระสินธ์|เจ ชนาธิป|เมสซี่เจ
 Teerasil Dangda|ธีรศิลป์|ธีรศิลป์ แดงดา|มุ้ย
 Kiatisuk Senamuang|เกียรติศักดิ์|เกียรติศักดิ์ เสนาเมือง|ซิโก้

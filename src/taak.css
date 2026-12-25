@@ -1,14 +1,14 @@
 /* ---------- 🧺 ตากผ้าเรียงใจ ---------- */
 .tk-game{user-select:none}
-.tk-topic{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:10px 0 12px;padding:12px 18px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 18%,var(--inset)),var(--inset));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
-.tk-topic small{color:var(--muted)}.tk-topic h2{margin:0;font-size:clamp(22px,2.4vw,34px);line-height:1.25;color:var(--accent-hi)}
+.tk-topic{display:flex;align-items:center;gap:16px;margin:0 0 10px;padding:8px 16px;border-radius:18px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 18%,var(--inset)),var(--inset));border:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
+.tk-topic>div:first-child{flex:1;min-width:0}.tk-topic small{color:var(--muted)}.tk-topic h2{margin:0;font-size:clamp(22px,2.4vw,34px);line-height:1.25;color:var(--accent-hi)}
 /* ราวผ้า */
 .tk-line{position:relative;border-radius:20px;overflow:hidden;padding:12px 18px 10px;border:3px solid #7a5230;isolation:isolate;color:#1d2a38}
 .tk-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
 .tk-ends{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600}
 .tk-ends span{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:#fffdf3e6}
 .tk-ends b{font-family:var(--display);font-size:18px;color:#b3421a}
-.tk-rope{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,1vw,16px);margin-top:16px;padding:0 14px;min-height:270px}
+.tk-rope{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,1vw,16px);margin-top:12px;padding:0 14px;min-height:212px}
 .tk-rope:before{content:"";position:absolute;left:-18px;right:-18px;top:9px;height:5px;border-radius:4px;background:repeating-linear-gradient(105deg,#e9d3a4 0 7px,#a98450 7px 10px);box-shadow:0 2px 3px #0004}
 .tk-empty{align-self:center;margin:0;padding:12px 20px;border-radius:14px;background:#fffdf3e6;font-weight:600}
 .tk-slot{position:relative;flex:0 1 calc((100% - (var(--n) - 1)*12px)/var(--n));max-width:138px;min-width:58px}
@@ -38,11 +38,11 @@
 .tk-line.dragging{box-shadow:0 0 0 4px #ff8a1f66}
 .tk-fly{position:fixed;z-index:90;pointer-events:none;transform:rotate(3deg) scale(1.04);filter:drop-shadow(0 16px 18px #0007)}
 /* ผ้าของฉัน + สถานะ */
-.tk-bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
-.tk-hand,.tk-side{padding:14px 16px;border-radius:18px;background:var(--inset);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
-.tk-hand{display:flex;gap:18px;align-items:center}.tk-mycard{flex:none;width:118px}
+.tk-bottom{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px;margin-top:10px;align-items:start}
+.tk-hand,.tk-side{padding:10px 14px;border-radius:18px;background:var(--inset);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.tk-hand{display:flex;gap:18px;align-items:center}.tk-mycard{flex:none;width:112px}
 .tk-cloth.inhand.deal{animation:tkDeal .7s cubic-bezier(.3,1.3,.5,1) both}@keyframes tkDeal{from{transform:translateY(-60px) rotate(-14deg);opacity:0}}
-.tk-mine{flex:1;min-width:0;display:grid;gap:9px}.tk-mine>small{color:var(--muted)}.tk-mine p{margin:0;line-height:1.6;color:var(--soft)}.tk-mine .tk-n{font-family:var(--display);font-size:24px;color:var(--accent-hi)}
+.tk-mine{flex:1;min-width:0;display:grid;gap:7px}.tk-mine .wide{margin-top:0}.tk-mine>small{color:var(--muted)}.tk-mine p{margin:0;line-height:1.6;color:var(--soft)}.tk-mine .tk-n{font-family:var(--display);font-size:24px;color:var(--accent-hi)}
 .tk-word{display:flex;gap:8px}.tk-word input{flex:1;min-width:0;margin:0}.tk-word button{flex:none;padding:0 16px}
 .tk-side{display:grid;gap:10px}.tk-side .whodone,.tk-side .hint{margin:0}
 .tk-wait>small{color:var(--muted)}.tk-wait>div{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.tk-wait span{display:grid;justify-items:center;gap:3px;width:62px;font-size:12px}.tk-wait b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk-wait em{font-style:normal;font-size:11px;color:#ff9b9b}

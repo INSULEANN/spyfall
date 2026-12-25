@@ -20,10 +20,10 @@
 .hs-nav a,.hs-nav button{display:flex;align-items:center;gap:13px;padding:12px 14px;border-radius:12px;color:var(--soft);text-decoration:none;font-size:15px;background:none;border:0;text-align:left;font-family:inherit}
 .hs-nav a:hover,.hs-nav button:hover{background:var(--chip);color:var(--text);transform:none}
 .hs-nav a.on{background:var(--accent);color:var(--on-accent);font-weight:600}
-.hs-mascot{margin-top:auto;position:relative;display:grid;justify-items:center;text-align:center;gap:3px;padding:0 14px 16px;border-radius:18px;background:linear-gradient(170deg,#3b2559,#24173a);color:#fff;border:1px solid #ffffff1a}
+.hs-mascot{margin-top:auto;position:relative;display:grid;justify-items:center;text-align:center;gap:3px;padding:0 14px 16px;border-radius:18px;background:linear-gradient(170deg,#3b2559,#24173a);color:#fff}
 .hs-mascot img{height:138px;margin-top:-6px}
 .hs-mascot b{font-family:var(--display);font-size:17px;color:#ffc965}
-.hs-mascot span{font-size:12.5px;color:#ddd2ee}
+.hs-mascot span{font-size:13px;color:var(--soft)}
 .hs-mascot button,.hub-random button{margin-top:9px;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:#ffc965;color:#2b1a20;box-shadow:0 3px 0 #b8812b}
 
 /* ── แถบจับขอบเมนูซ้าย-ขวา: ลากเพื่อซ่อน/เปิด (คอมเท่านั้น) ── */
@@ -52,17 +52,17 @@
 }
 
 /* ── แบนเนอร์ (โทนเข้มเสมอ ทั้งสองโหมด) ── */
-.hub-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:330px;margin:6px 0 26px;padding:38px 42px;border-radius:24px;color:#fff;
+.hub-banner{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;min-height:268px;margin:0 0 24px;padding:26px 40px;border-radius:24px;color:#fff;
   background:radial-gradient(circle at 78% 30%,#ffc96533,transparent 40%),linear-gradient(115deg,#1b1330 0%,#2e1c4a 55%,#512c3c 100%)}
-.hub-banner .hub-art{position:absolute;z-index:-1;right:22%;top:0;width:72%;height:100%;opacity:.5;animation:none;transform:none;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 60%);mask-image:linear-gradient(90deg,transparent 30%,#000 60%)}
+.hub-banner .hub-art{position:absolute;z-index:-1;right:22%;top:0;width:72%;height:100%;opacity:.5;animation:none;transform:none;-webkit-mask-image:linear-gradient(90deg,transparent 44%,#000 66%);mask-image:linear-gradient(90deg,transparent 44%,#000 66%)}
 .hb-copy{max-width:min(560px,58%)}
-.hb-kick{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1.4px;color:#ffc965;background:#ffc9651a;border:1px solid #ffc96540;border-radius:20px;padding:5px 11px}
-.hub-banner h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,4.3vw,56px);line-height:1.08;margin:14px 0 12px;letter-spacing:-.5px}
+.hb-kick{display:none}
+.hub-banner h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,4.3vw,56px);line-height:1.12;margin:0 0 10px;letter-spacing:-.5px}
 .hub-banner h1 em{font-style:normal;color:#ffc965}
-.hub-banner p{margin:0 0 22px;color:#e4dbf1;font-size:14.5px;line-height:1.75;max-width:440px}
+.hub-banner p{margin:0 0 18px;color:#e4dbf1;font-size:15px;line-height:1.75;max-width:440px}
 .hb-cta{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:14px 24px;font-size:16px;font-weight:700;background:#ffc965;color:#2b1a20;box-shadow:0 4px 0 #b8812b}
 .hb-cta:hover{transform:translateY(-2px)}
-.hb-mascot{position:absolute;right:5%;bottom:-6px;height:116%;max-height:400px;filter:drop-shadow(0 12px 22px #0007);pointer-events:none}
+.hb-mascot{position:absolute;right:5%;bottom:-6px;height:112%;max-height:330px;filter:drop-shadow(0 12px 22px #0007);pointer-events:none}
 
 /* ── สองคอลัมน์ ── */
 .hub-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
@@ -78,21 +78,20 @@
 .seg button:hover{transform:none;color:var(--text)}
 .seg button.on{background:var(--accent);color:var(--on-accent);font-weight:600}
 
-/* การ์ดเกม: ภาพเต็มใบ ป้ายชื่อมุมล่าง */
-.gt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-@media(max-width:1350px) and (min-width:761px){.gt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.gtile{all:unset;box-sizing:border-box;position:relative;display:block;aspect-ratio:16/10;border-radius:16px;overflow:hidden;cursor:pointer;background:var(--inset);box-shadow:0 0 0 1px var(--line);transition:transform .2s,box-shadow .2s;animation:fadeup .45s backwards}
-.gtile .scene{position:absolute;inset:0;width:100%;height:100%;transition:transform .5s}
-.gtile:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#000b);pointer-events:none}
-.gtile:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--accent)}
-.gtile:hover .scene{transform:scale(1.05)}
-.gtile:focus-visible{box-shadow:0 0 0 3px var(--accent)}
-.gt-plate{position:absolute;z-index:1;left:16px;bottom:14px;right:64px;display:grid;gap:2px;color:#fff}
-.gt-plate b{font-family:var(--display);font-weight:var(--display-weight);font-size:22px;line-height:1.2;text-shadow:0 2px 6px #000a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gt-plate span{display:flex;align-items:center;gap:5px;font-size:12px;color:#ffffffd9}
-.gt-go{position:absolute;z-index:1;right:14px;bottom:14px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+/* การ์ดเกม = กล่องเกมบนชั้น: หน้ากล่องเป็นภาพ ฝากล่องด้านล่างเป็นชื่อ มีสันกล่องสีของเกมนั้น */
+.gt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:24px 20px}
+.gtile{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;border-radius:6px 10px 10px 6px;cursor:pointer;background:var(--panel);margin:0 7px 7px 0;
+  --edge:color-mix(in srgb,var(--accent) 62%,#000);box-shadow:1px 1px 0 var(--edge),2px 2px 0 var(--edge),3px 3px 0 var(--edge),4px 4px 0 var(--edge),5px 5px 0 var(--edge),6px 6px 0 var(--edge),7px 7px 0 var(--edge),12px 16px 20px #0006;transition:transform .16s,box-shadow .16s}
+.gtile .scene{position:static;display:block;width:100%;height:auto;aspect-ratio:16/10;border-radius:6px 10px 0 0}
+.gtile:hover{transform:translate(-3px,-5px)}
+.gtile:active{transform:translate(3px,3px)}
+.gtile:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.gt-plate{display:grid;gap:1px;padding:9px 54px 11px 13px;border-top:3px solid var(--accent);color:var(--text)}
+.gt-plate b{font-family:var(--display);font-weight:var(--display-weight);font-size:18px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-plate span{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--soft)}
+.gt-go{position:absolute;right:11px;bottom:14px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
 .gtile.soon{cursor:default;filter:grayscale(.7);opacity:.6}
-.gtile.soon:hover{transform:none;box-shadow:0 0 0 1px var(--line)}
+.gtile.soon:hover,.gtile.soon:active{transform:none}
 
 .hub-random{display:flex;align-items:center;gap:16px;margin-top:18px;padding:12px 22px 12px 14px;border-radius:18px;color:#fff;background:linear-gradient(100deg,#2e1c4a,#5b3378 60%,#7a3f63)}
 .hub-random img{height:86px;margin:-6px 0}
@@ -181,7 +180,7 @@
   .seg button{padding:7px 8px}
   .gt-grid{grid-template-columns:1fr 1fr;gap:10px}
   .gtile{border-radius:13px}
-  .gt-plate{left:8px;bottom:7px;right:8px}
+  .gt-plate{padding:7px 8px 9px}
   .gt-plate b{font-size:14.5px}
   .gt-plate span{font-size:11px}
   .gt-go{display:none}

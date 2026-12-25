@@ -93,7 +93,7 @@ export function ydCall(cur, me, now) {
     r.shot = { caller: me, by: lp.by, cards: lp.cards, lie, who, ko, n: r.shots[who], odds: o, at: now };
   }
   r.phase = 'shot'; r.at = now; r.until = now + SHOT_MS;
-  say(r, `📣 {${me}} ตะโกน “โกหก!” ใส่ {${lp.by}} — ${lie ? 'โกหกจริง!' : 'ไม่ได้โกหก!'}${r.shot.who ? ` {${who}} ต้องดื่มวิสกี้ลุ้น → ${r.shot.ko ? '😵 ฟุบ!' : '😮‍💨 รอด'}` : ''}`);
+  say(r, `📣 {${me}} ตะโกน “โกหก!” ใส่ {${lp.by}} — ${lie ? 'โกหกจริง!' : 'ไม่ได้โกหก!'}${r.shot.who ? ` {${who}} ต้องดื่มวิสกี้ลุ้น → ${r.shot.ko ? '😵 ฟุบ!' : '😮 รอด'}` : ''}`);
   return cur;
 }
 // หมดเวลา / หัวหน้าห้องกดข้าม
@@ -222,7 +222,7 @@ export function YdGame({ db, room, roomCode, myId, players, isHost, scores, soun
     <section className={'yd-stage' + (myTurn ? ' me' : '')}>
       <div className="yd-pile">{Array.from({ length: Math.min(r.pile, 9) }, (_, i) => <span key={i} style={{ '--i': i }}><YdCard back small /></span>)}{!r.pile && <i className="hint">ยังไม่มีใครลงไพ่</i>}</div>
       <div className="yd-flight"><Avatar id={r.turn} av={av} size={56} />
-        <div className="yd-ft"><span className="ct-kicker">{r.turn === myId ? '🫵 ตาคุณ' : `⏳ ตาของ ${nameOf(r.turn)}`}</span>
+        <div className="yd-ft"><span className="ct-kicker">{r.turn === myId ? '👉 ตาคุณ' : `⏳ ตาของ ${nameOf(r.turn)}`}</span>
           {lp ? <b key={lp.at} className="yd-claim">{name(lp.by)} ลงคว่ำ {lp.cards.length} ใบ: “{RANKS[r.table].n} {lp.cards.length} ใบ!”</b> : <b>เริ่มลงไพ่ได้เลย</b>}
           <small>{lp ? `${name(r.turn)} จะลงต่อ หรือตะโกน “โกหก!”` : ' '}</small></div>
         <TimerRing secs={left} total={(r.tmT || PLAY_MS) / 1000} size={58} label="วิ" /></div>
@@ -253,7 +253,7 @@ export function YdGame({ db, room, roomCode, myId, players, isHost, scores, soun
         <Avatar id={s.who} av={av} size={72} dead={revealed && s.ko} />
         <div className="yd-glass-wrap"><ShotGlass size={56} ko={revealed && s.ko} /></div>
         <div className="yd-dtx"><b>{name(s.who)} ต้องดื่มวิสกี้ลุ้น!</b><small>แก้วที่ {s.n} • โอกาสฟุบ 1/{s.odds}</small>
-          <strong>{revealed ? (s.ko ? '😵💫 ฟุบ! ออกจากวง' : '😮‍💨 รอด! ยังไหว') : 'อึก… อึก… อึก…'}</strong></div>
+          <strong>{revealed ? (s.ko ? '😵💫 ฟุบ! ออกจากวง' : '😮 รอด! ยังไหว') : 'อึก… อึก… อึก…'}</strong></div>
       </div> : <p className="hint">คนที่ต้องดื่มออกจากวงไปแล้ว — ข้าม</p>}
     </div></div>, document.body)}
 

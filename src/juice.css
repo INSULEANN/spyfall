@@ -1,0 +1,53 @@
+/* ---------- เอฟเฟกต์ภาพกลาง (juice.jsx) + แสงฉาก ---------- */
+.juice{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden}
+.juice canvas{position:absolute;inset:0;width:100%;height:100%}
+.jz-edge{position:absolute;inset:0;opacity:0;animation:jzEdge 1.2s ease-out}
+.jz-edge.turn{box-shadow:inset 0 0 0 5px var(--accent),inset 0 0 130px color-mix(in srgb,var(--accent) 60%,transparent)}
+.jz-edge.good{box-shadow:inset 0 0 150px #5fd38d99}
+.jz-edge.bad{box-shadow:inset 0 0 160px #ff3b4ecc}
+.jz-edge.tick{box-shadow:inset 0 0 110px #ff3b4e88;animation-duration:.7s}
+@keyframes jzEdge{12%{opacity:1}100%{opacity:0}}
+/* ป้ายเปิดเกม: แถบสีธีมพาดกลางจอ */
+.jz-start{position:absolute;left:-5%;right:-5%;top:50%;height:170px;margin-top:-85px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 45%,#000),0 30px 80px #000c;transform:rotate(-2.5deg);animation:jzBand 1.5s cubic-bezier(.2,.9,.2,1) both}
+.jz-start span{display:flex;align-items:center;gap:22px;animation:jzName 1.5s cubic-bezier(.2,1.3,.3,1) both}
+.jz-start em{font-style:normal;font-size:74px;line-height:1}
+.jz-start b{font-family:var(--display);font-weight:var(--display-weight);font-size:clamp(34px,5.4vw,74px);line-height:1.2;white-space:nowrap}
+@keyframes jzBand{0%{clip-path:inset(-60px 100% -60px 0)}22%,78%{clip-path:inset(-60px 0 -60px 0)}100%{clip-path:inset(-60px 0 -60px 100%)}}
+@keyframes jzName{0%,8%{transform:translateX(-120px) scale(.8);opacity:0}28%,76%{transform:none;opacity:1}100%{transform:translateX(120px);opacity:0}}
+@media(max-width:760px){.jz-start{height:110px;margin-top:-55px}.jz-start em{font-size:44px}.jz-start span{gap:12px}}
+
+/* แสงฉาก: ไฟส่องลงโต๊ะ + ขอบมืด + เม็ดฟิล์มกันพื้นหลังแบน */
+.stage-light{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 85% 80% at 50% 42%,transparent 45%,#0007)}
+.stage-light i{position:absolute;inset:-8%;background:radial-gradient(ellipse 48% 62% at 34% 0,color-mix(in srgb,var(--accent) 15%,transparent),transparent 70%),radial-gradient(ellipse 40% 50% at 88% 8%,color-mix(in srgb,var(--accent-2) 13%,transparent),transparent 70%);transition:transform .5s ease-out}
+.stage-light:after{content:"";position:absolute;inset:0;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.backdrop svg{transition:transform .6s ease-out}
+
+/* ชิ้นส่วนรับแสงจากด้านบน */
+.in-game :is(.phase,.turn-banner,.clue-turn,.uc-card,.ptile,.yd-banner,.yd-seat,.ct-hand,.ct-act,.role-card){background-image:linear-gradient(180deg,#ffffff12,transparent 42%)}
+.in-game :is(.phase.me,.turn-banner.me,.clue-turn.me){background-image:linear-gradient(180deg,#ffffff3d,transparent 46%)!important}
+.in-game .phase .art{filter:drop-shadow(0 6px 10px #0007)}
+/* การ์ดที่กดได้: ชี้แล้วเรืองสีธีม */
+@media(hover:hover){
+  .in-game :is(.gcard.tap,.dc.ok,.dig-card,.cpc.legal,button.yd-card,.pic-card,.cw-card:not(:disabled)):hover{box-shadow:0 0 0 2px var(--accent),0 14px 30px color-mix(in srgb,var(--accent) 38%,#000)}
+}
+/* แจกไพ่เข้ามือ */
+.in-game .yd-hand>*,.in-game .ct-hand .pc,.in-game .dig-hand>*{animation:jzDeal .42s cubic-bezier(.2,1.2,.4,1) backwards}
+.in-game :is(.yd-hand,.dig-hand)>:nth-child(2){animation-delay:.07s}.in-game :is(.yd-hand,.dig-hand)>:nth-child(3){animation-delay:.14s}.in-game :is(.yd-hand,.dig-hand)>:nth-child(4){animation-delay:.21s}.in-game :is(.yd-hand,.dig-hand)>:nth-child(5){animation-delay:.28s}.in-game :is(.yd-hand,.dig-hand)>:nth-child(n+6){animation-delay:.34s}
+@keyframes jzDeal{from{opacity:0;transform:translate(-90px,-70px) rotate(-16deg) scale(.7)}}
+.mixer-fx{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 6px;font-size:14px;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.juice{display:none}}
+/* ฉากหลังประจำเกม (backdrops.jsx) */
+.bx .b1{fill:color-mix(in srgb,var(--accent) 15%,var(--bg))}.bx .b2{fill:color-mix(in srgb,var(--accent-2) 24%,var(--bg))}.bx .b3{fill:color-mix(in srgb,var(--bg) 45%,#000)}.bx .bl{fill:var(--accent)}
+.backdrop:has(.bx){height:min(82vh,760px)}
+.app:has(.in-game) .backdrop:has(.bx){opacity:.6}
+/* พัดไพ่ในมือ: เผื่อที่ให้ใบริมที่เอียง ไม่โดนตัดมุม และไม่มีแถบเลื่อนโผล่ทั้งที่ไพ่พอดี */
+@media(min-width:1000px){.in-game .fan{margin:0 -16px 4px;padding:0 16px 18px;box-sizing:content-box;scrollbar-color:var(--accent) transparent}}
+/* สี่สีป่วน: เศษกระดาษ 4 สีตามไพ่ */
+[data-amb="tam"] i:nth-child(n){width:calc(7px*var(--s));height:calc(4px*var(--s));border-radius:1px;background:#f0b429}
+[data-amb="tam"] i:nth-child(4n){background:#e5484d}[data-amb="tam"] i:nth-child(4n+1){background:#2fa56a}[data-amb="tam"] i:nth-child(4n+2){background:#3b82f6}
+/* ตัวหนังสือรองในเกม: จอคอมอย่างต่ำ 14px (กล่องแคบ 13px) ตามเกณฑ์อ่านง่ายของ HUD */
+@media(min-width:1000px){
+  .room-page:has(.in-game) :is(.player-row small,.score-chip,.st-cap,.cs-cap,.hint,.joke,.ptile-note,.score-rules span,.picker-total,.howto>div,.board-item,.ct-kicker,.dig-draw-note,.link-btn,.cw-keyhint,.cw-turn-mid small,.cw-steps li,.cp-steps li,.cp-price summary,.cp-price td,.cp-price th,.end-row small,.er-cards em,.dr-catchip){font-size:14px!important}
+  .room-page:has(.in-game) :is(.ct-ch,.ct-tag,.chipz b,.ct-free small,.pic-who b,.dig-seat>b,.yd-seat-tt small,.ptile-name em,.dt-opt em,.dt-n,.cp-cash,.cp-nobag small,.cp-off-txt small,.cp-mh small,.cp-stall,.ts em){font-size:13px!important}
+  .room-page:has(.in-game) .host-tag{font-size:11.5px!important}
+}

@@ -117,7 +117,7 @@ export const EYES = [
   { n: 'ตาหยีแน่น', d: () => pair((x, y, s) => L(s ? `M${x + 5} ${y - 4} L${x - 3} ${y} L${x + 5} ${y + 4}` : `M${x - 5} ${y - 4} L${x + 3} ${y} L${x - 5} ${y + 4}`, 2.6)) },
   { n: 'ตาเงิน', d: () => pair((x, y) => <text x={x} y={y + 4.5} textAnchor="middle" fontSize="13" fontWeight="900" fill="#1f9d55" stroke={OL} strokeWidth=".6" fontFamily="Arial, sans-serif">$</text>) },
   { n: 'ตาค้อน', d: () => pair((x, y) => <g><circle cx={x} cy={y + 1} r="3.6" fill={OL} /><path d={`M${x - 5.5} ${y - 0.5} L${x + 5.5} ${y - 0.5}`} stroke={OL} strokeWidth="2.6" strokeLinecap="round" /></g>) },
-  { n: 'ตาเศร้า', d: () => pair((x, y, s) => <g>{dot(x, y + 1)}<path d={s ? `M${x - 5} ${y - 5} L${x + 5} ${y - 8}` : `M${x - 5} ${y - 8} L${x + 5} ${y - 5}`} stroke={OL} strokeWidth="2.4" strokeLinecap="round" /></g>) },
+  { n: 'ตาเศร้า', d: () => pair((x, y, s) => <g>{dot(x, y + 1)}<path d={s ? `M${x - 5} ${y - 8} L${x + 5} ${y - 5}` : `M${x - 5} ${y - 5} L${x + 5} ${y - 8}`} stroke={OL} strokeWidth="2.4" strokeLinecap="round" /></g>) },
   { n: 'ตาเคลิ้ม', d: () => pair((x, y) => L(`M${x - 5} ${y - 2} Q${x} ${y + 5} ${x + 5} ${y - 2}`, 2.6)) },
   { n: 'ตาสีฟ้า', d: () => pair((x, y) => <g><circle cx={x} cy={y} r="5.6" fill="#3aa7ff" stroke={OL} strokeWidth="1.6" /><circle cx={x} cy={y} r="2.6" fill={OL} /><circle cx={x + 1.8} cy={y - 2} r="1.6" fill="#fff" /></g>) },
   { n: 'ตาสีเขียว', d: () => pair((x, y) => <g><circle cx={x} cy={y} r="5.6" fill="#38c172" stroke={OL} strokeWidth="1.6" /><circle cx={x} cy={y} r="2.6" fill={OL} /><circle cx={x + 1.8} cy={y - 2} r="1.6" fill="#fff" /></g>) },
@@ -170,12 +170,13 @@ export const lookFromId = id => { let h = 7; for (const ch of String(id)) h = (h
 
 // ตัวละคร: ตัวไข่ชิ้นเดียว แขน/ขา/ตา แยกชิ้น (class ch-*) ให้ char.css ขยับได้ตาม mood
 // full = ทั้งตัว (หน้าแต่งตัว/ท่าในเกม) • ไม่งั้นครึ่งบน (รูปโปรไฟล์ในวงกลม)
-// mood: idle (ยืนหายใจ) walk wave happy sad shock think talk dead — ตัวเต็มไม่ส่งมา = idle
+// mood: idle (ยืนหายใจ) walk (หันข้างขวา) ride (นั่งหน้าตรง) wave happy sad shock think talk dead (นอน) — ตัวเต็มไม่ส่งมา = idle
 const EGG = 'M50 8 C73 8 87 36 87 67 C87 95 71 112 50 112 C29 112 13 95 13 67 C13 36 27 8 50 8 Z';
 const SHADE = 'M64 6 C84 18 92 44 90 72 C88 100 74 116 46 114 C72 106 82 86 82 64 C82 40 76 20 64 6Z';
 const ARM = 'M21 70 C12 74 7 86 9 94 C10 99 17 99 19 94 Z';
 const LEG = 'M36 102 C35 112 35 118 36 122 L48 122 L49 104 Z';
 const SHOE = 'M32 123 C32 117 50 117 50 124 C50 129 32 129 32 123 Z';
+const SHOE_SIDE = 'M41 129 C39 122 43 117 49 118 C54 118 56 121 61 122 C66 123 67 129 63 129 Z';
 const ARM_R = flip(ARM), LEG_R = flip(LEG), SHOE_R = flip(SHOE);
 // ผม/หน้าวาดไว้สำหรับหัวกลม (กลางที่ 50,44) → เลื่อน/ขยายให้พอดีปลายไข่
 const HAIR_FIT = 'translate(50 0) scale(1.07 1) translate(-50 -5)';
@@ -193,32 +194,72 @@ function CharImpl({ look, color = 0, full = false, size, x, y, mood }) {
   const eyes = fx[0] ? EYES[EI(fx[0])].d() : EYES[l.eyes].d();
   const mouth = fx[1] ? MOUTHS[MI(fx[1])].d() : MOUTHS[l.mouth].d();
   const vb = full ? '0 -8 100 140' : hat.tall ? '0 -16 100 100' : '6 -4 88 88';
-  return <svg viewBox={vb} width={size} height={full ? size * 1.4 : size} className={'char' + (m ? ' m-' + m : '')} style={{ '--bd': -seed / 10 + 's' }} overflow={full ? 'visible' : undefined} aria-hidden="true" x={x} y={y}>
-    <defs><clipPath id={cid}><path d={EGG} /></clipPath></defs>
+  const dur = 8 + seed % 5, css = { '--bd': -((seed * 1.7) % dur).toFixed(2) + 's', '--ic': dur + 's' };
+  const hand = x => <circle cx={x} cy="95" r="5.6" fill={body} stroke={OL} strokeWidth="2.2" />;
+  const svg = (cls, kids) => <svg viewBox={vb} width={size} height={full ? size * 1.4 : size} className={'char' + cls} style={css} overflow={full ? 'visible' : undefined} aria-hidden="true" x={x} y={y}><defs><clipPath id={cid}><path d={EGG} /></clipPath></defs>{kids}</svg>;
+  const belly = <><path d={SHADE} fill={OL} opacity=".13" /><ellipse cx="33" cy="30" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-35 33 30)" /></>;
+  const line = <path d={EGG} fill="none" stroke={OL} strokeWidth={SW} />;
+  const cheeks = <><ellipse cx="30" cy="56" rx="5.6" ry="3" fill="#ff7f99" opacity=".5" /><ellipse cx="70" cy="56" rx="5.6" ry="3" fill="#ff7f99" opacity=".5" /></>;
+  // เดิน = ตัวหันข้างเต็ม (หันขวา): ตาข้างเดียว ขาสองข้างสวนกันใต้สะโพก แขนใกล้อยู่หน้าตัว
+  if (full && m === 'walk') {
+    const leg = k => <g className={'ch-s' + k}><g transform="translate(8 0)">{part(LEG, 'l')}</g>{part(SHOE_SIDE, 's', fit.shoe || '#fff')}</g>;
+    return svg(' side m-' + m, <>
+      <ellipse cx="50" cy="128.5" rx="20" ry="3.2" fill="#000" opacity=".16" className="ch-shadow" />
+      <g className="ch-rt">
+        <g className="ch-far"><g transform="translate(34 0)">{part(ARM, 'a', sl)}{hand(13)}</g></g>
+        {leg('f')}{leg('n')}
+        <g className="ch-bd">
+          <g transform="translate(-6 0)">{fit.bk?.()}</g>
+          <g className="ch-hr"><g transform={'translate(-5 0) ' + HAIR_FIT}>{H.back?.(hc)}</g></g>
+          <path d={EGG} fill={body} />
+          <g clipPath={`url(#${cid})`}><g transform="translate(16 0)">{fit.cl?.()}</g>{belly}</g>{line}
+          <g transform="translate(60 0) scale(.86 1) translate(-50 0)">{fit.fr?.()}</g>
+          <g clipPath={`url(#${cid})`}><g transform="translate(80 5) scale(.84 1) translate(-50 0)">{cheeks}<g className="ch-ey">{eyes}</g>{mouth}{acc.d?.()}</g></g>
+          <g className="ch-hr"><g transform={'translate(5 0) ' + HAIR_FIT}>{H.front?.(hc)}</g>{hat.d?.(hc)}</g>
+          <g className="ch-near"><g transform="translate(-32 0)">{part(ARM_R, 'a', sl)}<g className="ch-hd">{hold.d?.()}{hand(87)}</g></g></g>
+        </g>
+      </g></>);
+  }
+  // ตาย/ตกรอบ = ตัวนอนที่ปั้นแยก (ไม่ใช่ท่ายืนหมุน): ตัวยุบติดพื้น แขนขาทิ้งน้ำหนักลงพื้น ของหลุดมือ
+  if (full && m === 'dead') return svg(' m-dead lie', <g transform="translate(46 128) scale(.86) translate(-50 -128)">
+    <ellipse cx="54" cy="128.5" rx="56" ry="4" fill="#000" opacity=".2" />
+    <g className="ch-lie">
+      <g transform="translate(88 119) rotate(-86) translate(-42 -104)">{part(LEG, 'l')}{part(SHOE, 's', fit.shoe || '#fff')}</g>
+      <g transform="translate(88 104) rotate(-44) translate(-42 -104)">{part(LEG, 'l')}{part(SHOE, 's', fit.shoe || '#fff')}</g>
+      <g transform="translate(44 95) scale(.96 .87) rotate(-90) translate(-50 -60)">
+        {fit.bk?.()}<g transform={HAIR_FIT}>{H.back?.(hc)}</g>
+        <path d={EGG} fill={body} /><g clipPath={`url(#${cid})`}>{fit.cl?.()}{belly}</g>{line}{fit.fr?.()}
+        <g transform="translate(-4 5)">{cheeks}{eyes}{mouth}{acc.d?.()}</g>
+        <g transform={HAIR_FIT}>{H.front?.(hc)}</g>{hat.d?.(hc)}
+      </g>
+      <g transform="translate(76 122) rotate(82) translate(-20 -72)">{part(ARM, 'a', sl)}{hand(13)}</g>
+      <g transform="translate(60 74) rotate(-52) translate(-20 -72)">{part(ARM, 'a', sl)}{hand(13)}</g>
+    </g></g>);
+  // ตัวหน้าตรง: เท้าปักพื้น (ch-ll/ch-lr หมุนที่เท้า) > สะโพก ch-bd > หายใจ ch-br > หน้า ch-fc / แขน / ผม+หมวก ch-hr ตามหลัง
+  return svg((m ? ' m-' + m : ' m-av') + ' g' + seed % 6, <>
     {full && <ellipse cx="50" cy="128.5" rx="22" ry="3.2" fill="#000" opacity=".16" className="ch-shadow" />}
-    <g className="ch-bd">
-      {fit.bk?.()}
-      <g transform={HAIR_FIT}>{H.back?.(hc)}</g>
+    <g className="ch-rt">
       <g className="ch-ll">{part(LEG, 'l')}{part(SHOE, 's', fit.shoe || '#fff')}</g>
       <g className="ch-lr">{part(LEG_R, 'l')}{part(SHOE_R, 's', fit.shoe || '#fff')}</g>
-      <g className="ch-al">{part(ARM, 'a', sl)}<circle cx="13" cy="95" r="5.6" fill={body} stroke={OL} strokeWidth="2.2" /></g>
-      <g className="ch-ar">{part(ARM_R, 'a', sl)}{hold.d?.()}<circle cx="87" cy="95" r="5.6" fill={body} stroke={OL} strokeWidth="2.2" /></g>
-      <path d={EGG} fill={body} />
-      <g clipPath={`url(#${cid})`}>{fit.cl?.()}<path d={SHADE} fill={OL} opacity=".13" /><ellipse cx="33" cy="30" rx="9" ry="5" fill="#fff" opacity=".55" transform="rotate(-35 33 30)" /></g>
-      <path d={EGG} fill="none" stroke={OL} strokeWidth={SW} />
-      {fit.fr?.()}
-      <g transform="translate(0 5)">
-        <ellipse cx="30" cy="56" rx="5.6" ry="3" fill="#ff7f99" opacity=".5" /><ellipse cx="70" cy="56" rx="5.6" ry="3" fill="#ff7f99" opacity=".5" />
-        <g className="ch-ey"><g transform={m === 'think' ? 'translate(3 -2)' : undefined}>{eyes}</g></g>
-        {m === 'talk' ? <><g className="ch-mo">{mouth}</g><g className="ch-mo2">{MOUTHS[MI('ปากโอ')].d()}</g></> : mouth}
-        {m === 'sad' && <path className="ch-tear" d="M65 51 C63 56 64 59 66 59 C68 59 69 56 65 51Z" fill="#7cc4ff" stroke={OL} strokeWidth="1" />}
-        {acc.d?.()}
-      </g>
-      <g transform={HAIR_FIT}>{H.front?.(hc)}</g>
-      {hat.d?.(hc)}
-      {m === 'think' && <g className="ch-dots" fill="#fff" stroke={OL} strokeWidth="1.2"><circle cx="88" cy="20" r="2.6" /><circle cx="95" cy="11" r="3.4" /><circle cx="104" cy="0" r="4.4" /></g>}
-    </g>
-  </svg>;
+      <g className="ch-bd"><g className="ch-br">
+        {fit.bk?.()}
+        <g className="ch-hr"><g transform={HAIR_FIT}>{H.back?.(hc)}</g></g>
+        <g className="ch-al">{part(ARM, 'a', sl)}{hand(13)}</g>
+        <g className="ch-ar">{part(ARM_R, 'a', sl)}<g className="ch-hd">{hold.d?.()}{hand(87)}</g></g>
+        <path d={EGG} fill={body} />
+        <g clipPath={`url(#${cid})`}>{fit.cl?.()}{belly}</g>{line}
+        {fit.fr?.()}
+        <g className="ch-fc"><g transform="translate(0 5)">
+          {cheeks}
+          <g className="ch-ey"><g transform={m === 'think' ? 'translate(3 -2)' : undefined}>{eyes}</g></g>
+          {m === 'talk' ? <><g className="ch-mo">{mouth}</g><g className="ch-mo2">{MOUTHS[MI('ปากโอ')].d()}</g></> : mouth}
+          {m === 'sad' && <path className="ch-tear" d="M65 51 C63 56 64 59 66 59 C68 59 69 56 65 51Z" fill="#7cc4ff" stroke={OL} strokeWidth="1" />}
+          {acc.d?.()}
+        </g></g>
+        <g className="ch-hr"><g transform={HAIR_FIT}>{H.front?.(hc)}</g>{hat.d?.(hc)}</g>
+        {m === 'think' && <g className="ch-dots" fill="#fff" stroke={OL} strokeWidth="1.2"><circle cx="88" cy="20" r="2.6" /><circle cx="95" cy="11" r="3.4" /><circle cx="104" cy="0" r="4.4" /></g>}
+      </g></g>
+    </g></>);
 }
 export const Char = memo(CharImpl, (a, b) => a.color === b.color && a.full === b.full && a.size === b.size && a.x === b.x && a.y === b.y && a.mood === b.mood && JSON.stringify(a.look) === JSON.stringify(b.look));
 

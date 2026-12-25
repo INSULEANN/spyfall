@@ -34,25 +34,17 @@
 .cs-z text{animation:csZ 2.4s ease-in-out infinite;opacity:0}.cs-z text:nth-child(2){animation-delay:.6s}.cs-z text:nth-child(3){animation-delay:1.2s}
 @keyframes csZ{0%{opacity:0;transform:translate(0,6px)}30%{opacity:1}100%{opacity:0;transform:translate(8px,-10px)}}
 /* หนู: ขา หาง หนวด กะพริบตา */
-.cs-leg{animation:csLeg .22s ease-in-out infinite alternate;transform-origin:center}.cs-leg.b{animation-delay:-.11s}
-@keyframes csLeg{from{transform:translateY(-2px)}to{transform:translateY(1px)}}
-.cs-tail{animation:csTail .6s ease-in-out infinite alternate;transform-origin:0 50%}@keyframes csTail{to{transform:rotate(-14deg)}}
-.cs-whisk{transform-origin:100% 50%;animation:csWhisk .25s ease-in-out infinite alternate}@keyframes csWhisk{to{transform:rotate(8deg)}}
-.cs-blink{transform-origin:50% 50%;animation:csBlink 3s infinite}@keyframes csBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-.cs-mouse-body{animation:csBob .3s ease-in-out infinite alternate}@keyframes csBob{to{transform:translateY(-2px)}}
 /* หนูเดินเข้ามาหยิบเค้ก แล้ววิ่งหนี (วนทุก 5 วิ) */
-.cs-run{animation:csRun 5s ease-in-out infinite}
-@keyframes csRun{0%{transform:translate(440px,146px)}38%{transform:translate(268px,146px)}52%{transform:translate(268px,146px)}100%{transform:translate(460px,146px)}}
-.cs-flip{animation:csFlip 5s steps(1) infinite}@keyframes csFlip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(-1)}}
-.cs-hold{animation:csHold 5s steps(1) infinite}@keyframes csHold{0%{opacity:0}44%{opacity:1}100%{opacity:1}}
+.cs-run{--rd:.27s;animation:csRun 5s linear infinite}
+@keyframes csRun{0%{transform:translate(440px,162px)}30%{transform:translate(272px,162px);animation-timing-function:step-end}52%{transform:translate(272px,162px)}84%,100%{transform:translate(460px,162px)}}
+.cs-m1{animation:csM1 5s steps(1) infinite}.cs-m2{animation:csM2 5s steps(1) infinite}.cs-m3{animation:csM3 5s steps(1) infinite}
+@keyframes csM1{0%{opacity:1}30%,100%{opacity:0}}@keyframes csM2{0%{opacity:0}30%{opacity:1}47%,100%{opacity:0}}@keyframes csM3{0%{opacity:0}47%,100%{opacity:1}}
 .cs-cake-in{animation:csCakeIn 5s steps(1) infinite}@keyframes csCakeIn{0%{opacity:1}44%{opacity:0}100%{opacity:0}}
 .cs-dust circle{opacity:0;animation:csDust 5s ease-out infinite}@keyframes csDust{0%,52%{opacity:0;transform:none}56%{opacity:.8;transform:scale(.6)}75%{opacity:0;transform:translate(-20px,-8px) scale(1.8)}100%{opacity:0}}
 .cs-dust.out circle{animation:csDust2 1.4s ease-out infinite}@keyframes csDust2{0%{opacity:.7;transform:scale(.5)}100%{opacity:0;transform:translate(10px,-10px) scale(1.8)}}
 .cs-steps g{animation:csStep 2.5s ease-in-out infinite;opacity:0}@keyframes csStep{20%,70%{opacity:1}100%{opacity:0}}
 .cs-tailout{animation:csTailOut 1.4s ease-in-out infinite alternate}@keyframes csTailOut{to{transform:translateX(10px)}}
 /* หนูกินเค้ก (ตัวเราเป็นขโมย) */
-.cs-eat .cs-mouse-body{animation:csChew .25s ease-in-out infinite alternate}@keyframes csChew{to{transform:translateY(-2px) rotate(-3deg)}}
-.cs-cheek{transform-origin:50% 50%;animation:csCheek .25s ease-in-out infinite alternate}@keyframes csCheek{to{transform:scale(1.12,1.04)}}
 .cs-bite{animation:csBite 3s steps(4) infinite;transform-origin:100% 50%}@keyframes csBite{0%{transform:scaleX(1)}100%{transform:scaleX(.2)}}
 .cs-crumbs circle{animation:csCrumb .5s ease-out infinite}.cs-crumbs circle:nth-child(2){animation-delay:.15s}.cs-crumbs circle:nth-child(3){animation-delay:.3s}
 @keyframes csCrumb{from{transform:translate(0,0);opacity:1}to{transform:translate(-8px,10px);opacity:0}}

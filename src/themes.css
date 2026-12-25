@@ -178,8 +178,8 @@ html{background:var(--bg)}
 body{background:radial-gradient(ellipse at 80% -5%,var(--glow) 0,transparent 45%),radial-gradient(ellipse at 0% 100%,color-mix(in srgb,var(--glow) 55%,transparent) 0,transparent 40%),var(--pattern),var(--bg);background-attachment:fixed;color:var(--text);transition:background-color .4s}
 .hero h1,.hub-hero h1,.game-card h2,.room-heading h1,.join-head h2,.panel h2,.how h2,.how-grid h3,.role-card h3,.verdict-text,.ceo-text h2,.game-panel h2,.explore-game h2,.head-game h2{font-weight:var(--display-weight)}
 .join-card,.panel,.how-grid article,.game-card,.hero,.hub-hero{border-radius:var(--radius)}
-.primary{background:linear-gradient(135deg,var(--accent-hi),var(--accent-2));color:var(--on-accent);box-shadow:0 6px 22px color-mix(in srgb,var(--accent) 22%,transparent)}
-.primary:hover{box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 58%,#000)}
+.primary:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 58%,#000)}
 .panel,.join-card{background:linear-gradient(170deg,color-mix(in srgb,var(--panel) 92%,var(--accent) 8%),var(--panel) 40%)}
 ::selection{background:color-mix(in srgb,var(--accent) 40%,transparent)}
 .brand .logo svg{display:block}

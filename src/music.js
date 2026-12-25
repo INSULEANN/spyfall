@@ -1,16 +1,19 @@
 // เพลงประกอบสังเคราะห์สด ๆ ด้วย Web Audio — แต่งใหม่ทั้งหมด ไม่มีไฟล์เพลง ไม่ติดลิขสิทธิ์
 // หนึ่งเพลงต่อธีม (หน้ารวม + 8 เกม) วนลูป 8 ห้อง; เปลี่ยนเกมแล้วค่อย ๆ เฟดข้ามเพลง
-import { ac } from './sfx.js';
+import { ac, onSfx } from './sfx.js';
 
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
 // ---------- กราฟเสียง: เพลง → bus (ความดัง) → compressor → ลำโพง, มี reverb ส่งเข้า bus ----------
-let bus = null, revIn = null;
+let bus = null, revIn = null, duck = null;
+// เสียงใหญ่มา → หรี่เพลงลงชั่วคราว (ใช้ gain แยก ไม่ไปทับหลอดความดังของผู้เล่น)
+const DUCK = { start: [0.45, 1.2], win: [0.35, 2.2], lose: [0.4, 1.6], right: [0.5, 1], wrong: [0.5, 1], boom: [0.2, 1.8], howl: [0.3, 2.4], siren: [0.4, 1.8], sabotage: [0.3, 1.8], execute: [0.35, 1.8], shot: [0.25, 1.4], death: [0.35, 1.8], tension: [0.3, 2.4], meow: [0.3, 1.5], timeup: [0.5, 1.2], yourTurn: [0.6, 0.6] };
+onSfx(n => { const d = DUCK[n]; if (!d || !duck) return; const t = ac().currentTime; duck.gain.cancelScheduledValues(t); duck.gain.setTargetAtTime(d[0], t, 0.03); duck.gain.setTargetAtTime(1, t + d[1], 0.4); });
 function graph(c) {
   if (bus) return;
   bus = c.createGain(); bus.gain.value = 0;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.25;
-  bus.connect(comp); comp.connect(c.destination);
+  bus.connect(comp); duck = c.createGain(); comp.connect(duck); duck.connect(c.destination);
   c.addEventListener('statechange', () => sync()); // ปลดล็อกเสียงแล้ว → เริ่มเพลงทันที
   const len = Math.floor(c.sampleRate * 2.4); const ir = c.createBuffer(2, len, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }

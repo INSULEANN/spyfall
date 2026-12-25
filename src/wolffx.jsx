@@ -8,25 +8,12 @@
 //   calm  : เช้านี้ไม่มีใครตาย / ไม่มีใครถูกประหาร (2.4 วิ)
 import React, { useEffect, useRef, useState } from 'react';
 import { Char } from './char.jsx';
+import { Wolf, Extra } from './beasts.jsx';
 import './wolffx.css';
 
 export const FX_MS = { bite: 4700, save: 4800, vote: 3900, shot: 3500, heart: 3000, calm: 2400, peek: 5400 };
 const OL = '#2a2340';
 
-const Wolf = () => <svg viewBox="0 0 124 84" className="wfx-wolf-svg" aria-hidden="true">
-  <path d="M26 46 C10 40 4 24 12 16 C15 28 22 36 32 41 Z" fill="#6f7891" stroke={OL} strokeWidth="2.6" strokeLinejoin="round" />
-  {[34, 46, 66, 78].map((x, i) => <rect key={x} className={'wfx-leg l' + (i % 2)} x={x} y="56" width="9" height="22" rx="4.5" fill="#6f7891" stroke={OL} strokeWidth="2.6" />)}
-  <ellipse cx="56" cy="48" rx="33" ry="18" fill="#7d8699" stroke={OL} strokeWidth="2.6" />
-  <ellipse cx="60" cy="54" rx="18" ry="8" fill="#a9b1c2" />
-  <g className="wfx-head">
-    <path d="M80 22 L82 4 L93 17 Z M93 19 L99 4 L104 21 Z" fill="#6f7891" stroke={OL} strokeWidth="2.4" strokeLinejoin="round" />
-    <circle cx="92" cy="34" r="17" fill="#7d8699" stroke={OL} strokeWidth="2.6" />
-    <path d="M100 28 L120 35 L101 44 Z" fill="#a9b1c2" stroke={OL} strokeWidth="2.4" strokeLinejoin="round" />
-    <circle cx="119" cy="35" r="3" fill={OL} />
-    <circle cx="95" cy="29" r="2.6" fill="#ffd23f" stroke={OL} strokeWidth="1.2" /><path d="M89 24 L100 27" stroke={OL} strokeWidth="2.6" strokeLinecap="round" />
-    <path className="wfx-teeth" d="M103 41 l2 4 l2 -3.4 l2 3.4 l2 -4.4" fill="#fff" stroke={OL} strokeWidth="1.2" strokeLinejoin="round" />
-  </g>
-</svg>;
 
 const Syringe = () => <svg viewBox="0 0 60 20" className="wfx-syr" aria-hidden="true">
   <rect x="14" y="5" width="30" height="10" rx="2" fill="#e8f6ff" stroke={OL} strokeWidth="2" /><rect x="16" y="7" width="16" height="6" fill="#6cd4a0" />
@@ -39,9 +26,10 @@ const Arrow = () => <svg viewBox="0 0 80 16" className="wfx-arrow-svg" aria-hidd
 
 // ตัวละครในฉาก: who = id ผู้เล่น (ใช้หน้าตาจริง) หรือ null = ตัวปริศนา
 // โครง: .wfx-actor (ตำแหน่ง + ล้ม) > .wfx-body (โยก/สั่น/บี้) — แยกชั้นเพื่อให้ท่าซ้อนกันได้ไม่ทับกัน
-function Actor({ who, av, cls = '', children }) {
+// เหยื่อที่ตาย: ตัวยืนเข่าอ่อนแล้วล้ม (victim) → ตอนกระแทกพื้นสลับเป็นตัวนอนที่ปั้นแยก (.lie) ห้ามใช้ท่ายืนหมุน
+function Actor({ who, av, cls = '', lie, children }) {
   const a = who ? av(who) : { look: { hair: 0, hc: 0, eyes: 13, mouth: 3 }, c: 13 };
-  return <div className={'wfx-actor ' + cls}><i className="wfx-shadow" /><div className="wfx-body"><Char look={a.look} color={a.c} full size={92} mood={cls.includes('victim') ? 'shock' : undefined} />{!who && <b className="wfx-q">?</b>}</div>{children}</div>;
+  return <>{lie && <div className="wfx-actor lie"><Char look={a.look} color={a.c} full size={92} mood="dead" />{lie !== true && lie}</div>}<div className={'wfx-actor ' + cls}><i className="wfx-shadow" /><div className="wfx-body"><Char look={a.look} color={a.c} full size={92} mood={cls.includes('victim') ? 'shock' : undefined} />{!who && <b className="wfx-q">?</b>}</div>{children}</div></>;
 }
 
 // ---------- ชิ้นส่วนฉาก (วาดเอง SVG) ----------
@@ -87,12 +75,9 @@ const NightBack = () => <svg className="wfx-back" viewBox="0 0 560 320" preserve
 </svg>;
 
 // ลานหมู่บ้านกลางวัน: ฝูงชนชูคราด/คบเพลิง
-const Mob = ({ x, c, tool, d }) => <g className="wfx-mob" style={{ animationDelay: d + 's' }}>
-  {tool === 'fork' ? <g stroke="#5b3a22" strokeWidth="3.4" strokeLinecap="round" fill="none"><path d={`M${x + 20} 252 L${x + 20} 158`} /><path d={`M${x + 11} 172 L${x + 11} 160 Q${x + 20} 166 ${x + 29} 160 L${x + 29} 172 M${x + 20} 160 L${x + 20} 150`} stroke="#8a93a6" /></g>
-    : <g><path d={`M${x + 20} 252 L${x + 20} 166`} stroke="#5b3a22" strokeWidth="4" strokeLinecap="round" /><path className="wfx-flame" d={`M${x + 20} 142 C${x + 30} 154 ${x + 28} 166 ${x + 20} 168 C${x + 12} 166 ${x + 10} 154 ${x + 20} 142 Z`} fill="#ff9a3c" /></g>}
-  <path d={`M${x} 252 C${x - 2} 214 ${x + 6} 196 ${x + 20} 196 C${x + 34} 196 ${x + 42} 214 ${x + 40} 252 Z`} fill={c} />
-  <path d={`M${x + 11} 214 l6 3 M${x + 29} 214 l-6 3`} stroke="#ffffffaa" strokeWidth="2.4" strokeLinecap="round" />
-</g>;
+const Mob = ({ x, who, tool, d, flip }) => <Extra who={who} x={x + 20} y={256} size={46} mad flip={flip} back={
+  <g className="wfx-mob" style={{ animationDelay: d + 's' }}>{tool === 'fork' ? <g strokeLinecap="round" fill="none"><path d="M19 -6 V-76" stroke={OL} strokeWidth="6.4" /><path d="M10 -76 V-88 M10 -78 Q19 -70 28 -78 V-88 M19 -74 V-92" stroke={OL} strokeWidth="6.4" /><path d="M19 -6 V-76" stroke="#8a5a34" strokeWidth="3" /><path d="M10 -76 V-88 M10 -78 Q19 -70 28 -78 V-88 M19 -74 V-92" stroke="#b9c0d0" strokeWidth="3" /></g>
+    : <g><path d="M19 -6 V-74" stroke={OL} strokeWidth="7.4" strokeLinecap="round" /><path d="M19 -6 V-74" stroke="#8a5a34" strokeWidth="3.6" strokeLinecap="round" /><path className="wfx-flame" d="M19 -102 C31 -90 29 -76 19 -73 C9 -76 7 -90 19 -102 Z" fill="#ff9a3c" stroke={OL} strokeWidth="2" /><path className="wfx-flame" d="M19 -90 C25 -84 24 -77 19 -75 C14 -77 13 -84 19 -90 Z" fill="#ffe27a" /></g>}</g>} />;
 const DayBack = () => <svg className="wfx-back" viewBox="0 0 560 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><linearGradient id="wfxDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#4f8fd6" /><stop offset="1" stopColor="#bfe4ff" /></linearGradient></defs>
   <rect width="560" height="320" fill="url(#wfxDay)" />
@@ -102,8 +87,8 @@ const DayBack = () => <svg className="wfx-back" viewBox="0 0 560 320" preserveAs
   <g className="wfx-cloud s"><ellipse cx="470" cy="84" rx="30" ry="11" fill="#fff" opacity=".9" /><ellipse cx="488" cy="77" rx="18" ry="11" fill="#fff" opacity=".9" /></g>
   <path d="M0 196 C120 176 220 192 300 182 C400 170 480 190 560 178 L560 252 L0 252 Z" fill="#7fbf6a" />
   <House x={18} c="#c98a5a" win="#5c3b29" lit={false} /><House x={470} w={74} h={58} c="#b8744a" win="#5c3b29" lit={false} />
-  <Mob x={78} c="#5a4a7a" tool="fork" d={0} /><Mob x={126} c="#6a5340" tool="torch" d={.15} /><Mob x={376} c="#4a5d7a" tool="torch" d={.3} /><Mob x={424} c="#6a4058" tool="fork" d={.08} />
   <rect y="250" width="560" height="70" fill="#c9a36a" /><path d="M0 250 H560" stroke="#a5814e" strokeWidth="4" />
+  <Mob x={74} who="farmer" tool="fork" d={0} /><Mob x={134} who="lady" tool="torch" d={.15} /><Mob x={372} who="cook" tool="torch" d={.3} flip /><Mob x={432} who="hunter" tool="fork" d={.08} flip />
   {[[60, 276], [150, 296], [330, 290], [450, 272], [520, 300]].map(([x, y], i) => <ellipse key={i} cx={x} cy={y} rx="14" ry="5" fill="#b38f58" />)}
 </svg>;
 
@@ -140,7 +125,7 @@ function Scene({ ev, av, nameOf }) {
   // กัด: คืนมืด → ตาเรืองแสงในพุ่มไม้ → เหยื่อสะดุ้ง → หมาป่าวิ่งฝุ่นตลบ → กระโจน (กล้องดันเข้า) → งับ! แฟลช+รอยข่วน → ล้ม → วิญญาณลอย → หมาป่าหนี
   if (ev.kind === 'bite') return <div className="wfx-scene bite"><div className="wfx-cam"><div className="wfx-shk">
     <NightBack />
-    <Actor who={ev.who} av={av} cls="victim"><Alert /><Claws /></Actor><Soul />
+    <Actor who={ev.who} av={av} cls="victim" lie><Alert /><Claws /></Actor><Soul />
     <Dust cls="run" />
     <div className="wfx-wolf"><Wolf /></div>
     <b className="wfx-pop chomp">งับ!</b>
@@ -158,7 +143,7 @@ function Scene({ ev, av, nameOf }) {
   if (ev.kind === 'vote') return <div className="wfx-scene vote"><div className="wfx-cam"><div className="wfx-shk">
     <DayBack />
     <b className="wfx-shout s1">ออกไป!</b><b className="wfx-shout s2">โหวต!</b>
-    <Actor who={ev.who} av={av} cls="victim"><Sweat /><Dizzy /></Actor><Soul />
+    <Actor who={ev.who} av={av} cls="victim" lie><Sweat /><Dizzy /></Actor><Soul />
     <Dust cls="ring" />
     <div className="wfx-gvarm"><Gavel /></div>
     <b className="wfx-pop bonk">โป๊ก!</b>
@@ -169,7 +154,7 @@ function Scene({ ev, av, nameOf }) {
     <DuskBack />
     <div className="wfx-hunter"><Char look={{ hair: 0, hc: 1, eyes: 4, mouth: 6 }} color={12} full size={92} /><Hat /><Bow /><div className="wfx-nock"><Arrow /></div></div>
     <b className="wfx-twang">ตึ๋ง!</b>
-    <Actor who={ev.who} av={av} cls="victim"><Alert cls="late" /><div className="wfx-stuck"><Arrow /></div></Actor><Soul />
+    <Actor who={ev.who} av={av} cls="victim" lie={<div className="wfx-stuck on"><Arrow /></div>}><Alert cls="late" /><div className="wfx-stuck"><Arrow /></div></Actor><Soul />
     <div className="wfx-arrow"><Arrow /><i className="wfx-trail" /></div>
     <b className="wfx-pop thwack">ฉึก!</b>
   </div></div><i className="wfx-flash" />
@@ -177,7 +162,7 @@ function Scene({ ev, av, nameOf }) {
   // แอบฟัง: หมาป่า 2 ตัวซุบซิบ → บาริสต้าค่อย ๆ โผล่หลังพุ่มไม้ถือกาแฟ → หมาป่าตัวหลังหันขวับ ❗ → จับได้! บาริสต้าสะดุ้ง → ป้ายชื่อเด้ง
   if (ev.kind === 'peek') return <div className="wfx-scene peek"><div className="wfx-cam"><div className="wfx-shk">
     <NightBack />
-    <div className="wfx-wolfp w1"><Wolf /></div><div className="wfx-wolfp w2"><Wolf /><b className="wfx-excl">❗</b></div>
+    <div className="wfx-wolfp w1"><Wolf pose="stand" /></div><div className="wfx-wolfp w2"><Wolf pose="stand" /><b className="wfx-excl">❗</b></div>
     <b className="wfx-whis a">ซุบซิบ…</b><b className="wfx-whis b">คืนนี้กัดใครดี?</b>
     <Actor who={ev.who} av={av} cls="spy"><Cup /><Sweat /></Actor>
     <Bush />
@@ -187,7 +172,7 @@ function Scene({ ev, av, nameOf }) {
   </div></div><i className="wfx-vignette" />
     <p className="wfx-cap">☕ <b>{name}</b> คือบาริสต้า! เมื่อคืนดื่มกาแฟตาค้าง <b>แอบดูหมาป่าอยู่</b></p></div>;
   if (ev.kind === 'heart') return <div className="wfx-scene heart">
-    <Actor who={ev.who} av={av} cls="victim" />
+    <Actor who={ev.who} av={av} cls="victim" lie />
     <span className="wfx-hrt l">💔</span>
     <p className="wfx-cap">💔 <b>{name}</b> ตรอมใจตายตามคู่รัก</p>
   </div>;

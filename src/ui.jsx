@@ -1,4 +1,6 @@
 // ชิ้นส่วนหน้าจอที่ทุกเกมใช้ร่วมกัน — ให้หน้าตาระหว่างเล่นเหมือนกันทุกเกม อ่านง่าย กดง่าย
+import { tickDown } from './sfx.js';
+import DRAWN from './backdrops.jsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Eye, EyeOff } from 'lucide-react';
@@ -149,6 +151,7 @@ export function Confetti({ n = 70 }) {
 // นาฬิกาวงแหวนนับถอยหลัง
 export function TimerRing({ secs, total, size = 78, label }) {
   const p = total > 0 ? Math.max(0, Math.min(1, secs / total)) : 0; const R = 32, C = 2 * Math.PI * R; const low = secs <= Math.min(30, total * 0.2);
+  useEffect(() => { if (secs > 0 && secs <= 5 && total > 8) tickDown(secs); }, [secs]);
   const txt = secs >= 60 ? `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}` : String(secs);
   return <div className={'tring' + (low ? ' low' : '')} style={{ width: size, height: size }}>
     <svg viewBox="0 0 76 76"><circle cx="38" cy="38" r={R} className="tr-bg" /><circle cx="38" cy="38" r={R} className="tr-fg" strokeDasharray={C} strokeDashoffset={C * (1 - p)} /></svg>
@@ -225,10 +228,10 @@ function DealBackdrop() {
       <g fill="#ffd76a">{Array.from({ length: Math.floor((600 - y) / 26) * 3 }, (_, j) => { const col = j % 3, row = Math.floor(j / 3); const on = (i * 7 + j * 13) % 5 < 2; return on ? <rect key={j} x={x + 10 + col * (w - 20) / 3} y={y + 16 + row * 26} width={(w - 20) / 3 - 6} height="10" opacity={.35 + ((i + j) % 4) * .12} /> : null; })}</g>
     </g>)}
     {/* ป้ายไฟ DEAL + แม่น้ำสะท้อนไฟ */}
-    <g transform="translate(1310 200)"><rect x="-56" y="-18" width="112" height="36" rx="6" fill="#1a1440" stroke="#ff4fa3" strokeWidth="3" opacity=".9" /><text y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#ff8fc8" fontFamily="sans-serif" opacity=".9">DEAL</text></g>
+    <g className="bd-sign" transform="translate(1310 200)"><rect x="-56" y="-18" width="112" height="36" rx="6" fill="#1a1440" stroke="#ff4fa3" strokeWidth="3" opacity=".9" /><text y="9" textAnchor="middle" fontSize="24" fontWeight="900" fill="#ff8fc8" fontFamily="sans-serif" opacity=".9">DEAL</text></g>
     <rect y="540" width="1600" height="60" fill="url(#bd-river)" />
     <g stroke="#f5c451" strokeWidth="3" opacity=".25">{Array.from({ length: 18 }, (_, i) => <path key={i} d={`M${40 + i * 90} ${556 + (i % 3) * 12}h${30 + (i % 4) * 10}`} />)}</g>
   </svg>;
 }
-const BACKDROPS = { dig: DigBackdrop, deal: DealBackdrop };
+const BACKDROPS = { ...DRAWN, dig: DigBackdrop, deal: DealBackdrop };
 export function Backdrop({ theme }) { const B = BACKDROPS[theme]; return B ? <div className="backdrop" aria-hidden="true" data-bd={theme}><B /></div> : null; }

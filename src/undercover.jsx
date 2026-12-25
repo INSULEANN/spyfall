@@ -1,6 +1,6 @@
 // เกม SPY แบบ Undercover
 //   🕵️ นักสืบ     ได้คำ A — ชนะเมื่อโหวตจับ Undercover และ Mr. White ออกครบ
-//   🥸 Undercover ได้คำ B (คล้าย A) และไม่รู้ตัวว่าเป็น Undercover — ชนะเมื่อจำนวน Undercover ที่เหลือ ≥ นักสืบที่เหลือ
+//   🦹 Undercover ได้คำ B (คล้าย A) และไม่รู้ตัวว่าเป็น Undercover — ชนะเมื่อจำนวน Undercover ที่เหลือ ≥ นักสืบที่เหลือ
 //   👻 Mr. White  ไม่ได้คำ (หัวหน้าห้องเลือกเปิด/ปิดได้) — ชนะเมื่อโดนโหวตออกแล้วทายคำของนักสืบถูก
 // รอบเล่น: ทุกคนที่ยังอยู่ใบ้คำทีละคน → โหวตออก 1 คน (เปิดบทบาท) → ซ้ำจนมีผู้ชนะ
 import React, { useEffect, useState } from 'react';
@@ -14,7 +14,7 @@ import { UC_PACKS, ucPair } from './ucWords.js';
 export const UC_MIN = 3, UC_MAX = 12;
 export const UC_SCORE = { civ: 1, uc: 2, white: 3 };
 export const VOTE_MS = 90000, WHITE_MS = 45000;
-export const UC_ROLES = { civ: { n: 'นักสืบ', e: '🕵️', art: 'magnifier' }, uc: { n: 'Undercover', e: '🥸', art: 'spy' }, white: { n: 'Mr. White', e: '👻', art: 'think' } };
+export const UC_ROLES = { civ: { n: 'นักสืบ', e: '🕵️', art: 'magnifier' }, uc: { n: 'Undercover', e: '🦹', art: 'spy' }, white: { n: 'Mr. White', e: '👻', art: 'think' } };
 // จำนวน Undercover ตามจำนวนคน (นักสืบต้องเหลืออย่างน้อย 2)
 export const ucCount = n => (n <= 6 ? 1 : n <= 9 ? 2 : 3);
 export const whiteOk = n => n >= 4;
@@ -54,7 +54,7 @@ function nextLap(r, now) { r.phase = 'clue'; r.lap = (r.lap || 1) + 1; r.spoke =
 function settle(cur, now) {
   const r = cur.round; const civ = count(r, 'civ'), uc = count(r, 'uc'), wh = count(r, 'white');
   if (!uc && !wh) { say(r, '🎉 จับ Undercover และ Mr. White ได้ครบ — นักสืบชนะ!'); return finish(cur, 'civ', 'caught', now); }
-  if (uc && uc >= civ) { say(r, '🥸 Undercover เหลือเท่านักสืบแล้ว — Undercover ชนะ!'); return finish(cur, 'uc', 'outnumber', now); }
+  if (uc && uc >= civ) { say(r, '🦹 Undercover เหลือเท่านักสืบแล้ว — Undercover ชนะ!'); return finish(cur, 'uc', 'outnumber', now); }
   if (!uc && wh && civ <= 1) { // เหลือ Mr. White กับนักสืบคนเดียว → ให้ Mr. White ทายคำนัดสุดท้าย
     const id = aliveIds(r).find(x => r.roles[x] === 'white'); r.phase = 'white'; r.white = { id, until: now + WHITE_MS, final: true }; r.at = now;
     say(r, `👻 เหลือ {${id}} กับนักสืบคนเดียว — Mr. White ได้ทายคำนัดสุดท้าย`); return cur;
@@ -144,10 +144,10 @@ export function UcGame({ db, room, roomCode, myId, players, isHost, scores, soun
   if (res) {
     const W = res.winner; const myWin = (W === 'civ' && myRole === 'civ') || (W === 'uc' && myRole === 'uc') || (W === 'white' && myRole === 'white');
     return <div className="uc-game">
-      <Outcome art={myWin ? 'win' : 'lose'} tone={myWin ? 'good' : ''} title={W === 'civ' ? '🕵️ นักสืบชนะ!' : W === 'uc' ? '🥸 Undercover ชนะ!' : '👻 Mr. White ชนะ!'}>
+      <Outcome art={myWin ? 'win' : 'lose'} tone={myWin ? 'good' : ''} title={W === 'civ' ? '🕵️ นักสืบชนะ!' : W === 'uc' ? '🦹 Undercover ชนะ!' : '👻 Mr. White ชนะ!'}>
         {res.why === 'caught' ? 'จับ Undercover' + (r.order.some(id => r.roles[id] === 'white') ? ' และ Mr. White' : '') + ' ได้ครบ' : res.why === 'outnumber' ? 'Undercover เหลือเท่านักสืบแล้ว' : res.why === 'guess' ? `Mr. White ทายคำถูก “${r.words.civ}”` : res.why === 'white-miss' ? 'Mr. White ทายคำนัดสุดท้ายผิด' : ''}
       </Outcome>
-      <div className="uc-words"><span>🕵️ คำของนักสืบ <b>{r.words.civ}</b></span><span>🥸 คำของ Undercover <b>{r.words.uc}</b></span><small>หมวด {r.cat}</small></div>
+      <div className="uc-words"><span>🕵️ คำของนักสืบ <b>{r.words.civ}</b></span><span>🦹 คำของ Undercover <b>{r.words.uc}</b></span><small>หมวด {r.cat}</small></div>
       <SecH icon="🎭">บทบาทของทุกคน</SecH>
       <div className="uc-roles">{r.order.map(id => <div key={id} className={'uc-rc ' + r.roles[id]}><Avatar id={id} av={av} size={36} dead={!r.alive[id]} /><b>{nameOf(id)}</b>{roleChip(id)}</div>)}</div>
       <SecH icon="🏅">ตารางคะแนนสะสม</SecH><Leaderboard players={players} scores={scores} points={res.points} myId={myId} av={av} />
@@ -211,7 +211,7 @@ export function UcGame({ db, room, roomCode, myId, players, isHost, scores, soun
     {/* ผู้เล่น */}
     <SecH icon="👥">ผู้เล่น <small>เหลือ {al.length} คน • ออกแล้ว {outIds.length}</small></SecH>
     <div className="uc-roles">{r.order.map(id => <div key={id} className={'uc-rc' + (r.alive[id] ? '' : ' out ' + r.roles[id])}><Avatar id={id} av={av} size={36} dead={!r.alive[id]} /><b>{id === myId ? 'คุณ' : nameOf(id)}</b>{r.alive[id] ? <small>ยังอยู่</small> : roleChip(id)}</div>)}</div>
-    <p className="hint">🕵️ นักสืบ {ucPlan(r.order.length, r.order.some(id => r.roles[id] === 'white')).civ} • 🥸 Undercover {r.order.filter(id => r.roles[id] === 'uc').length}{r.order.some(id => r.roles[id] === 'white') ? ' • 👻 Mr. White 1' : ''} — Undercover ไม่รู้ตัวว่าได้คำต่างจากเพื่อน</p>
+    <p className="hint">🕵️ นักสืบ {ucPlan(r.order.length, r.order.some(id => r.roles[id] === 'white')).civ} • 🦹 Undercover {r.order.filter(id => r.roles[id] === 'uc').length}{r.order.some(id => r.roles[id] === 'white') ? ' • 👻 Mr. White 1' : ''} — Undercover ไม่รู้ตัวว่าได้คำต่างจากเพื่อน</p>
     <SecH icon="📜">เกิดอะไรขึ้นบ้าง</SecH>
     <ul className="head-log">{[...r.log].reverse().slice(0, 8).map((e, i) => <li key={i}>{e.text.replace(/\{([^}]+)\}/g, (_, id) => nameOf(id))}</li>)}</ul>
     {isHost && <HostBar>
@@ -230,7 +230,7 @@ export function UcLobby({ db, roomCode, room, players, isHost, sound }) {
   return <div className="uc-lobby">
     <label className={'uc-white' + (set.white ? ' on' : '')}><input type="checkbox" checked={!!set.white} disabled={!isHost} onChange={e => { sfx(sound, 'select'); save({ white: e.target.checked }); }} />
       <span><b>👻 มี Mr. White</b><small>ไม่ได้คำเลย • โดนโหวตออกแล้วทายคำนักสืบถูก = ชนะ{!whiteOk(n) ? ' • ต้องมี 4 คนขึ้นไป' : ''}</small></span></label>
-    <div className="uc-plan">วงนี้ ({n} คน): 🕵️ นักสืบ <b>{plan.civ}</b> • 🥸 Undercover <b>{plan.uc}</b>{plan.white ? <> • 👻 Mr. White <b>1</b></> : ''}</div>
+    <div className="uc-plan">วงนี้ ({n} คน): 🕵️ นักสืบ <b>{plan.civ}</b> • 🦹 Undercover <b>{plan.uc}</b>{plan.white ? <> • 👻 Mr. White <b>1</b></> : ''}</div>
     <label>🎙️ เวลาใบ้ต่อคน {isHost ? '' : '(หัวหน้าห้องตั้ง)'}</label>
     <select value={set.clueSec ?? 0} disabled={!isHost} onChange={e => save({ clueSec: +e.target.value })}><option value={0}>ไม่จับเวลา (กดข้ามเอง)</option><option value={15}>15 วินาที</option><option value={20}>20 วินาที</option><option value={30}>30 วินาที</option><option value={45}>45 วินาที</option><option value={60}>1 นาที</option></select>
     <label>📚 หมวดคำ {isHost ? '(แตะเพื่อเปิด/ปิด)' : ''}</label>

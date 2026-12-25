@@ -1,0 +1,218 @@
+/* ---------- หน้าจอเล่น รุ่นใหม่ (โหลดหลังสุด) ----------
+   หลัก: เกมวางบนพื้นธีมตรง ๆ ไม่มีกรอบซ้อนกรอบ • ชิ้นส่วนทึบมีขอบล่างหนาแบบกล่องเกม
+   • ตาเรา = แถบสีเต็ม เห็นทันที • อีโมจิอยู่บนหัวห้อง ไม่บังกระดาน */
+.room-page{--hot:var(--accent);--on-hot:var(--on-accent);--slab:color-mix(in srgb,var(--panel) 72%,var(--chip));--edge:color-mix(in srgb,var(--panel) 45%,#000)}
+
+/* แถบบอกว่าตอนนี้ต้องทำอะไร */
+.in-game .phase{border:0;background:var(--slab);box-shadow:0 4px 0 var(--edge);border-radius:14px;padding:12px 18px;margin:0 0 16px}
+.in-game .phase h2{font-size:23px!important;margin:0!important;text-wrap:balance}
+.in-game .phase-kicker{font-size:13px;letter-spacing:0}
+.in-game .phase-sub{font-size:14.5px;line-height:1.5}
+.in-game .phase.night{background:#1b2350}.in-game .phase.day{background:#24476d}
+.in-game .phase.good{background:#1c4631}.in-game .phase.bad{background:#58202b}
+.in-game .phase.me,.in-game .turn-banner.me,.in-game .clue-turn.me{--text:var(--on-hot);--soft:color-mix(in srgb,var(--on-hot) 82%,transparent);--muted:var(--soft);--accent:var(--on-hot);--on-accent:var(--hot);--chip:color-mix(in srgb,var(--on-hot) 14%,transparent);--inset:var(--chip);
+  background:var(--hot)!important;color:var(--on-hot);border:0;box-shadow:0 4px 0 color-mix(in srgb,var(--hot) 55%,#000)!important;animation:myturn .5s cubic-bezier(.2,1.4,.4,1)}
+.in-game .turn-banner.me b,.in-game .turn-banner.me small{color:var(--on-hot)}
+.in-game .phase.me .tr-bg,.in-game .turn-banner.me .tr-bg,.in-game .clue-turn.me .tr-bg{stroke:color-mix(in srgb,var(--on-hot) 22%,transparent)}
+@keyframes myturn{from{transform:scale(.97)}}
+
+.in-game .turn-banner{border:0;border-radius:14px;background:var(--slab);box-shadow:0 4px 0 var(--edge);margin-bottom:16px}
+.in-game .turn-banner b{font-size:19px}.in-game .turn-banner small{font-size:14px}
+.in-game .clue-turn{border:0;border-radius:14px;background:var(--slab);box-shadow:0 4px 0 var(--edge);margin:0 0 16px}
+.in-game .clue-turn .ct-kicker{font-size:13.5px}.in-game .clue-turn .ct-text small{font-size:14px}
+
+/* หัวรอบ */
+.in-game .round-top{min-height:30px;margin-bottom:8px}
+.in-game .eyebrow{font-size:14px;letter-spacing:0;font-family:var(--body)}
+.in-game .cat-tag{margin:0;padding:4px 12px;border-radius:8px;background:var(--slab);color:var(--text);font-size:13.5px;font-weight:600}
+.in-game .steps{gap:4px;margin:0 0 12px}
+.in-game .steps li{border:0;border-radius:6px;background:var(--slab);font-size:13px;padding:6px 10px}
+.in-game .steps li.now{background:color-mix(in srgb,var(--accent) 24%,var(--slab));font-weight:600}
+.in-game .steps li b{border-radius:5px}
+
+/* คนในวง */
+.in-game .ptile{border:0;background:var(--slab);box-shadow:0 3px 0 var(--edge);border-radius:12px}
+.in-game .ptile-name{font-size:14px}.in-game .ptile-note{font-size:12.5px}
+.in-game .ptile.sel{background:color-mix(in srgb,var(--accent) 30%,var(--slab));box-shadow:0 0 0 3px var(--accent)}
+.in-game .ptile.pick:not(:disabled):hover{background:color-mix(in srgb,var(--accent) 14%,var(--slab))}
+.in-game .pgrid{margin:0 0 14px}
+.in-game .whodone{border:0;padding:8px 0;background:none}
+.in-game .whodone>span{font-size:14px}.in-game .whodone em{font-size:13px;color:var(--muted)}
+
+/* ปุ่ม */
+.in-game .secondary{border:0;border-radius:11px;background:color-mix(in srgb,var(--text) 10%,var(--slab));box-shadow:0 3px 0 var(--edge);font-size:14px}
+.in-game .secondary:not(:disabled):hover{background:color-mix(in srgb,var(--text) 18%,var(--slab))}
+.in-game .secondary:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.in-game .primary{font-size:15.5px}
+.in-game .choice{border:0;background:var(--slab);box-shadow:0 4px 0 var(--edge)}
+.in-game .choice b{font-size:18px}.in-game .choice small{font-size:13.5px}
+.in-game .choice.good{box-shadow:0 4px 0 #2f8a55}.in-game .choice.bad{box-shadow:0 4px 0 #a83a46}
+.in-game .choice.sel{box-shadow:0 0 0 3px var(--accent)}
+
+.in-game .waiting{border:0;border-radius:12px;background:var(--slab);font-size:14.5px;margin:0 0 14px}
+.in-game .tip{border:0;font-size:14px}
+.in-game .sec-h{font-size:17px;margin:16px 0 8px}.in-game .sec-h small{font-size:13.5px}
+.in-game .head-log li,.in-game .boom-log li{font-size:14px}
+.in-game .role-card{font-size:14px}.in-game .rcard-text p{font-size:14.5px!important}
+.in-game .leaderboard li{font-size:15px}
+/* ปุ่มหัวหน้าห้อง: เครื่องมือ ไม่ใช่เนื้อหา */
+.in-game .hostbar{border:0;background:none;padding:0;margin-top:14px;justify-content:flex-end}
+.in-game .hostbar>span{font-size:13px;margin-right:4px}
+.in-game .hostbar button{font-size:13.5px;padding:8px 13px}
+
+@media(min-width:1100px){
+  /* หัวเว็บยุบเข้าไปอยู่ในแถบหัวห้อง เหลือปุ่มเสียง */
+  .app:has(.in-game) .topbar{position:absolute;z-index:70;top:10px;right:32px;height:48px;border:0;padding:0 10px 0 0}
+  .app:has(.in-game) .topbar .brand,.app:has(.in-game) .topbar .tagline{display:none}
+  .app:has(.in-game) .topbar .sound{padding:7px}
+  .room-page.in-game .room-heading{height:48px;padding-right:60px;overflow:hidden}
+  .room-page.in-game .room-heading .eyebrow{font-family:var(--display);font-weight:var(--display-weight);font-size:17px;color:var(--text)}
+  .room-page.in-game .room-heading .room-art{opacity:.35}
+  .app:has(.in-game) .rx-bar{position:absolute;top:12px;bottom:auto;left:50%;transform:translateX(-50%);height:44px;padding:0 4px;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center}
+  .app:has(.in-game) .rx-bar button{width:36px;height:36px;font-size:21px}
+  .app:has(.in-game) .rx-bar.off{font-size:13.5px}
+
+  /* เกมวางบนพื้นธีม ไม่มีกรอบใหญ่ครอบ */
+  .room-page.in-game .room-grid.playing .game-panel{padding:4px 2px 24px;border:0;background:none;box-shadow:none;border-radius:0}
+  .room-grid.playing{gap:26px}
+  .room-grid.playing .players-panel{border:0;background:color-mix(in srgb,var(--panel) 80%,transparent)}
+  .room-grid.playing:has(.gcols) .players-panel{margin-top:10px}
+  .in-game .player-row b{font-size:14.5px}.room-grid.playing .player-row small{font-size:12.5px}
+  .in-game .score-chip{font-size:12.5px}
+}
+
+/* ---------- กลุ่มจับโกหก / ทายคำ ---------- */
+.in-game .rh-priv{display:none}
+html{scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
+.in-game .uc-card{margin:0 0 14px;padding:12px 18px;border:0;border-radius:14px;background:var(--slab);box-shadow:0 4px 0 var(--edge)}
+.in-game .uc-card b{font-size:17px}.in-game .uc-card small{font-size:14px}.in-game .uc-card .uc-word{font-size:34px}
+.in-game .uc-card.open{background:color-mix(in srgb,var(--accent) 22%,var(--slab))}
+.in-game .uc-rc,.in-game .wc-p{border:0;background:var(--slab);box-shadow:0 3px 0 var(--edge);border-radius:12px}
+.in-game .uc-rc b{font-size:14.5px}.in-game .uc-rc small{font-size:13px}
+.in-game .uc-rc.out{box-shadow:none;background:color-mix(in srgb,var(--slab) 55%,transparent)}
+.head-now{font-family:var(--display);font-size:24px;color:var(--accent)!important}
+.in-game .picker-head{display:grid;gap:4px}.in-game .picker-head p{font-size:13px;margin:0}
+@media(min-width:900px){
+  .in-game .clue-turn{padding:20px 24px;gap:16px}
+  .in-game .clue-turn .ct-main{gap:24px}
+  .in-game .clue-turn .ct-av>.av{width:112px!important;height:112px!important;font-size:60px!important}
+  .in-game .clue-turn .ct-text h2{font-size:34px!important}
+  .in-game .clue-turn .ct-text small{font-size:15.5px}
+  .in-game .ct-order{justify-content:flex-start;gap:8px}
+  .in-game .ct-chip{padding:4px 12px 4px 5px}.in-game .ct-chip .av{width:36px!important;height:36px!important}.in-game .ct-chip b{font-size:14px}
+  .in-game .uc-roles,.in-game .wc-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+  .in-game .uc-rc .av,.in-game .wc-p .av{width:50px!important;height:50px!important}
+  .in-game .wc-p{padding:14px 8px;font-size:15px}
+  .in-game .wc-need{padding:18px;border:0;background:var(--hot);margin:0 0 16px;box-shadow:0 4px 0 color-mix(in srgb,var(--hot) 55%,#000)}
+  .in-game .wc-need small{color:var(--on-hot);font-size:17px}.in-game .wc-need b{color:var(--on-hot);font-size:40px}
+  .in-game .wc-word{font-size:18px;border-radius:8px}
+  .in-game .ins-master{border:0;background:var(--slab);margin:0 0 14px}
+  .in-game .ins-master small{font-size:14px}.in-game .ins-master b{font-size:17px}
+}
+@media(min-width:1100px){
+  /* คำบนหัว */
+  .head-game .head-card{min-height:112px;padding:14px 16px}
+  .head-game .head-card b{font-size:26px}
+  .head-game .hc-owner{font-size:14px}
+  .head-game .hc-hint,.head-game .hc-turn{font-size:13px}
+  .head-game .head-grid{gap:14px}
+  /* ออกสำรวจ: เส้นทางกับโต๊ะอยู่ในจอเดียว */
+  .room-grid.playing .explore-game.big .gcols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(400px,1fr);gap:28px}
+  .explore-game .xt{margin:0 0 14px}
+  .room-grid .explore-game .ext.big{max-width:min(100%,calc((100dvh - 330px)*1.72));aspect-ratio:1.72/1;margin-bottom:8px}
+  .explore-game .ext-name{font-size:13.5px}.explore-game .ext-sub{font-size:12px}
+  .explore-game .ext-title{font-size:16px}.explore-game .ext-status{font-size:13.5px}
+  /* วาดตามสั่ง: กระดานใหญ่ซ้าย โจทย์กับปุ่มส่งขวา */
+  .in-game .dr-game{max-width:1240px}
+  .in-game .dr-game:has(.dr-pad){display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto auto auto auto 1fr;gap:12px 26px;max-width:none;align-items:start}
+  .in-game .dr-game:has(.dr-pad)>.round-top{grid-column:1/-1;margin:0}
+  .in-game .dr-game:has(.dr-pad)>*{grid-column:2;margin:0}
+  .in-game .dr-game>.dr-pad{grid-column:1;grid-row:2/7}
+  .dr-game .dr-canvas{width:min(100%,calc((100dvh - 178px)*1.5))}
+  .dr-game .dr-under{width:min(100%,calc((100dvh - 178px)*1.5))}
+  .dr-game:has(.dr-pad) .dr-task{flex-direction:column;align-items:flex-start;padding:18px}
+  .dr-task{border:0!important;background:var(--slab)!important;box-shadow:0 4px 0 var(--edge)}
+  .dr-task b{font-size:38px!important}.dr-task small{font-size:14px!important}
+  .in-game .dr-tools button small{font-size:12.5px}
+}
+
+.in-game .ins-ready{margin-top:0;border:0;border-radius:11px;padding:12px;font-size:15px;font-weight:600;background:color-mix(in srgb,var(--accent-2) 40%,var(--slab));box-shadow:0 3px 0 var(--edge)}
+
+/* ---------- กลุ่มไพ่ / กระดาน ---------- */
+.yd-banner>.yd-card{flex:none;display:inline-flex}
+.in-game .yd-banner,.in-game .yd-seat{border:0;background:var(--slab);box-shadow:0 4px 0 var(--edge);border-radius:14px}
+.in-game .yd-seat.now{box-shadow:0 0 0 3px var(--accent)}
+.in-game .yd-stage{border:0;border-radius:16px;box-shadow:inset 0 0 0 6px #5b2f14,0 4px 0 #2c1508;padding:20px 24px}
+@media(min-width:1100px){
+  /* ไพ่เนียนซาลูน: ไพ่ในมืออยู่ติดโต๊ะ */
+  .in-game .yd-game{gap:12px;grid-template-columns:minmax(0,1fr)}.in-game .yd-game>*{margin:0}
+  .in-game .yd-banner h2{font-size:24px}.in-game .yd-banner small{font-size:14px}
+  .in-game .yd-pile{height:84px}.in-game .yd-pile .yd-card.sm{width:52px;height:74px}
+  .in-game .yd-ft b{font-size:19px}.in-game .yd-ft small{font-size:14px}
+  .in-game .yd-seats{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .in-game .yd-seat{padding:9px 10px;gap:8px}
+  .in-game .yd-seat b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.in-game .yd-seat-tt small{font-size:12.5px}
+  .in-game .yd-hand{justify-content:center;padding:4px}
+  .in-game .yd-hand .yd-card{width:84px;height:117px}.in-game .yd-hand .yd-card b{font-size:13px}
+
+  /* ป๊อกเด้ง / โป๊กเกอร์: โต๊ะซ้าย ไพ่เรากับปุ่มอยู่ขวาเสมอ */
+  .ct-game:has(.ct-table){display:grid;grid-template-columns:minmax(0,1fr) 384px;gap:14px 30px;align-items:start;grid-template-rows:repeat(6,auto) 1fr}
+  .ct-game:has(.ct-table)>*{grid-column:2;margin:0}
+  .ct-game:has(.ct-table)>.round-top{grid-column:1/-1}
+  .ct-game>.ct-table{grid-column:1;grid-row:2/9;max-width:min(100%,calc((100dvh - 165px)*1.5));aspect-ratio:1.5/1;margin:0 auto}
+  .ct-game .ct-felt{inset:11% 9%}
+  .ct-game .ct-hand{padding:14px;border-radius:14px;background:var(--slab);box-shadow:0 4px 0 var(--edge)}
+  .ct-game .ct-eval{font-size:16px}
+  .ct-game .ct-act,.ct-game .ct-act.pk{position:relative;bottom:auto;flex-wrap:wrap;justify-content:flex-start;max-width:none;padding:16px;border:0;border-radius:14px;background:var(--slab);box-shadow:0 0 0 3px var(--accent)}
+  .ct-game .ct-act>b{width:calc(100% - 66px);white-space:normal;font-size:18px}
+  .ct-game .ct-act>.tring{position:absolute;right:14px;top:10px}
+  .ct-game .ct-act>.cb,.ct-game .ct-act>.ct-row,.ct-game .ct-act .ct-raise{width:100%}
+  .ct-game .ct-act>.ct-row button{flex:1}
+  .ct-game .ct-act .ct-raise{flex-direction:column;align-items:stretch}
+  .ct-game .hint{font-size:14px}
+
+  /* ด่านตรวจ */
+  .cp-game .cp-board{min-height:0}
+  .cp-game .gcols{gap:28px}
+
+  /* โต๊ะกลม: ใช้ความสูงจอเต็ม */
+  .boom-game .gmain .rt{max-width:calc((100dvh - 130px)*1.32)}
+}
+
+.in-game .tring small{display:none}
+/* ฉากหลังจางลง เพราะเกมวางบนพื้นตรง ๆ แล้ว */
+.app:has(.in-game) .backdrop{opacity:.42}
+@media(min-width:1100px){
+  /* ปิดดีล: กระดานพอดีจอ • ไพ่ที่ยังใช้ไม่ได้หม่นลงแต่ยังอ่านออก */
+  .in-game .deal-game .gmain .db{width:min(100%,calc(100dvh - 128px));margin-top:0}
+  .in-game .deal-game .gcols{grid-template-columns:minmax(0,calc(100dvh - 128px)) minmax(440px,1fr)}
+  .in-game .deal-game .gside .dc-hand{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}
+  .in-game .dc-hand.cd .dc{opacity:1;filter:saturate(.55) brightness(.68)}
+  .in-game .deal-game .kbd-hint{font-size:13px;margin:0}
+  /* ศึกควิซไวไฟ: คำถามกับคำตอบอ่านได้จากไกล */
+  .in-game .qz-q{font-size:30px}
+  .in-game .qz-opts{gap:14px}
+  .in-game .qz-opt{min-height:112px;padding:14px 20px;font-size:24px;gap:16px}
+  .in-game .qz-opt i{width:46px;height:46px;font-size:22px;border-radius:12px}
+  .in-game .qz-stage{padding-top:44px}
+}
+@media(min-width:1100px){
+  .in-game .qz-opt{min-height:98px}
+  /* สายลับ: ฉากเตี้ยลง ให้ปุ่มโหวตอยู่ในจอ */
+  .has-board .game-panel .stage{aspect-ratio:400/150;max-width:none}
+  .has-board .game-panel .stage>svg{position:absolute;left:0;bottom:0;height:auto}
+}
+/* รายชื่อที่อยู่ใต้เกม: เรียงเป็นช่อง ไม่ยืดแถวละคนเต็มจอ */
+@media(min-width:1100px){
+  .room-grid.playing:not(.has-board):not(:has(.uc-game,.qz-game,.pic-game)) .players-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 28px}
+  .room-grid.playing:not(.has-board):not(:has(.uc-game,.qz-game,.pic-game)) .players-panel>:not(.player-row){grid-column:1/-1}
+}
+
+/* วาดตามสั่ง: ขนาดโจทย์ต้องไม่ไปโดนเลขเวลา • 🪣 ไม่มีใน Windows 10 เลยใช้ไอคอนวาด */
+.in-game .dr-task .tring b{font-size:20px!important;color:var(--text)}
+.dr-bucket{display:block;margin:0 auto;color:#5db8ff}
+/* ปิดดีล: การ์ดที่ยังใช้ไม่ได้ต้องทึบ ฉากหลังไม่ทะลุ */
+.in-game .dc-hand .dc.dim,.in-game .dc-hand.cd .dc{opacity:1;filter:saturate(.55) brightness(.68)}
+.app:has(.in-game) .bd-sign{display:none}
+/* การ์ดที่ยังใช้ไม่ได้ในทุกเกมไพ่: หม่นแต่ทึบ ใบที่ซ้อนกันกับฉากหลังจะไม่ทะลุ */
+.in-game :is(.gcard,.pc,.cpc,.dig-card,.pic-card,.yd-card).dim{opacity:1;filter:saturate(.5) brightness(.6)}

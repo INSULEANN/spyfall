@@ -99,7 +99,11 @@ const Shadow = ({ cake, chew }) => <g>
     {chew && <path d="M-8 8 q8 6 16 0" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" />}</g>
   {cake && <Cake x={32} y={12} s={0.6} bite />}
 </g>;
-const Person = ({ id, color, size = 70, x, y, mood }) => <Char look={lookFromId(id)} color={color} full size={size} x={x - size / 2} y={y - size * 1.4} mood={mood} />;
+// then/at = เปลี่ยนท่าเมื่อถึงเวลา (เช่น เดินมาถึงแล้วหยุดก้าว ไม่ย่ำอยู่กับที่)
+function Person({ id, color, size = 70, x, y, mood, then, at }) {
+  const [m, setM] = React.useState(mood); React.useEffect(() => { if (!then) return; const t = setTimeout(() => setM(then), at); return () => clearTimeout(t); }, []);
+  return <Char look={lookFromId(id)} color={color} full size={size} x={x - size / 2} y={y - size * 1.4} mood={m} />;
+}
 const Bang = ({ x, y, t, c = '#ff4d5e', s = 30, cls = '', st = '#fff' }) => <g transform={`translate(${x} ${y})`}><g className={'if-pop ' + cls}><text textAnchor="middle" fontSize={s} fontWeight="900" fill={c} stroke={st} strokeWidth="4" paintOrder="stroke" fontFamily={K}>{t}</text></g></g>;
 const Drop = ({ x, y, cls = '' }) => <g transform={`translate(${x} ${y})`}><g className={'if-sweat ' + cls}><path d="M0 -6 C3 -1 5 2 5 4.5 C5 7.5 2.8 9 0 9 C-2.8 9 -5 7.5 -5 4.5 C-5 2 -3 -1 0 -6 Z" fill="#8fd3ff" stroke={OL} strokeWidth="1.2" /></g></g>;
 const Confetti = ({ from = 2.6 }) => <g>{Array.from({ length: 22 }, (_, i) => <g key={i} transform={`translate(${12 + (i * 37) % 380} -10)`}><rect className="if-conf" style={{ animationDelay: from + (i % 7) * 0.09 + 's', '--x': ((i % 5) - 2) * 14 + 'px', '--r': (i % 2 ? 1 : -1) * (200 + i * 20) + 'deg' }} width="6" height="10" rx="1.5" fill={['#ff4d5e', '#ffd23f', '#3fb56a', '#4da3ff', '#c77dff'][i % 5]} /></g>)}</g>;
@@ -137,10 +141,10 @@ function CakeCaught() {
           <g transform="translate(30 -60)"><path d="M0 0 L6 28" stroke="#9aa3b8" strokeWidth="4" strokeLinecap="round" /><path d="M-3 -6 V2 M1 -7 V1 M5 -6 V2" stroke="#9aa3b8" strokeWidth="2.4" strokeLinecap="round" /></g>
           <Drop x={22} y={-96} cls="d06" /></g>
           <Bang x={0} y={-118} t="!" s={34} cls="d04" /></g>
-        <g transform="translate(64 214)"><g className="if-in-l d055"><g className="if-pounce a"><Person id="rm-a" color={8} size={70} x={0} y={0} mood="walk" />
+        <g transform="translate(64 214)"><g className="if-in-l d055"><g className="if-pounce a"><Person id="rm-a" color={8} size={70} x={0} y={0} mood="walk" then="shock" at={950} />
           <g transform="translate(-28 -60)"><path d="M0 0 L-10 -22" stroke="#555" strokeWidth="5" strokeLinecap="round" /><ellipse cx="-14" cy="-30" rx="13" ry="9" fill="#3a3a48" stroke={OL} strokeWidth="2" /></g></g></g>
           <Bang x={0} y={-108} t="!" cls="d055" /></g>
-        <g transform="translate(134 214)"><g className="if-in-l d075"><g className="if-pounce b"><Person id="rm-b" color={4} size={64} x={0} y={0} mood="walk" />
+        <g transform="translate(134 214)"><g className="if-in-l d075"><g className="if-pounce b"><Person id="rm-b" color={4} size={64} x={0} y={0} mood="walk" then="shock" at={1100} />
           <path d="M-22 -86 Q0 -110 22 -86 Z" fill="#7a8cff" /><circle cx="20" cy="-104" r="5" fill="#fff" /></g></g>
           <Bang x={0} y={-104} t="!!" cls="d075" /></g>
       </g>
@@ -230,11 +234,11 @@ function Checkpoint() {
         {/* ล้อหลัง + ท่อ (โผล่ข้างหลัง) */}
         <rect x="-7" y="16" width="14" height="26" rx="6" fill="#0c0c12" /><rect x="-30" y="22" width="16" height="6" rx="3" fill="#9aa3b8" stroke={OL} strokeWidth="1.4" />
         {/* คนซ้อน (นั่งหลัง โผล่หัวเหนือไหล่คนขับ) + กระเป๋าบนหลัง */}
-        <Person id="teen-b" color={11} size={40} x={20} y={2} mood="walk" />
+        <Person id="teen-b" color={11} size={40} x={20} y={2} mood="ride" />
         <g transform="translate(38 -24)"><g className="if-bag"><g className="if-peek"><rect x="-3" y="-30" width="6" height="22" rx="3" fill="#9aa3b8" stroke={OL} strokeWidth="1.6" /><circle cx="6" cy="-20" r="4.5" fill="#ff7a2e" stroke={OL} strokeWidth="1.4" /><path d="M-8 -24 l-4 -6" stroke="#ffd23f" strokeWidth="2" /></g>
           <rect x="-12" y="-14" width="26" height="30" rx="7" fill="#3a8a4a" stroke={OL} strokeWidth="2.4" /><rect x="-6" y="-2" width="14" height="9" rx="2" fill="#2d6b3a" stroke={OL} strokeWidth="1.6" /><path d="M-10 -12 q13 -10 22 0" stroke={OL} strokeWidth="2" fill="none" /></g></g>
         {/* คนขับ: ครึ่งล่างจมหลังบังโคลน = นั่งคร่อม */}
-        <Person id="teen-a" color={3} size={44} x={0} y={22} mood="walk" />
+        <Person id="teen-a" color={3} size={44} x={0} y={22} mood="ride" />
         <path d="M-19 -24 Q-20 -43 0 -44 Q20 -43 19 -24 Q0 -29 -19 -24 Z" fill="#ff3b3b" stroke={OL} strokeWidth="2" /><path d="M-14 -36 Q0 -41 14 -36" stroke="#fff" strokeWidth="2" fill="none" opacity=".6" />
         {/* เท้าวางบนพักเท้า */}
         <ellipse cx="-25" cy="27" rx="7" ry="4" fill="#2a2440" /><ellipse cx="25" cy="27" rx="7" ry="4" fill="#2a2440" />

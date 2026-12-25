@@ -238,7 +238,7 @@ export function PkGame({ db, room, roomCode, myId, isHost, sound, av, nameOf, on
     {isHost && <HostBar>
       <SwitchBtn room={room} n={Object.keys(room.players || {}).length} mid onGo={g => tx(c => { const x = pkEnd(c, srvNow); return x && toLobby(x, g); })} />
       {(r.phase === 'show' || r.phase === 'wait') && <button className="secondary" onClick={() => tx(c => pkNext(c, srvNow))}>⏩ แจกตาต่อไปเลย</button>}
-      {r.toAct && r.toAct !== myId && <button className="secondary" onClick={() => { if (confirm(`ข้ามตา ${nameOf(r.toAct)} (เช็ก/หมอบให้)?`)) tx(c => { c.round.until = 0; return pkTick(c, srvNow); }); }}>⏩ ข้ามตา {nameOf(r.toAct)}</button>}
+      {r.toAct && r.toAct !== myId && <button className="secondary" onClick={() => { if (confirm(`ข้ามตา ${nameOf(r.toAct)} (เช็ก/หมอบให้)?`)) tx(c => { c.round.until = 1; return pkTick(c, srvNow); }); }}>⏩ ข้ามตา {nameOf(r.toAct)}</button>}
       <button className="secondary" onClick={() => { if (confirm('จบวง สรุปผลชิปเลย? (ตาที่ค้างคืนชิปให้)')) tx(c => pkEnd(c, srvNow)); }}>🏁 จบวง สรุปผล</button>
     </HostBar>}
   </div>;

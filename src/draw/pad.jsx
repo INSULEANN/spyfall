@@ -1,6 +1,7 @@
 // กระดานวาดรูป: ปากกา ยางลบ ถังสี เส้นตรง สี่เหลี่ยม วงรี • สี 18 สี • ขนาด 5 ระดับ • ย้อนกลับ/ทำซ้ำ • ล้างกระดาน
 // ขนาดภาพจริง 768×512 (3:2 เท่ากับที่ส่งให้ ComfyUI) แสดงผลยืดตามความกว้างจอ
 // คีย์ลัด: B ปากกา • E ยางลบ • F ถังสี • L เส้น • R สี่เหลี่ยม • O วงรี • Ctrl+Z / Ctrl+Y • [ ] ขนาด
+import { PaintBucket } from 'lucide-react';
 import React, { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react';
 
 export const PAD_W = 768, PAD_H = 512;
@@ -8,7 +9,7 @@ const COLORS = ['#000000', '#5b5b5b', '#a8a8a8', '#ffffff', '#7a3b12', '#c8823c'
   '#8fd14f', '#1e9e45', '#28c7c7', '#1e88e5', '#1a3fa8', '#8e44ff', '#d94fd1', '#f5d0a9'];
 const SIZES = [3, 6, 12, 22, 40];
 const TOOLS = [
-  { k: 'pen', e: '✏️', n: 'ปากกา', key: 'b' }, { k: 'eraser', e: '🧽', n: 'ยางลบ', key: 'e' }, { k: 'fill', e: '🪣', n: 'ถังสี', key: 'f' },
+  { k: 'pen', e: '✏️', n: 'ปากกา', key: 'b' }, { k: 'eraser', e: '🧽', n: 'ยางลบ', key: 'e' }, { k: 'fill', e: <PaintBucket className="dr-bucket" size={22} aria-hidden="true" />, n: 'ถังสี', key: 'f' },
   { k: 'line', e: '📏', n: 'เส้นตรง', key: 'l' }, { k: 'rect', e: '⬜', n: 'สี่เหลี่ยม', key: 'r' }, { k: 'ellipse', e: '⚪', n: 'วงรี', key: 'o' },
 ];
 const MAX_UNDO = 40;

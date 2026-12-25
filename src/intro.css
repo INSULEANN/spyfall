@@ -103,8 +103,12 @@
 .if-boing{transform-origin:50% 100%;animation:if-boing .6s 2.6s cubic-bezier(.3,1.6,.5,1)}
 @keyframes if-boing{0%{transform:scale(1.15,.8)}40%{transform:translateY(-22px) scale(.92,1.1)}70%{transform:scale(1.06,.94)}100%{transform:none}}
 .if-tear{opacity:0;animation:if-sweat .7s 2.5s infinite}.if-tear.b{animation-delay:2.85s}
-.if-cheer{animation:if-hop .4s 2.45s ease-in-out infinite alternate}.if-cheer.b{animation-delay:2.6s}
-@keyframes if-hop{to{transform:translateY(-10px)}}
+/* กระโดดดีใจพร้อมหมวก/กระทะที่วาดแยก: ให้กลุ่มนอกเป็นคนกระโดด แขนขาผมข้างในจังหวะเดียวกัน */
+.if-cheer{--cd:0s;transform-origin:50% 100%;animation:if-cheer 1.2s var(--cd) infinite}.if-cheer.b{--cd:-.5s}
+.if-cheer .char{--bd:var(--cd)!important}.if-cheer .char :is(.ch-rt,.ch-bd,.ch-shadow){animation:none}
+@keyframes if-cheer{0%,92%,100%{transform:none}17%{transform:scale(1.08,.87)}24%{transform:scale(.96,1.06);animation-timing-function:cubic-bezier(.15,.7,.4,1)}44%{transform:translateY(-13px) rotate(2deg);animation-timing-function:cubic-bezier(.6,0,.85,.4)}66%{transform:scale(.98,1.03)}73%{transform:scale(1.08,.88)}84%{transform:scale(.99,1.02)}}
+.if-startle .char .ch-rt{animation:none}
+.if-in-l{--wd:.3s}
 
 /* ----- 😋 หนีรอด ----- */
 .ce.if-cam{transform-origin:30% 70%;animation:if-shk .3s 2s,if-push2 2.2s 2.5s ease-out forwards}

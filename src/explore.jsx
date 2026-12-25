@@ -478,9 +478,9 @@ export function ExploreGame({ db, room, roomCode, myId, players, isHost, scores,
 
     {mfx && <MissionFx key={'m' + mfx.k} fx={mfx} />}
     {efx && res && <EndFx key={'e' + efx.k} res={res} r={r} av={av} nameOf={nameOf} />}
-    <ExploreTrail r={r} res={res} av={av} nameOf={nameOf} myId={myId} leader={leader} team={r.phase === 'pick' ? draftIds : team} wide={wide} />
 
     <div className="gcols flow"><div className="gmain">
+    <ExploreTrail r={r} res={res} av={av} nameOf={nameOf} myId={myId} leader={leader} team={r.phase === 'pick' ? draftIds : team} wide={wide} />
     <ExploreTable big={big} acts={big ? tableActs : null} evil={res ? [] : r.phase === 'hunt' ? Object.keys(r.roles || {}).filter(id => sideOf(r.roles[id]) === 'bad') : vLantern ? seen : vBad ? [myId, ...mates] : []} r={r} room={room} myId={myId} av={av} nameOf={nameOf} res={res} leader={res || r.phase === 'hunt' ? null : leader}
       teamIds={res ? [] : r.phase === 'pick' ? draftIds : r.phase === 'hunt' ? [] : team}
       tap={tableTap} canTap={id => r.phase !== 'hunt' || huntable(id)} targetId={r.phase === 'hunt' && vBad ? huntVotes[myId] : null}

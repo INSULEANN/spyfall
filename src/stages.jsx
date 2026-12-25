@@ -3,6 +3,7 @@
 import React from 'react';
 import './stages.css';
 import { Char } from './char.jsx';
+import { Wolf, Extra } from './beasts.jsx';
 
 // ---------- ชิ้นส่วนกลาง ----------
 const SKY = { night: ['#0b1030', '#1d2552'], day: ['#3a7cc4', '#a9dcff'], dusk: ['#2a0a14', '#e0873f'], dawn: ['#2c3a7a', '#ffb070'], dark: ['#07080f', '#171a2a'], jungle: ['#123322', '#5e9a4a'], party: ['#4a1d6a', '#ff7ab8'], ghost: ['#040a07', '#14301e'], blood: ['#1a0408', '#5a1018'] };
@@ -29,9 +30,7 @@ const Face = ({ a, x, y, r = 14, cls = '', ring, mood, children }) => { const w 
 const Bubble = ({ x, y, text, cls = '', w = 34, dark }) => <g transform={`translate(${x} ${y})`}><g className={'st-bubble ' + cls}>
   <path d={`M${-w / 2} -12 h${w} q6 0 6 6 v8 q0 6 -6 6 h${-w / 2 + 8} l-6 7 l-1 -7 h${-w / 2 + 2} q-6 0 -6 -6 v-8 q0 -6 6 -6 z`} fill={dark ? '#241c3a' : '#fff'} />
   <text x="3" y="1" textAnchor="middle" dominantBaseline="central" fontSize="11" fontWeight="800" fill={dark ? '#fff' : '#241c3a'} fontFamily="Kanit,sans-serif">{text}</text></g></g>;
-// คนในหมู่บ้าน (ไม่ระบุตัว)
-const Folk = ({ x, y, c = '#c9a46a', s = 1, cls = '', skin = '#ffd2a8' }) => <g transform={`translate(${x} ${y}) scale(${s})`}><g className={'st-folk ' + cls}>
-  <path d="M-10 0 Q-10 -16 0 -16 Q10 -16 10 0 Z" fill={c} /><circle cy="-23" r="8" fill={skin} /><path d="M-8 -26 Q0 -34 8 -26 Q0 -29 -8 -26 Z" fill="#2b1d10" /></g></g>;
+const FOLK = ['farmer', 'lady', 'cook', 'kid'];
 // วางหน้าผู้เล่นเป็นครึ่งวงรอบโต๊ะ
 const arc = (n, cx = 200, cy = 136, rx = 150, ry = 30) => Array.from({ length: n }, (_, i) => { const a = Math.PI * (n === 1 ? 0.5 : 1 - i / (n - 1)) ; return { x: cx + Math.cos(a) * rx, y: cy - Math.sin(a) * ry }; });
 
@@ -43,10 +42,7 @@ export function Stage({ kind, mode, cap, tone, children }) {
 }
 
 // ---------- 🕵️ Spyfall / 🤫 SPY ----------
-const SpyGuy = ({ cls = '' }) => <g className={cls}>
-  <path d="M-15 34 L-11 0 Q0 -6 11 0 L15 34 Z" fill="#2b2f3a" /><path d="M-11 0 L0 14 L11 0" stroke="#4a4f5c" strokeWidth="2" fill="none" />
-  <circle cy="-10" r="10" fill="#ffd2a8" /><rect x="-10" y="-14" width="20" height="5" rx="2" fill="#111" />
-  <path d="M-16 -17 h32 v-3 h-32 z" fill="#3a2a1a" /><path d="M-10 -20 Q0 -34 10 -20 Z" fill="#3a2a1a" /></g>;
+const SpyGuy = ({ mood }) => <Extra who="spy" y={34} size={40} mood={mood} />;
 export function SpyStage({ game, mode, ids = [], av, speaker, done = [] }) {
   const spy = game === 'spy'; const show = ids.slice(0, 9); const pos = arc(show.length);
   const bg = spy ? 'dark' : 'dusk'; const id = 'sp-' + game + '-' + mode;
@@ -70,19 +66,18 @@ export function SpyStage({ game, mode, ids = [], av, speaker, done = [] }) {
     </>}
     {mode === 'caught' && <>
       <path d="M200 0 L150 160 L250 160 Z" fill="#fff4c9" opacity=".18" className="st-pulse" />
-      <g transform="translate(200 116)"><SpyGuy cls="st-shake" /><g transform="translate(0 22)"><circle cx="-7" r="5" fill="none" stroke="#c9cdd8" strokeWidth="2.5" /><circle cx="7" r="5" fill="none" stroke="#c9cdd8" strokeWidth="2.5" /><path d="M-2 0 h4" stroke="#c9cdd8" strokeWidth="2" /></g></g>
+      <g transform="translate(200 116)"><SpyGuy mood="shock" /><g transform="translate(0 22)"><circle cx="-7" r="5" fill="none" stroke="#c9cdd8" strokeWidth="2.5" /><circle cx="7" r="5" fill="none" stroke="#c9cdd8" strokeWidth="2.5" /><path d="M-2 0 h4" stroke="#c9cdd8" strokeWidth="2" /></g></g>
       {show.map((pid, i) => <Face key={pid} a={av?.(pid)} x={pos[i].x} y={pos[i].y + 8} r={12} cls="st-jump" />)}
     </>}
     {mode === 'escape' && <>
       <rect x="340" y="88" width="34" height="62" rx="3" fill="#0d0a22" stroke="#6b5a8a" strokeWidth="3" /><rect x="344" y="92" width="26" height="54" fill="#fff4c9" opacity=".2" />
-      <g className="st-runaway"><SpyGuy /><rect x="12" y="10" width="14" height="10" rx="2" fill="#6b4220" /><g stroke="#fff" strokeWidth="2" opacity=".6"><path d="M-30 0 h-12 M-28 10 h-16 M-30 20 h-10" /></g></g>
+      <g className="st-runaway"><SpyGuy mood="walk" /><rect x="12" y="10" width="14" height="10" rx="2" fill="#6b4220" /><g stroke="#fff" strokeWidth="2" opacity=".6"><path d="M-30 0 h-12 M-28 10 h-16 M-30 20 h-10" /></g></g>
       {show.map((pid, i) => <Face key={pid} a={av?.(pid)} x={pos[i].x * 0.7 + 10} y={pos[i].y + 10} r={12} cls="st-shake" />)}
     </>}
   </Stage>;
 }
 
 // ---------- 🐺 แวร์วูฟ ----------
-const Wolf = ({ cls = '', c = '#3a4266' }) => <g className={cls}><path d="M0 0 Q10 -14 30 -12 L40 -22 L44 -12 L54 -10 L58 -3 L49 -1 L45 5 L41 3 L38 16 L33 16 L33 5 L14 5 L12 16 L7 16 L5 3 Q-7 5 -16 -7 Q-6 -2 0 0 Z" fill={c} /><circle cx="46" cy="-11" r="1.8" fill="#ffd34d" className="st-blink" /></g>;
 const Houses = ({ fill = '#0b1020', lit = '#ffd27a' }) => <g>
   {[[20, 112, 52], [86, 118, 44], [276, 114, 50], [338, 120, 46]].map(([x, y, w], i) => <g key={i}><path d={`M${x} ${y} L${x + w / 2} ${y - 22} L${x + w} ${y} Z`} fill={fill} /><rect x={x + 4} y={y} width={w - 8} height={150 - y} fill={fill} /><rect x={x + w / 2 - 5} y={y + 10} width="10" height="9" fill={lit} className={'st-win w' + i} /></g>)}</g>;
 const Tomb = ({ x, y, cls = '' }) => <g transform={`translate(${x} ${y})`}><g className={cls}><path d="M-13 0 V-20 Q-13 -32 0 -32 Q13 -32 13 -20 V0 Z" fill="#8a8fa8" /><text y="-14" textAnchor="middle" fontSize="8" fontWeight="900" fill="#3a3f54" fontFamily="sans-serif">RIP</text><rect x="-17" y="-2" width="34" height="5" rx="2" fill="#4a5a2a" /></g></g>;
@@ -94,28 +89,25 @@ export function WolfStage({ mode, dead = 0 }) {
     <path d="M0 150 Q60 128 120 140 Q200 124 280 138 Q340 128 400 140 V150 H0 Z" fill={sky === 'day' ? '#4a7a3a' : '#0d1424'} />
     <Houses fill={sky === 'day' ? '#7a5a3a' : '#0b1020'} lit={sky === 'day' ? '#bfe3ff' : '#ffd27a'} />
     <Ground c={sky === 'day' ? '#5a8a3a' : '#0a0e1a'} />
-    {mode === 'night' && <><g className="st-prowl"><Wolf /></g>{[[150, 140], [250, 136], [196, 144]].map(([x, y], i) => <g key={i} className={'st-eyes e' + i}><circle cx={x} cy={y} r="1.8" fill="#ffd34d" /><circle cx={x + 7} cy={y} r="1.8" fill="#ffd34d" /></g>)}</>}
+    {mode === 'night' && <><g className="st-prowl"><Wolf pose="prowl" tone="night" size={92} x={-46} y={-60} /></g>{[[150, 140], [250, 136], [196, 144]].map(([x, y], i) => <g key={i} className={'st-eyes e' + i}><circle cx={x} cy={y} r="1.8" fill="#ffd34d" /><circle cx={x + 7} cy={y} r="1.8" fill="#ffd34d" /></g>)}</>}
     {mode === 'day' && <>
       {Array.from({ length: Math.min(dead, 3) }, (_, i) => <Tomb key={i} x={156 + i * 32} y={150} cls="st-riseup" />)}
-      {[[130, '#c9a46a'], [168, '#6fb7ff'], [232, '#ff8fb3'], [270, '#9fd36a']].map(([x, c], i) => <Folk key={i} x={dead ? (x < 200 ? x - 50 : x + 50) : x} y={150} c={c} cls={'st-argue a' + i} />)}
+      {[130, 168, 232, 270].map((x, i) => <Extra key={i} who={FOLK[i]} x={dead ? (x < 200 ? x - 50 : x + 50) : x} y={151} size={31} mood={['think', 'shock', 'idle', 'think'][i]} flip={i > 1} />)}
       <Bubble x={dead ? 90 : 140} y={98} text="ใคร?!" w={34} cls="st-talk a" /><Bubble x={dead ? 312 : 262} y={98} text="ไม่ใช่ฉัน!" w={52} cls="st-talk b" />
       <g transform="translate(200 50)"><g className="st-gavel"><rect x="-4" y="0" width="8" height="30" rx="3" fill="#8a5530" /><rect x="-14" y="-10" width="28" height="12" rx="4" fill="#6b4220" /></g></g>
     </>}
-    {mode === 'hunter' && <><Folk x={120} y={150} c="#4a7a3a" s={1.2} /><path d="M132 120 Q150 126 132 140" stroke="#8a5530" strokeWidth="3" fill="none" /><g className="st-arrow"><path d="M140 128 h28" stroke="#c9a46a" strokeWidth="2.5" /><path d="M168 124 l8 4 l-8 4 z" fill="#c9cdd8" /></g><g transform="translate(256 140)"><Wolf cls="st-shake" c="#5a6078" /></g></>}
-    {mode === 'wolfWin' && <><path d="M180 150 Q190 104 230 98 Q276 100 290 150 Z" fill="#12040a" /><g transform="translate(206 96) scale(1.5)"><g className="st-howl"><Wolf c="#1a0a10" /></g></g><Bubble x={300} y={60} text="อาวววว~" w={50} cls="st-pop" dark /></>}
-    {mode === 'foolWin' && <>{[[110, '#c9a46a'], [150, '#6fb7ff'], [250, '#ff8fb3'], [290, '#9fd36a']].map(([x, c], i) => <Folk key={i} x={x} y={150} c={c} cls={'st-argue a' + i} />)}
-      <g transform="translate(200 150) scale(1.5)"><g className="st-laugh"><path d="M-10 0 Q-10 -16 0 -16 Q10 -16 10 0 Z" fill="#7a4ac8" /><circle cy="-23" r="8" fill="#ffd2a8" />
-        <path d="M-7 -28 Q-12 -37 -18 -40 Q-8 -37 0 -31 Q8 -37 18 -40 Q12 -37 7 -28 Z" fill="#ff5f6d" /><circle cx="-18" cy="-40" r="2.4" fill="#ffd34d" /><circle cx="18" cy="-40" r="2.4" fill="#ffd34d" />
-        <circle cx="-3" cy="-24" r="1.2" fill="#241c3a" /><circle cx="3" cy="-24" r="1.2" fill="#241c3a" /><path d="M-4 -20 Q0 -15 4 -20 Z" fill="#8a2a3a" /></g></g>
+    {mode === 'hunter' && <><Extra who="hunter" x={120} y={151} size={38}><path d="M17 -40 Q36 -22 17 -4" stroke="#2a2340" strokeWidth="5" fill="none" strokeLinecap="round" /><path d="M17 -40 Q36 -22 17 -4" stroke="#a0673a" strokeWidth="2.6" fill="none" strokeLinecap="round" /><path d="M17 -40 V-4" stroke="#fff" strokeWidth=".9" /></Extra><g className="st-arrow"><path d="M140 128 h28" stroke="#c9a46a" strokeWidth="2.5" /><path d="M168 124 l8 4 l-8 4 z" fill="#c9cdd8" /></g><g transform="translate(340 151) scale(-1 1)"><Wolf pose="hurt" size={100} y={-65} /></g></>}
+    {mode === 'wolfWin' && <><path d="M180 150 Q190 104 230 98 Q276 100 290 150 Z" fill="#12040a" /><Wolf pose="howl" tone="blood" size={112} x={180} y={27} /><Bubble x={300} y={60} text="อาวววว~" w={50} cls="st-pop" dark /></>}
+    {mode === 'foolWin' && <>{[104, 146, 254, 296].map((x, i) => <Extra key={i} who={FOLK[i]} x={x} y={151} size={31} mood={i % 2 ? 'sad' : 'shock'} flip={i > 1} />)}
+      <Extra who="jester" x={200} y={152} size={46} mood="happy" />
       <Bubble x={252} y={84} text="ฮ่า ๆ ๆ!" w={44} cls="st-pop" /></>}
-    {mode === 'villageWin' && <>{[[120, '#c9a46a'], [160, '#6fb7ff'], [240, '#ff8fb3'], [280, '#9fd36a']].map(([x, c], i) => <g key={i}><Folk x={x} y={150} c={c} cls={'st-jump j' + i} /><g transform={`translate(${x + 10} 116)`}><rect x="-1.5" y="0" width="3" height="16" fill="#8a5530" /><path d="M0 -10 Q-6 -2 0 2 Q6 -2 0 -10 Z" fill="#ffb03a" className="st-flick" /></g></g>)}<g className="st-fleeaway"><Wolf c="#5a6078" /></g></>}
+    {mode === 'villageWin' && <>{[96, 140, 238, 282].map((x, i) => <Extra key={i} who={FOLK[i]} x={x} y={151} size={31} mood="happy" back={i % 2 ? <g className="st-torch"><path d="M13 -4 V-46" stroke="#2a2340" strokeWidth="5" strokeLinecap="round" /><path d="M13 -4 V-46" stroke="#a0673a" strokeWidth="2.4" strokeLinecap="round" /><path d="M13 -63 Q4 -50 13 -46 Q22 -50 13 -63 Z" fill="#ffb03a" stroke="#2a2340" strokeWidth="1.4" className="st-flick" /></g> : null} />)}<g className="st-fleeaway"><Wolf size={84} x={-42} y={-55} /></g></>}
   </Stage>;
 }
 
 // ---------- 🧭 ออกสำรวจ ----------
-const Explorer = ({ x, y, c = '#c9a46a', cls = '', lantern }) => <g transform={`translate(${x} ${y}) scale(1.35)`}><g className={cls}>
-  <path d="M-8 0 Q-8 -14 0 -14 Q8 -14 8 0 Z" fill={c} /><circle cy="-20" r="6.5" fill="#ffd2a8" /><path d="M-11 -24 h22 v-2 h-22 z M-6 -26 q6 -9 12 0 z" fill="#8a6a3a" />
-  {lantern && <g className="st-swing"><path d="M8 -10 v6" stroke="#5a4a2a" strokeWidth="1.5" /><rect x="5" y="-4" width="7" height="9" rx="2" fill="#ffcf5a" /><circle cx="8.5" cy="0" r="9" fill="#ffcf5a" opacity=".2" /></g>}</g></g>;
+const EXP = ['exA', 'exB', 'exC', 'exD'];
+const Explorer = ({ i = 0, x, mood, size = 30, lantern }) => <Extra who={EXP[i]} x={x} y={151} size={size} mood={mood}>{lantern && <g transform={`translate(${size * .36} ${-size * .3})`}><g className="st-swing"><path d="M0 0 v5" stroke="#2a2340" strokeWidth="1.6" /><rect x="-4" y="5" width="8" height="10" rx="2" fill="#ffcf5a" stroke="#2a2340" strokeWidth="1.3" /><circle cx="0" cy="10" r="11" fill="#ffcf5a" opacity=".22" /></g></g>}</Extra>;
 export function ExploreStage({ mode, stage = 0, hist = [] }) {
   const xs = [52, 124, 196, 268, 340]; const at = xs[Math.min(4, stage)];
   const cap = { pick: '🚩 หัวหน้าคณะเลือกคนไปด่านนี้', approve: '🗳️ ทุกคนโหวต เห็นด้วย / ค้าน', mission: '🔦 คณะออกสำรวจ… ส่งการ์ดลับ', hunt: '🔍 โจรตามหาผู้ถือตะเกียง', win: '💰 นักสำรวจได้สมบัติ!', lose: '💥 โจรชนะ วิหารพัง!' }[mode];
@@ -126,10 +118,10 @@ export function ExploreStage({ mode, stage = 0, hist = [] }) {
     <Ground c="#2c4a1a" />
     <path d={`M20 166 ${xs.map(x => `L${x} ${x % 2 ? 162 : 168}`).join(' ')} L390 164`} stroke="#c9a46a" strokeWidth="5" fill="none" strokeDasharray="2 8" strokeLinecap="round" opacity=".8" />
     {xs.map((x, i) => { const h = hist.find(v => v.stage === i); return <g key={i} transform={`translate(${x} 166)`}><g className={i === stage && !h && mode !== 'win' && mode !== 'lose' ? 'st-pulse' : ''}><circle r="8" fill={h ? (h.ok ? '#5fd38d' : '#ff5f6d') : i === stage ? '#ffcf5a' : '#3a4a2a'} stroke="#fff" strokeWidth="1.5" /><text y="1" textAnchor="middle" dominantBaseline="central" fontSize="8" fontWeight="900" fill="#1a1a1a" fontFamily="sans-serif">{h ? (h.ok ? '✓' : '✕') : i + 1}</text></g></g>; })}
-    {mode === 'pick' && <><Explorer x={at} y={150} c="#ffb03a" /><g transform={`translate(${at + 10} 112)`}><g className="st-wave"><rect x="0" y="0" width="2.5" height="26" fill="#6b4220" /><path d="M2.5 0 h16 l-5 5 l5 5 h-16 z" fill="#ff5f6d" /></g></g>{[-26, 24].map((d, i) => <Explorer key={i} x={at + d} y={150} c={i ? '#6fb7ff' : '#9fd36a'} cls="st-think" />)}</>}
-    {mode === 'approve' && <>{[-30, 0, 30].map((d, i) => <Explorer key={i} x={at + d} y={150} c={['#9fd36a', '#ffb03a', '#6fb7ff'][i]} />)}{[['👍', -30, 'a'], ['👎', 4, 'b'], ['👍', 32, 'c']].map(([e, d, k]) => <text key={k} x={at + d} y="110" textAnchor="middle" fontSize="16" className={'st-thumb ' + k}>{e}</text>)}</>}
-    {mode === 'mission' && <g className="st-march">{[0, 24, 48].map((d, i) => <Explorer key={i} x={at - 40 + d} y={150} c={['#ffb03a', '#9fd36a', '#6fb7ff'][i]} cls={'st-step s' + i} lantern={i === 2} />)}</g>}
-    {mode === 'hunt' && <><g className="st-search"><path d="M0 0 L-40 150 L40 150 Z" fill="#fff4c9" opacity=".16" /></g>{[-40, -10, 20, 50].map((d, i) => <Explorer key={i} x={200 + d} y={150} c={['#9fd36a', '#ffb03a', '#6fb7ff', '#c9a46a'][i]} cls="st-think" />)}</>}
+    {mode === 'pick' && <><Explorer x={at} mood="talk" /><g transform={`translate(${at + 10} 112)`}><g className="st-wave"><rect x="0" y="0" width="2.5" height="26" fill="#6b4220" /><path d="M2.5 0 h16 l-5 5 l5 5 h-16 z" fill="#ff5f6d" /></g></g>{[-26, 24].map((d, i) => <Explorer key={i} i={i + 1} x={at + d + (i ? 6 : -6)} mood="think" />)}</>}
+    {mode === 'approve' && <>{[-30, 0, 30].map((d, i) => <Explorer key={i} i={i} x={at + d} />)}{[['👍', -30, 'a'], ['👎', 4, 'b'], ['👍', 32, 'c']].map(([e, d, k]) => <text key={k} x={at + d} y="110" textAnchor="middle" fontSize="16" className={'st-thumb ' + k}>{e}</text>)}</>}
+    {mode === 'mission' && <g className="st-march">{[0, 27, 54].map((d, i) => <Explorer key={i} i={i} x={at - 44 + d} mood="walk" lantern={i === 2} />)}</g>}
+    {mode === 'hunt' && <><g className="st-search"><path d="M0 0 L-40 150 L40 150 Z" fill="#fff4c9" opacity=".16" /></g>{[-40, -10, 20, 50].map((d, i) => <Explorer key={i} i={i} x={196 + d * 1.15} mood={i % 2 ? 'think' : 'shock'} />)}</>}
     {mode === 'win' && <g transform="translate(352 140)"><circle r="40" fill="#ffd34d" opacity=".2" className="st-pulse" /><rect x="-16" y="-12" width="32" height="20" rx="3" fill="#8a5530" /><path d="M-16 -12 Q0 -26 16 -12 Z" fill="#a0643c" className="st-lid" /><g className="st-coins" fill="#ffd34d"><circle cx="-6" cy="-18" r="3" /><circle cx="4" cy="-22" r="3" /><circle cx="10" cy="-16" r="2.5" /></g></g>}
     {mode === 'lose' && <g transform="translate(352 64)">{[[-20, 0], [6, -10], [20, 6], [-6, 14]].map(([x, y], i) => <rect key={i} x={x} y={y} width="12" height="10" fill="#6b5a3a" className={'st-fall f' + i} />)}</g>}
   </Stage>;

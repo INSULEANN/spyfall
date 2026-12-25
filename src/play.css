@@ -288,7 +288,7 @@ button,a,.tick,.ptile,.tm-cell{touch-action:manipulation;-webkit-tap-highlight-c
 
 /* ตัวละครเต็มตัวตามที่นั่ง */
 .fig{position:relative;display:inline-block;line-height:0}.fig .char{width:100%;height:100%;overflow:visible}
-.fig.dead .char{filter:grayscale(1) brightness(.6);transform:rotate(-80deg) translate(-18%,10%);transform-origin:50% 100%;transition:transform .5s}
+.fig.dead .char{filter:grayscale(1) brightness(.6)}
 .fig .av-x{position:absolute;right:-6px;top:0;font-size:13px;line-height:1}
 .seat-av.fig-seat{background:none!important;box-shadow:none!important;border-radius:0;padding:0}
 .seat.turn .fig-seat .char{filter:drop-shadow(0 0 5px #ffcf5a)}.seat.pick .fig-seat .char{filter:drop-shadow(0 0 5px #6fb7ff)}.seat.picked .fig-seat .char{filter:drop-shadow(0 0 6px #ff5f6d)}
@@ -438,7 +438,7 @@ button,a,.tick,.ptile,.tm-cell{touch-action:manipulation;-webkit-tap-highlight-c
 .wc-langs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .wc-rank{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:6px}
 .wc-rank li{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--inset)}
-.wc-rank li span{flex:1}
+.wc-rank li span:not(.av){flex:1}
 .wc-rank li small{color:var(--muted)}
 .wc-secs{float:right;color:var(--accent);font-family:var(--display)}
 .wc-range{-webkit-appearance:none;appearance:none;width:100%;height:12px;border-radius:999px;margin:10px 0 4px;background:linear-gradient(90deg,var(--accent) var(--p,30%),var(--chip) var(--p,30%));outline:none;cursor:pointer;padding:0;border:0}
