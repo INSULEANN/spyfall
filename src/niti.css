@@ -1,0 +1,89 @@
+/* นิติว่าไงนักสืบว่างั้น: จอกว้าง = ผลตรวจแถวบน ไพ่ทุกคนด้านล่าง ครบในจอเดียวแม้ 12 คน */
+.nt-game{--red:#d8445c;--blue:#3f7fd6;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.nt-game>*{margin:0!important;min-width:0}
+.nt-game .tr,.nt-truth .tr{color:#ff9dab}.nt-game .tb,.nt-truth .tb{color:#9cc8ff}
+.nt-top{display:grid;gap:12px}
+.nt-top .phase{margin:0!important;padding:8px 16px!important}
+.nt-role{display:flex;align-items:center;gap:12px;text-align:left;padding:8px 16px;border-radius:14px;border:2.5px solid #2a2340;background:color-mix(in srgb,var(--text) 14%,var(--chip));color:var(--text);box-shadow:0 4px 0 #2a2340;font:inherit;min-height:64px}
+button.nt-role{cursor:pointer}button.nt-role:hover{background:color-mix(in srgb,var(--accent) 24%,var(--chip))}
+.nt-role.open{background:color-mix(in srgb,var(--accent) 26%,var(--chip))}
+.nt-re{font-size:32px;line-height:1.2}.nt-role div{display:grid;line-height:1.45}.nt-role small,.nt-role span{font-size:13.5px;color:var(--soft)}.nt-role div>b{font-size:18px}
+
+/* กระดานผลตรวจ */
+.nt-boards{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.nt-board{background:#efe7f7;color:#2a2340;border:2.5px solid #2a2340;border-radius:11px;padding:6px 8px 8px;box-shadow:0 3px 0 #2a2340;min-width:0}
+.nt-board.ex{background:#fff0c9}
+.nt-board h5{margin:0 0 5px;font-size:14.5px;line-height:1.5;font-family:var(--display)}.nt-board h5 em{font-style:normal;font-size:12.5px;color:#a8304a;margin-left:6px}
+.nt-board>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.nt-board :is(span,button){font:600 13px/1.4 var(--body);padding:3px 5px;border-radius:7px;text-align:center;color:#5d5478}
+.nt-board h5 span{padding:0;font-size:15px}
+.nt-board button{min-height:36px;border:2px solid #2a2340;background:#fff;color:#2a2340;cursor:pointer}.nt-board button:hover{background:#e2d0ff}
+.nt-board div .on{background:#5a34a8;color:#fff;font-weight:700;outline:2px solid #2a2340}
+.nt-board.wait{opacity:.72}
+.nt-board.fresh:not(.wait) div span.on{animation:nt-pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes nt-pop{from{transform:scale(.7)}}
+.nt-send{justify-self:center;min-width:min(320px,100%)}
+.nt-myv{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;font-size:15px}
+.nt-aside{display:flex;align-items:center;gap:14px}.nt-ready{display:grid;gap:4px;justify-items:center;font-size:13px;color:var(--soft)}.nt-ready button{padding:8px 14px!important;white-space:nowrap}
+
+/* ที่นั่ง + ไพ่ 8 ใบ */
+.nt-seats{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.nt-seat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px;border-radius:14px;background:color-mix(in srgb,var(--panel) 88%,transparent);border:2.5px solid #2a2340;box-shadow:0 3px 0 #2a2340;align-content:start}
+.nt-seat.mine{border-color:var(--accent)}.nt-seat.known{border-color:#ff6b7e;box-shadow:0 0 0 2px #ff6b7e}
+.nt-seat.sci .nt-card{opacity:.5}
+.nt-seat header{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0;line-height:1.5}
+.nt-seat header b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.nt-seat header em{font-style:normal;color:var(--accent)}
+.nt-seat header .tag{font-size:12px;white-space:nowrap}
+.nt-col{display:grid;gap:4px;grid-auto-rows:minmax(36px,1fr)}
+.nt-card{--c:var(--red);position:relative;display:flex;align-items:center;gap:5px;min-width:0;min-height:36px;padding:2px 5px 2px 3px;border-radius:8px;border:2px solid #2a2340;border-left-width:6px;border-left-color:var(--c);background:#ffe9ec;color:#2a2340;text-align:left;font:600 14px/1.3 var(--body)}
+.nt-card.b{--c:var(--blue);background:#e2efff}
+.nt-card .nt-ic{flex:none}.nt-card span{min-width:0;overflow-wrap:break-word}.nt-card small{display:block;font-size:12px;color:#6a6184}
+button.nt-card{cursor:pointer}button.nt-card:hover{background:#fff}
+.nt-card>i{position:absolute;right:-4px;top:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--body);background:#ffd34d;color:#2a2340;border:2px solid #2a2340}
+.nt-card.n1{background:#fff3b8}.nt-card.n2{background:#8f88a6;color:#2a2340}.nt-card.n2>span{text-decoration:line-through}.nt-card.n2 .nt-ic{opacity:.45}.nt-card.n2>i{background:#d9d4e6}
+.nt-card.hit,.nt-card.sel{background:var(--c);color:#fff;box-shadow:0 0 0 3px #fff}
+.nt-card.big{flex-direction:column;justify-content:center;gap:2px;min-height:104px;padding:8px 6px;border-left-width:2px;border-top:7px solid var(--c);text-align:center;font-size:15.5px}
+.nt-card.big.sel small{color:#fff}
+.asheet .nt-card{--red:#d8445c;--blue:#3f7fd6}.asheet .nt-card.r{--c:#d8445c}.asheet .nt-card.b{--c:#3f7fd6}
+.nt-pick{display:grid;gap:8px}.nt-pick h5{margin:4px 0 0;font-size:15.5px}.nt-pick>div{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.nt-pick.vote .nt-card{min-height:46px;font-size:15px}
+.asheet:has(.nt-pick,.nt-boards){width:min(760px,100%)}.asheet:has(.nt-boards){width:min(980px,100%)}
+.nt-truth{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;justify-content:center;margin-bottom:12px}
+.nt-hunt{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:center}.nt-hunt .nt-truth{margin:0}.nt-hunt .nt-scene{width:min(440px,100%);height:auto}
+.nt-truth .nt-card.big{width:138px;background:#fff}.nt-truth .nt-card.r{--c:#d8445c}.nt-truth .nt-card.b{--c:#3f7fd6}
+.nt-who{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:10px;background:var(--chip);border:2px solid #2a2340}.nt-who span{display:grid}.nt-who small{color:var(--soft)}.nt-who b{font-size:18px}
+
+/* ฉาก ผล ห้องรอ */
+.nt-scene{display:block;width:100%;height:auto;border-radius:14px;border:2.5px solid #2a2340}.nt-scene.slim{height:150px}
+.nt-peek{animation:nt-peek 4s ease-in-out infinite}@keyframes nt-peek{0%,100%{transform:translateX(-10px)}50%{transform:translateX(5px)}}
+.nt-run{animation:nt-run .5s ease-in-out infinite alternate}@keyframes nt-run{to{transform:translateY(-6px)}}
+.nt-votes{display:grid;gap:6px}
+.nt-votes>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;align-items:center;padding:6px 12px;border-radius:11px;background:var(--chip);border:2px solid #2a2340;font-size:14.5px;line-height:1.5}
+.nt-votes>div.all{background:#1f5f46}.nt-vn{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}.nt-vn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nt-vn .tag{white-space:nowrap}
+.nt-votes i{font-style:normal;font-weight:800;margin-right:6px}.nt-votes i.ok{color:#7df0b4}.nt-votes i.no{color:#ff9dab}.nt-votes .none{grid-column:1/-1;color:var(--muted)}
+.nt-recap{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.nt-recap li{padding:6px 12px;border-radius:10px;background:#efe7f7;color:#2a2340;display:grid;line-height:1.5}.nt-recap small{color:#5d5478;font-size:12.5px}
+.nt-res-l,.nt-res-r{min-width:0;display:grid;gap:12px;align-content:start}.nt-res-l>*,.nt-res-r>*{margin:0!important}
+.nt-foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:flex-start}.nt-foot .head-log{margin:0}.nt-foot .hostbar{margin:0!important}
+.nt-lobby{display:grid;gap:10px 16px;grid-template-columns:minmax(0,1fr);margin:12px 0}.nt-lobby label{display:grid;gap:5px;margin:0}
+
+@media(min-width:700px){
+  .nt-boards{grid-template-columns:repeat(3,minmax(0,1fr))}.nt-seats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nt-pick>div{grid-template-columns:repeat(4,minmax(0,1fr))}.nt-lobby{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nt-votes>div{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.nt-vn{grid-column:auto}.nt-votes .none{grid-column:2/-1}.nt-recap{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .nt-boards.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.nt-boards.sheet .nt-board>div{grid-template-columns:repeat(3,minmax(0,1fr))}.nt-boards.sheet .nt-board:only-child{grid-column:1/-1}.nt-boards.sheet .nt-board button{font-size:14.5px;min-height:40px}
+}
+@media(min-width:1100px){
+  .room-grid.playing:has(.nt-game){grid-template-columns:minmax(0,1fr)}
+  .room-grid.playing:has(.nt-game) .players-panel{order:3;position:static;max-height:none;overflow:visible}
+  .nt-top{grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr)}
+  .nt-boards:not(.sheet){grid-template-columns:repeat(var(--bn),minmax(0,1fr))}
+  .nt-seats{grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+  .nt-game:not(.many) .nt-card:not(.big){font-size:15.5px;min-height:42px;gap:8px}.nt-game:not(.many) .nt-card:not(.big) .nt-ic{width:34px;height:34px}
+  .nt-game.many .nt-card:not(.big){font-size:13.5px;gap:4px;padding:2px 2px 2px 1px;border-left-width:5px}.nt-game.many .nt-card:not(.big) .nt-ic{width:23px;height:23px}.nt-game.many .nt-seats{gap:9px}.nt-game.many .nt-seat{padding:6px}.nt-game.many .nt-seat header .av{width:26px!important;height:26px!important}
+  .nt-result{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:26px}
+}
+/* จอ 1100–1499: 9 คนขึ้นไปใช้ 4 คอลัมน์ ชื่อไพ่จะได้ไม่ถูกบีบ */
+@media(min-width:1100px) and (max-width:1499px){.nt-game.many .nt-seats{grid-template-columns:repeat(4,minmax(0,1fr))}.nt-seats{gap:9px}.nt-board :is(span,button){font-size:12.5px;padding:2px 3px}}
+@media(max-width:699px){.nt-top .phase{flex-wrap:wrap}.nt-top .phase-aside,.nt-aside{width:100%;justify-content:space-between}}
+@media(max-width:480px){.nt-card:not(.big){font-size:13.5px}.nt-top .phase .phase-art{display:none}}
+@media(prefers-reduced-motion:reduce){.nt-peek,.nt-run,.nt-board *{animation:none!important}}

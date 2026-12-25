@@ -7,7 +7,7 @@ import { SceneArt, HubArt } from './src/art.jsx';
 import { Backdrop } from './src/ui.jsx';
 import { Extra, Wolf, Mouse } from './src/beasts.jsx';
 const Q = new URLSearchParams(location.search), v = Q.get('v') || 'all', n = +Q.get('n') || 4;
-const ALL = ['spyfall', 'spy', 'headword', 'explore', 'werewolf', 'cake', 'boom', 'tam', 'deal', 'checkpoint', 'clue', 'draw', 'taak', 'insider', 'kwai', 'dig', 'snake', 'yadong', 'quiz', 'pics', 'pokdeng', 'poker'];
+const ALL = ['spyfall', 'spy', 'headword', 'explore', 'werewolf', 'cake', 'boom', 'tam', 'deal', 'checkpoint', 'clue', 'draw', 'taak', 'insider', 'niti', 'kwai', 'dig', 'snake', 'yadong', 'quiz', 'pics', 'pokdeng', 'poker'];
 const ids = Q.get('id') ? Q.get('id').split(',') : ALL;
 const Cast = () => <svg viewBox="0 0 400 260" style={{ width: '100%', background: '#cfc6e6', borderRadius: 12 }}><Extra who="farmer" x={50} y={240} size={74} /><Extra who="lady" x={125} y={240} size={74} /><Extra who="spy" x={200} y={240} size={74} /><Wolf x={240} y={130} size={160} pose="stand" /><g transform="translate(60 120) scale(1.4)"><Mouse /></g></svg>;
 const G = ({ c, children }) => <div style={{ display: 'grid', gridTemplateColumns: `repeat(${c},1fr)`, gap: 12, padding: 12 }}>{children}</div>;

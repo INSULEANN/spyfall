@@ -284,6 +284,7 @@ function sync() {
 }
 TRACKS.quiz = { ...TRACKS.clue, name: 'เวทีเกมโชว์' }; // ศึกควิซไวไฟ
 TRACKS.yadong = { ...TRACKS.deal, name: 'ซาลูนลุงบิล' }; // ไพ่เนียนซาลูน
+TRACKS.niti = { ...(TRACKS.spy || TRACKS.werewolf), name: 'แฟ้มคดียามดึก' }; // นิติว่าไงนักสืบว่างั้น
 TRACKS.taak = { ...TRACKS.deal, name: 'ลมพัดราวผ้า' }; // ตากผ้าเรียงใจ
 TRACKS.snake = { ...TRACKS.werewolf, name: 'คฤหาสน์ยามดึก' }; // อีนังงูพิษ ใช้ทำนองกลางคืนเดียวกับแวร์วูฟ
 export const setMusic = id => { want = TRACKS[id] ? id : 'hub'; sync(); };

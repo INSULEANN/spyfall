@@ -37,6 +37,7 @@ import { CheckpointGame, CheckpointLobby, makeCpRound, lapsFor, CP_MIN, CP_MAX, 
 import { ClueTurns, CallVote } from './spyturns.jsx';
 import { UcGame, UcLobby, makeUcRound, UC_MIN, UC_MAX, UC_SCORE } from './undercover.jsx';
 import { InsGame, InsLobby, makeInsRound, INS_MIN, INS_MAX, INS_SCORE } from './insider.jsx';
+import { NtGame, NtLobby, makeNtRound, ntMem, ntSet, isBad, NT_MIN, NT_MAX, NT_SCORE } from './niti.jsx';
 import { DrGame, DrLobby, makeDrRound, DR_MIN, DR_MAX, DR_SCORE } from './draw.jsx';
 import { clearPics } from './ai/comfy.js';
 import { KwGame, KwLobby, makeKwRound, KW_MIN, KW_MAX, KW_SCORE } from './kwai.jsx';
@@ -55,7 +56,7 @@ import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.46';
+const APP_VERSION = '2.47';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -161,6 +162,11 @@ const GAMES = {
     lead:'โจทย์คือ “ตัวละครยอดนิยม” คุณได้เลข 99…จะพูดว่าใครดี? คุยกันให้ใจตรงกัน แล้วเรียงผ้าทั้งราวให้ถูก ก่อนพลิกดูเลขพร้อมกัน',
     pills:['🤝 ชนะแพ้ด้วยกัน','🔢 เลขลับ 1–100','🧵 ผ้าคนละลาย'],
     how:[['รับเลขลับ เลือกโจทย์','ทุกคนได้ผ้าหน้าตาเหมือนกันคนละผืน ข้างในมีเลข 1–100 ไม่ซ้ำกัน เห็นเฉพาะของตัวเอง • คนเลือกโจทย์ (เวียนกันทุกรอบ) เลือก 1 จาก 2 โจทย์'],['คิดคำให้แรงเท่าเลข','1 = อ่อนสุด 100 = แรงสุด เช่น ตัวละครยอดนิยม เลข 99 อาจพูดว่า “ไอรอนแมน” • คุยกันได้เต็มที่ แต่ห้ามบอกเลข'],['แขวนแล้วเรียง','แขวนผ้าคว่ำเลขบนราว ผ้าของแต่ละคนจะเป็นคนละลาย ทุกคนลากย้ายผ้าของใครก็ได้ • พร้อมครบทุกคนแล้วพลิกเลขทีละผืน เรียงถูกหมดได้ +2']] },
+  niti: { id:'niti', type:'nt', name:'นิติว่าไงนักสืบว่างั้น', emoji:'🔬', packs:[], item:'คดี', unit:'คดี', roles:true, min:NT_MIN, max:NT_MAX, h1:['นิติว่าไง','นักสืบว่างั้น'], art:'🔬', float:'ศพหน้ายิ้ม…แปลว่าอะไร?',
+    blurb:'หมอนิติรู้ความจริงทั้งหมดแต่พูดไม่ได้ ใบ้ได้แค่บนผลตรวจ นักสืบต้องหาให้ครบว่าใครคือฆาตกร ใช้อาวุธอะไร และทิ้งหลักฐานชิ้นไหน',
+    lead:'ไพ่ทุกใบเปิดอยู่ตรงหน้า หนึ่งคู่ในนั้นคือความจริง นิติชี้ให้ได้แค่คำใบ้บนกระดาน ที่เหลือคือการเถียงกันของนักสืบ…ที่มีฆาตกรนั่งเถียงอยู่ด้วย',
+    pills:['🔬 นิติใบ้ พูดไม่ได้','🔪 ฆาตกรเนียน','🤝 มีผู้สมรู้เมื่อคนเยอะ'],
+    how:[['แจกบทบาทและไพ่','ทุกคนได้ไพ่ 8 ใบ เปิดให้เห็นทั้งวง 🔴 หลักฐาน 4 🔵 อาวุธ 4 • ฆาตกรแอบเลือกแดง 1 น้ำเงิน 1 จากไพ่ตัวเอง • 🔬 นิติรู้คำตอบทั้งหมดและทุกคนรู้ว่าใครเป็นนิติ • 👀 พยานรู้ว่าใครเป็นฆาตกรแต่ไม่รู้ไพ่ (6 คนขึ้นไป) • 🤝 ผู้สมรู้ร่วมคิดรู้ทั้งฆาตกรและไพ่ แต่ฆาตกรไม่รู้ว่าใครคือผู้สมรู้ (8 คนขึ้นไป 1 คน, 11 คนขึ้นไป 2 คน)'],['ผลตรวจ แล้วเถียงกัน','นิติเลือกผลตรวจแผ่นละ 1 ช่อง เช่น สถานที่ สภาพศพ ลักษณะการตาย ร่องรอย แล้วเปิดเพิ่มรอบละแผ่น • ทุกคนคุยกันได้และโกหกได้ ยกเว้นนิติที่ต้องเงียบ'],['ฟ้องให้ครบ 3 ข้อ','หมดเวลาแล้วทุกคนยกเว้นนิติส่งคำฟ้องปิดผนึก: ฆาตกร + หลักฐาน + อาวุธ • ฝั่งนักสืบถูกครบอย่างน้อย 1 คน = นักสืบ พยาน และนิติชนะ • ไม่มีใครถูกครบ = ฆาตกรกับผู้สมรู้ชนะ • 🎯 ถ้ามีพยาน ฆาตกรที่โดนจับได้ชี้ตัวพยาน 1 ครั้ง ชี้ถูก = พลิกชนะ']] },
   insider: { id:'insider', type:'ins', name:'Insider', emoji:'🤫', packs:[], item:'คำ', unit:'คำ', roles:true, min:INS_MIN, max:INS_MAX, h1:['Insider','คนรู้คำแฝงตัวอยู่'], art:'🤫', float:'มันกินได้ไหม?',
     blurb:'Master รู้คำและตอบได้แค่ ใช่/ไม่ใช่ ทุกคนช่วยกันถามจนทายคำถูก แต่มี Insider ที่แอบรู้คำแฝงตัวชักนำอยู่!',
     lead:'ช่วยกันถาม Master ให้ทายคำลับออก…แต่คนที่ถามเก่งเกินไป อาจรู้คำมาตั้งแต่แรก',
@@ -227,6 +233,7 @@ const COPY = {
   kwai:{stamp:'ห้ามตัน!',floatSub:'พิมพ์คำในหมวดให้ทันเวลา',joinH:'รวมแก๊งมาแข่งพิมพ์',howH:'กติกาคำไว'},
   draw:{stamp:'วาดเลย!',floatSub:'วาดโครง AI แต่ง เพื่อนทาย',joinH:'รวมแก๊งนักวาด',howH:'กติกา วาดตามสั่ง'},
   taak:{stamp:'ห้ามบอกเลข!',floatSub:'พูดเป็นคำ ให้เพื่อนเดาระดับ',joinH:'ชวนแก๊งมาตากผ้า',howH:'กติกาตากผ้าเรียงใจ'},
+  niti:{stamp:'ห้ามพูดใบ้!',floatSub:'ใบ้ได้แค่บนผลตรวจ',joinH:'เรียกทีมสืบสวนเข้าที่เกิดเหตุ',howH:'คู่มือไขคดี'},
   insider:{stamp:'อย่ารู้มากเกินไป!',floatSub:'ถามได้ ตอบแค่ ใช่ / ไม่ใช่',joinH:'รวมแก๊ง หาคนรู้มาก',howH:'กติกา Insider'},
   clue:{stamp:'ห้ามใบ้เกิน!',floatSub:'คำเดียว โยงให้ได้หลายใบ',joinH:'รวมแก๊ง แบ่งทีมแดง–ฟ้า',howH:'กติกาแก๊งใบ้คำ'},
   checkpoint:{stamp:'หยุดตรวจ!',floatSub:'หมูปิ้งล้วน ๆ ครับจ่า',joinH:'รวมแก๊งซิ่งผ่านด่าน',howH:'กติกาหน้าด่าน'},
@@ -369,7 +376,8 @@ function App() {
   const secondsLeft=room?.round?.endsAt ? Math.max(0,Math.ceil((room.round.endsAt-now)/1000)) : 0;
   const role=room?.round?.roles?.[myId];
   const scores=room?.scores||{};
-  const timeUp=room?.status==='playing'&&!!room.round?.endsAt&&now>=room.round.endsAt;
+  const timeUp=room?.status==='playing'&&!room.round?.kind&&!!room.round?.endsAt&&now>=room.round.endsAt;
+  // เฉพาะเกมแนว Spyfall (ไม่มี round.kind) เกมอื่นเช่น Insider เดินต่อเองด้วย tick ของตัวเอง
   // หมดเวลา → ทุกเครื่องพยายามเปลี่ยนเป็น voting แต่ transaction ทำให้เปลี่ยนได้ครั้งเดียว (ไม่ต้องพึ่ง host ออนไลน์)
   useEffect(()=>{if(!timeUp||!db||!roomCode)return;sfx(sound,'timeup');
     runTransaction(ref(db,`rooms/${roomCode}/status`),s=>s==='playing'?'voting':undefined).catch(()=>{})},[timeUp]);
@@ -449,6 +457,8 @@ function App() {
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='tk'){const rd=makeTkRound(ids,room.settings?.tk||{},(room.round?.number||0)+1,Date.now()+skew,room.tkMem);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
+    if(G.type==='nt'){const rd=makeNtRound(ids,room.settings?.nt||{},(room.round?.number||0)+1,Date.now()+skew,hist,room.ntMem);
+      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,ntMem:ntMem(rd),badHist:nextHist(ids.filter(id=>isBad(rd.roles[id]))),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='ins'){const rd=makeInsRound(ids,room.settings?.ins||{},(room.round?.number||0)+1,Date.now()+skew,hist,room.round?.kind==='ins'?room.round.master:null);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),badHist:nextHist([rd.insider]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='uc'){const rd=makeUcRound(ids,room.settings?.uc||{},(room.round?.number||0)+1,Date.now()+skew,hist);
@@ -787,6 +797,14 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🧺 แจกผ้า ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='tk'&&room.status!=='lobby'&&room.round?.kind==='tk'&&<TkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
+      {G.type==='nt'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=NT_MIN&&n<=NT_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>มีคดีใหม่เข้ามา!</h2>
+        <p className="hint">เล่นได้ {NT_MIN}–{NT_MAX} คน • เกมละประมาณ {Math.round(ntSet(room.settings?.nt).rounds*(ntSet(room.settings?.nt).talk+60)/60)+3} นาที • เปิดห้องเสียงไว้เถียงกัน (นิติห้ามพูด)</p>
+        {n>NT_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {NT_MAX} คน — ตอนนี้มี {n} คน</div>}
+        <NtLobby db={db} roomCode={roomCode} room={room} isHost={isHost} n={n}/>
+        <div className="score-rules"><b>🏅 คะแนน</b><span>ฝั่งนักสืบชนะ: นิติ พยาน นักสืบ คนละ +{NT_SCORE.team} (ฟ้องถูกครบเอง +{NT_SCORE.solve}) • ฆาตกรชนะ: +{NT_SCORE.killer} ผู้สมรู้ +{NT_SCORE.aid}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
+        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
+        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🔬 เปิดคดี ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
+      {G.type==='nt'&&room.status!=='lobby'&&room.round?.kind==='nt'&&<NtGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='ins'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=INS_MIN&&n<=INS_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>ใครรู้มากเกินไป?</h2>
         <p className="hint">เล่นได้ {INS_MIN}–{INS_MAX} คน • 👑 Master 1 • 🤫 Insider 1 • ที่เหลือ 🙂 Commons • เปิดห้องเสียงไว้ถามตอบกัน</p>
         {n>INS_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {INS_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -885,8 +903,8 @@ function App() {
       {G.type==='pk'&&room.status!=='lobby'&&room.round?.kind==='pk'&&<PkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {room.status==='lobby'&&<TimingSet gid={G.id} db={db} roomCode={roomCode} room={room} isHost={isHost}/>}
       </section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
-      {room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
-      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
+      {room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
+      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
     </main>}
     <footer><span>🎲 {BRAND} • เวอร์ชัน {APP_VERSION}</span><span>ทำมาให้แก๊งเพื่อนจับโป๊ะกัน 🐘</span></footer>
   </div>

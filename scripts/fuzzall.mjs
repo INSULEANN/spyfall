@@ -12,6 +12,8 @@ import * as ins from '../src/insider.jsx';
 import * as sn from '../src/snake.jsx';
 import * as pic from '../src/pics.jsx';
 import * as tk from '../src/taak.jsx';
+import * as nt from '../src/niti.jsx';
+import { RED, BLUE, MAIN, EXTRA, boardOf, HAS_SHAPE } from '../src/niti/cards.jsx';
 import * as yd from '../src/yadong.jsx';
 
 const fb = v => { // จำลองการเก็บใน Firebase
@@ -28,7 +30,29 @@ const UC_ACTS = ids => [(c, n) => (uc.ucNorm(c.round), uc.ucDoneSpeaking(c, rnd(
 const CLUE_ACTS = ids => [(c, n) => clue.clueApply(c, x => clue.giveClue(x, rnd(ids), 'ทดสอบ', 1 + ri(3), n)), (c, n) => clue.clueApply(c, x => clue.guessCard(x, rnd(ids), ri(25), n)), (c, n) => clue.clueApply(c, x => clue.endTurn(x, rnd(ids), n))];
 // ของจริงทุกเครื่องเรียก tick เมื่อถึงเวลา → ถึงเวลาแล้วต้องให้ tick มาก่อนการกดของบอท
 const TK_ACTS = ids => [(c, n) => (tk.tkFix(c.round), tk.tkPick(c, rnd(ids), ri(2), n)), (c, n) => (tk.tkFix(c.round), tk.tkMove(c, rnd(ids), rnd(ids), rnd(ids), rnd(ids), n)), (c, n) => (tk.tkFix(c.round), tk.tkReady(c, rnd(ids), true, n))].map(f => (c, n) => (tk.tkDue({ ...c, round: tk.tkFix(c.round) }, n) ? tk.tkTick(c, n) : f(c, n)));
+// นิติฯ: บอทสุ่มกด + คนออกกลางเกม + ตรวจกฎทุกก้าว (คำตอบเดียวจากไพ่ฆาตกร, ความลับ, ผลชนะ)
+function ntCheck(c) {
+  const r = c.round, A = Object.values(r.hands).flatMap(h => h.r), B = Object.values(r.hands).flatMap(h => h.b), fail = m => { throw new Error('นิติ: ' + m); };
+  if (new Set(A).size !== A.length || new Set(B).size !== B.length || A.length !== Object.keys(r.hands).length * 4 || B.length !== A.length) fail('ไพ่ซ้ำหรือไม่ครบ');
+  const n = k => Object.values(r.roles).filter(x => x === k).length; if (n('sci') !== 1 || n('killer') !== 1 || n('wit') > 1 || n('aid') > 2) fail('จำนวนบทบาทผิด');
+  if (r.phase !== 'pick' && (!r.ans || r.ans.who !== r.killer || !r.hands[r.killer].r.includes(r.ans.r) || !r.hands[r.killer].b.includes(r.ans.b))) fail('คำตอบไม่ใช่ไพ่ของฆาตกร');
+  for (const id of Object.keys(r.roles)) { const s = nt.ntSecret(r, id), k = r.roles[id]; if (r.phase === 'hunt') { if (s.wit || s.aid) fail('บอกตัวพยานตอนชี้ตัว'); continue; } if (s.ans && !['sci', 'killer', 'aid'].includes(k)) fail('ไพ่จริงรั่ว'); if (s.killer && k === 'inv') fail('ฆาตกรรั่ว'); if (k === 'killer' && JSON.stringify(Object.keys(s)) !== '["role","ans","killer"]') fail('ฆาตกรรู้เกิน'); }
+  if (c.status !== 'result') return; const team = Object.keys(r.roles).filter(id => ['inv', 'wit'].includes(r.roles[id]));
+  const right = team.filter(id => { const v = r.votes?.[id]; return v && v.t === r.killer && v.r === r.ans.r && v.b === r.ans.b; }).length; const w = c.result.winner; NT_WIN[w] = (NT_WIN[w] || 0) + 1;
+  const H = c.result.hunt; if (H) NT_WIN[H.hit ? 'พลิก' : 'ชี้พลาด'] = (NT_WIN[H.hit ? 'พลิก' : 'ชี้พลาด'] || 0) + 1; if (H && (right < c.result.need || !!H.hit !== (r.roles[H.t] === 'wit'))) fail('ชี้ตัวพยานผิดกฎ');
+  if (w !== 'void' && (w === 'team') !== (right >= c.result.need && !H?.hit)) fail('ผลชนะผิด');
+  Object.entries(c.result.points).forEach(([id, p]) => { const k = r.roles[id], good = ['sci', 'inv', 'wit'].includes(k), bad = ['killer', 'aid'].includes(k); if ((p > 0) !== ((w === 'team' && good) || (w === 'killer' && bad))) fail('แต้มผิดฝั่ง'); });
+}
+const NT_WIN = {};
+const NT_ACTS = ids => { const live = c => ids.filter(id => c.players[id]); const h = (c, id) => c.round.hands[id];
+  const F = [(c, n) => { const k = c.round.killer; return nt.ntPick(c, rnd(ids), rnd(h(c, k).r), rnd(h(c, k).b), n); }, c => nt.ntMark(c, rnd(ids), ri(c.round.boards.length), ri(7)), c => nt.ntMark(c, c.round.sci, ri(c.round.boards.length), ri(6)), (c, n) => nt.ntSend(c, c.round.sci, n), (c, n) => nt.ntReady(c, rnd(live(c)), Math.random() < .8, n),
+    (c, n) => { const t = rnd(ids); return nt.ntVote(c, rnd(ids), t, rnd(h(c, t).r), rnd(h(c, t).b), n); }, (c, n) => { const a = c.round.ans; return a && nt.ntVote(c, rnd(ids), a.who, a.r, Math.random() < .3 ? a.b : rnd(h(c, a.who).b), n); },
+    (c, n) => nt.ntHunt(c, rnd(ids), rnd(ids), n), (c, n) => nt.ntHunt(c, c.round.killer, rnd(ids), n),
+    c => { if (Math.random() > .06 || live(c).length < 2) return; delete c.players[rnd(live(c))]; return c; }, c => { if (Math.random() > .1) return; const p = c.players[rnd(live(c))]; p.online = !p.online; return c; }];
+  return F.map(f => (c, n) => { nt.ntFix(c.round); const o = nt.ntDue(c, n - 60000) ? nt.ntTick(c, n) : f(c, n); if (o) ntCheck(o); return o; }); };
+{ const all = [...RED, ...BLUE], names = all.map(x => x.n); if (new Set(names).size !== names.length || RED.length < 96 || BLUE.length < 72 || all.some(x => !x.c || !HAS_SHAPE(x.s))) throw new Error('คลังไพ่นิติฯ ซ้ำ/ไม่ครบ/ไม่มีภาพ: ' + names.filter((x, i) => names.indexOf(x) !== i) + all.filter(x => !HAS_SHAPE(x.s)).map(x => x.n)); if ([...Array(MAIN.length * 3).keys(), ...EXTRA.map((_, i) => 100 + i)].some(b => new Set(boardOf(b).o).size !== 6)) throw new Error('กระดานนิติฯ ไม่ครบ 6 ช่อง'); console.log(`คลังนิติฯ: แดง ${RED.length} น้ำเงิน ${BLUE.length} กระดาน ${MAIN.length * 3 + EXTRA.length}`); }
 const G = [
+  ['นิติ', nt.makeNtRound, nt.ntTick, nt.ntForce, 4, 12, NT_ACTS],
   ['ขุดสมบัติ', dig.makeDigRound, dig.digTick, (c, n) => dig.digBot(c, dig.current(c.round), n), 3, 10],
   ['สี่สีป่วน', tam.makeTamRound, tam.tamTick, tam.forceMove, 2, 10],
   ['กล่องแมวโมโห', boom.makeBoomRound, boom.boomTick, boom.forceDraw, 2, 10],
@@ -75,4 +99,5 @@ for (const [name, make, tick, force, mn, mx, acts] of GAMES) {
   console.log(`${flag ? '❌' : '✅'} ${name}: จบ ${stats.ok}/300 ค้าง ${stats.stuck} พัง ${stats.crash} ไม่จบใน 4000 ก้าว ${stats.noend}`);
   for (const [k, c] of errs) console.log('    ', c + '×', k);
 }
+if (Object.keys(NT_WIN).length) console.log('ผลนิติฯ', NT_WIN);
 console.log(bad ? `\nมีปัญหา ${bad} เกม` : '\nผ่านทุกเกม');

@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { onSfx } from './sfx.js';
 
 // อนุภาคประจำเกม: ตัวอักษร/รูปทรงที่ปลิวตอนกดและตอนชนะ
-const GLYPHS = { pokdeng: '♠♥♦♣', poker: '♠♥♦♣', yadong: '♠♥♦♣', quiz: '?!', headword: '?!', kwai: '⚡', spyfall: '✦', explore: '✦', werewolf: '✦', snake: '✦' };
+const GLYPHS = { pokdeng: '♠♥♦♣', poker: '♠♥♦♣', yadong: '♠♥♦♣', quiz: '?!', niti: '?!', headword: '?!', kwai: '⚡', spyfall: '✦', explore: '✦', werewolf: '✦', snake: '✦' };
 const MAX = 260;
 const still = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R = (a, b) => a + Math.random() * (b - a);

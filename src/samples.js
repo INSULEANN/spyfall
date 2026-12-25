@@ -19,6 +19,7 @@ export const MAP = {
   },
   spyfall: { click: '', select: '', vote: '', confirm: '', timeup: '' },
   spy: SPY, insider: SPY,
+  niti: { ...SPY, start: '+siren*.6;shutter@.8;shutter@1.1', join: 'shutter', select: 'card', flip: 'flip', vote: 'gavel;stamp@.25*1.4', reveal: '+type;type@.14;stamp@.4*1.6', win: '+siren*.4;applause@.4' },
   headword: { click: 'pop*.7', select: 'pop', vote: 'pop', confirm: 'pop;pop@.1', join: 'pop', start: '+pop;pop@.1;pop@.2', wrong: 'buzzer' },
   explore: { confirm: 'stamp*2', start: '+steps@.8', sabotage: 'explosion;pickaxe@.2' },
   werewolf: WOLF, snake: { ...WOLF, start: 'thunder;snake@.6', join: 'door', wrong: 'snake;bodyfall@.3' },

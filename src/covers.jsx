@@ -4,6 +4,7 @@ import React from 'react';
 import { Char, HAIRS, HATS, FITS, ACCS, EYES, MOUTHS, HOLDS } from './char.jsx';
 import { castLook, Wolf, Mouse } from './beasts.jsx';
 import * as K from './scenery.jsx';
+import { Chalk, Tent as Mark, Tape, Shade } from './niti/scene.jsx';
 const { OL, N, Ink, At, Sh, Li, Ln, Haze, Drop, Glow, Beam, Tree, Pine, Palm, DeadTree, Bush, Grass, Rock, Hill, Moon, Sun, Cloud, Stars, Spk, House, Chedi, Tower, Lamp, Fence, Boat, Bunting, Table, Win, Clock, Pendant, CakeS, Fridge, Cabinet, Magnify, Say, Curtain, Valance, Bulbs, Podium, Frame, Scape, Candle, Box, Shelf, Bottle, Barrel, Cactus, Case, BillP, CoinP, Stack, Card, TamCard, Felt, Tomb, Chest, ShovelP, LanternP, Ruin, Tent, Fire, Cone, Barrier, Booth, Bike, Easel, BrushP, Palette, Bolt, Watch, Phone, Folder, Mug, Note, Photo, Pin, Cork, SnakeP, CatHead, Cloth, Basket, Bulb, Bomb, CrownP, Star5 } = K;
 
 const S = ({ id, label, w = 2.4, sky, children }) => <svg className="scene" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label} data-scene={id}>
@@ -187,6 +188,16 @@ const COVERS = {
     <ellipse cx="200" cy="216" rx="118" ry="30" fill="#6b3a30" /><ellipse cx="200" cy="208" rx="118" ry="28" fill="#b8784a" /><Li d="M96 200Q120 184 176 181Q130 190 108 206Z" />
     <At x={200} y={208} s={.92}><g><path d="M-30 -8H30V26H-30Z" fill="#fff0d0" transform="translate(0 -12)" /><path d="M-20 -34H20V-6H-20Z" fill="#fffdf6" /><text textAnchor="middle" y="-15" fontSize="15" fontWeight="900" fill="#e0364e" stroke="none" fontFamily="Kanit,sans-serif">???</text><path d="M-30 -20L0 0L30 -20V14H-30Z" fill="#ffe2a8" /><path d="M-30 14L-6 -4M30 14L6 -4" fill="none" /><circle cy="2" r="7" fill="#e0364e" /></g></At>
     <Say x={74} y={86} w={92} h={26} t="มันกินได้ไหม?" fs={12.5} tail={1} /><Say x={252} y={72} w={40} h={24} t="ใช่!" fs={13} tail={-3} c="#8fe8b8" /><Say x={334} y={88} w={42} h={24} t="จุ๊ ๆ" fs={13} c="#d9c6ff" />
+  </S>,
+  niti: () => <S id="niti" label="หมอนิติถือกระดานผลตรวจ นักสืบส่องแว่นขยาย เงาฆาตกรแอบอยู่หลังม่าน" sky={['#2c2060', '#5a3f98', '#9a6fc4']}>
+    <g fill="#fff" opacity=".05" stroke="none">{N(6, i => <path key={i} d={`M${i * 70} 0h35V180h-35z`} />)}</g><At x={200} y={76}><Win w={104} h={90} sky="#2b2f72" curt="#b8508a"><At x={18} y={-12} s={.5}><Moon r={24} /></At></Win></At>
+    <Curtain w={66} h={186} c="#8a3f7c" /><g transform="translate(400 0) scale(-1 1)"><Curtain w={66} h={186} c="#8a3f7c" /></g><At x={200} y={0}><Pendant l={4} c="#ffcf5a" beam={150} o={.22} /></At>
+    <path d="M-6 178H406V270H-6Z" fill="#7a4f7c" /><Ln d="M-6 202H406M60 178v24M300 178v24" c="#563458" /><ellipse cx="204" cy="210" rx="92" ry="16" fill="#e2ccff" opacity=".25" stroke="none" /><At x={204} y={208}><Chalk s={.95} /></At>
+    <At x={52} y={182} s={.86}><Shade /></At><path d="M0 0H30Q36 96 20 184H0Z" fill="#8a3f7c" />
+    <Guy c={0} hair="มวยข้าง" hc={1} fit="เสื้อกาวน์หมอ" acc="แว่นกลม" mouth="เฉย ๆ" x={118} y={206} s={88} mood="idle" on={{ hand: <Ink w={2}><g transform="translate(15 -16) rotate(8)"><path d="M-19 -26H19V24H-19Z" fill="#b8784a" /><path d="M-15 -20H15V20H-15Z" fill="#fffdf6" /><path d="M-7 -30H7V-22H-7Z" fill="#c5cbe0" /><path d="M-10 -11H-3V-5H-10ZM-10 0H-3V6H-10Z" fill="#fff" strokeWidth="1.5" /><path d="M-10 0H-3V6H-10Z" fill="#a06be8" strokeWidth="1.5" /><path d="M1 -8H11M1 3H11M-9 13H9" fill="none" strokeWidth="1.8" /></g></Ink> }} />
+    <Guy c={3} hair="แสกข้าง" hc={1} hat="หมวกเฟดอร่า" fit="เสื้อโค้ตนักสืบ" eyes="ขึงขัง" x={296} y={208} s={90} f mood="think" on={{ hand: <g transform="scale(.8) translate(0 -14)"><Magnify /></g> }} />
+    <At x={246} y={222}><Mark n="1" c="#ff7f8a" /></At><At x={160} y={224}><Mark n="2" c="#6fb7ff" /></At><Say x={300} y={62} w={78} h={26} t="ว่าไงหมอ?" fs={13} tail={-1} /><Say x={122} y={64} w={38} h={24} t="…" fs={18} />
+    <Tape x1={336} y1={226} x2={410} y2={188} n={1} h={17} /><Tape x1={-10} y1={194} x2={74} y2={232} n={1} h={17} />
   </S>,
   kwai: () => <S id="kwai" label="สองคนตะโกนคำตอบแข่งกับนาฬิกา" sky={['#5a2fa8', '#a03fb8', '#ff6fa0']}>
     <path d="M250 -10L150 116H206L120 270H-6V-10Z" fill="#ffb03a" opacity=".9" strokeWidth="3" /><path d="M250 -10L150 116H206L120 270H160L262 98H204L296 -10Z" fill="#ffe27a" />

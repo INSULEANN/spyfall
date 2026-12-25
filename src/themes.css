@@ -128,6 +128,17 @@
 }
 [data-theme="insider"] .hero h1 em{color:#f2c14e;text-shadow:0 0 22px #2fd6a066}
 
+/* 🔬 นิติว่าไงนักสืบว่างั้น — ห้องเกิดเหตุตอนดึก ไฟ UV ม่วง เทปกั้นเหลือง */
+[data-theme="niti"]{
+  --display:'Mitr',sans-serif;--display-weight:600;--radius:16px;
+  --bg:#110b22;--panel:#20173a;--inset:#180f2d;--chip:#34265c;--glow:#4a2c86;
+  --text:#f8f3ff;--soft:#ddd0f3;--muted:#ab9ccb;--dim:#75669a;
+  --accent:#cda6ff;--accent-hi:#e0c8ff;--accent-2:#ffcf3f;--on-accent:#241040;
+  --hero-1:#1a1036;--hero-2:#3a2270;--hero-3:#6a3468;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23cda6ff' stroke-opacity='.06' stroke-width='2'%3E%3Ccircle cx='26' cy='26' r='10'/%3E%3Cpath d='M34 34L44 44'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="niti"] .hero h1 em{color:#ffcf3f;text-shadow:0 0 22px #a06be866}
+
 /* 🖼️ ภาพนี้มีพิรุธ — หอศิลป์ยามค่ำ ผนังแดงเลือดนก กรอบทอง ไฟส่องภาพ */
 [data-theme="pics"]{
   --display:'Trirong',serif;--display-weight:800;--radius:16px;

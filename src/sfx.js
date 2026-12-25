@@ -26,7 +26,7 @@ function out(c) {
   return sfxBus;
 }
 // [ความยาวก้อง (วิ), ความดังก้อง, ความทึบ 0-1]
-const ROOMS = { hub: [0.7, 0.16, 0.5], spyfall: [1.6, 0.26, 0.45], spy: [1.1, 0.24, 0.6], insider: [1.1, 0.24, 0.6], explore: [1.8, 0.26, 0.55], werewolf: [2.4, 0.34, 0.6], snake: [2.0, 0.32, 0.6], cake: [0.8, 0.2, 0.5], dig: [2.4, 0.36, 0.7], checkpoint: [1.2, 0.2, 0.4], yadong: [0.9, 0.22, 0.65], pokdeng: [0.8, 0.16, 0.6], poker: [0.9, 0.18, 0.65], quiz: [1.4, 0.24, 0.35], clue: [1.3, 0.22, 0.4], headword: [0.9, 0.18, 0.4], taak: [1.0, 0.12, 0.3] };
+const ROOMS = { hub: [0.7, 0.16, 0.5], spyfall: [1.6, 0.26, 0.45], spy: [1.1, 0.24, 0.6], insider: [1.1, 0.24, 0.6], niti: [1.5, 0.26, 0.5], explore: [1.8, 0.26, 0.55], werewolf: [2.4, 0.34, 0.6], snake: [2.0, 0.32, 0.6], cake: [0.8, 0.2, 0.5], dig: [2.4, 0.36, 0.7], checkpoint: [1.2, 0.2, 0.4], yadong: [0.9, 0.22, 0.65], pokdeng: [0.8, 0.16, 0.6], poker: [0.9, 0.18, 0.65], quiz: [1.4, 0.24, 0.35], clue: [1.3, 0.22, 0.4], headword: [0.9, 0.18, 0.4], taak: [1.0, 0.12, 0.3] };
 function impulse(c, sec, damp) {
   const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; const a = 1 - damp * (0.4 + 0.55 * k); y += a * ((Math.random() * 2 - 1) - y); d[i] = y * Math.pow(1 - k, 2.8); } }
@@ -350,6 +350,7 @@ THEMES.draw = {
   confirm: () => { noise(0.3, { gain: 0.08, freq: 900, to: 4500, type: 'bandpass', q: 1 }); bell(1568, 0.7, { at: 0.2, gain: 0.045 }); },
 };
 THEMES.insider = { ...THEMES.spy, yourTurn: () => { pluck(196, 0); pluck(233, 0.13); bell(1175, 0.8, { at: 0.26, gain: 0.045 }); } };
+THEMES.niti = { ...THEMES.spy, yourTurn: () => { bell(988, 0.8, { gain: 0.045 }); bell(1175, 0.9, { at: 0.14, gain: 0.045 }); pluck(147, 0.05); }, reveal: () => { pluck(147, 0); pluck(175, 0.16); bell(1397, 1, { at: 0.34, gain: 0.04 }); } }; // นิติว่าไงฯ
 THEMES.kwai = {
   start: () => { zap(0); zap(0.16); zap(0.32); arp([784, 988, 1319, 1568], 0.06, { type: 'square', gain: 0.025, at: 0.48 }); },
   join: () => zap(0), click: () => tone(1500, 0.03, { type: 'square', gain: 0.022 }), select: () => tone(1700, 0.04, { type: 'square', gain: 0.024 }),
