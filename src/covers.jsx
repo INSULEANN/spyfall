@@ -20,6 +20,7 @@ export function Guy({ x, y, s = 60, f, mood = 'idle', on, who, ...o }) {
 }
 const Torch = <Ink w={2}><path d="M0 9V-20" strokeWidth="7" /><path d="M0 9V-20" stroke="#a0673a" strokeWidth="3.4" /><path d="M0 -44C11 -33 9 -21 0 -19C-9 -21 -11 -33 0 -44Z" fill="#ff9a3c" /><path d="M0 -34C5 -29 5 -22 0 -21C-5 -22 -5 -29 0 -34Z" fill="#ffe27a" stroke="none" /></Ink>;
 
+const PATCH = ['#ff9cb6', '#ff6a4a', '#ffa53a', '#ffe04a', '#a6ec4a', '#3fd58a', '#38d6d0', '#4aa8ff', '#5a6cf5', '#9a5cf0', '#e05ce8', '#ff5ca0'];
 const COVERS = {
   werewolf: () => <S id="werewolf" label="หมาป่าหอนใต้พระจันทร์ ชาวบ้านถือคบเพลิงตัวสั่น" sky={['#1c2358', '#3b4590', '#6a68b4']}>
     <Stars p={[[24, 22], [70, 50], [118, 18], [168, 44], [206, 16], [372, 30], [388, 84], [40, 88], [148, 82]]} />
@@ -178,6 +179,20 @@ const COVERS = {
     <Guy who="farmer" x={110} y={222} s={74} mood="talk" /><Guy who="lady" x={292} y={222} s={72} mood="happy" />
     <At x={202} y={222} s={1.1}><Basket /></At>
     {[[50, 212], [350, 214], [238, 200]].map(([x, y], i) => <At key={i} x={x} y={y}><Grass c="#a5d982" /></At>)}
+  </S>,
+  sirai: () => <S id="sirai" label="กระดานสีแผ่นใหญ่ ตัวละครแย่งกันยืนบนช่องสี คนใบ้ชูการ์ด 4 สี" sky={['#2c1f5e', '#5a3f98', '#b0588f']}>
+    <Bunting x1={-10} x2={410} y={6} n={11} sag={9} />
+    <path d="M-6 196H406V270H-6Z" fill="#8a5a78" /><Ln d="M-6 214H406M-6 240H406M70 196v18M210 196v18M340 196v18M140 214v26M280 214v26" c="#643c5c" />
+    <path d="M60 200L74 40M286 200L272 40" strokeWidth="8" /><path d="M60 200L74 40M286 200L272 40" strokeWidth="4" stroke="#b0703c" />
+    <path d="M36 34H310V180H36Z" fill="#17122b" /><g strokeWidth="1.2">{N(60, i => { const x = i % 10, y = Math.floor(i / 10); return <path key={i} d={`M${43 + x * 26} ${40 + y * 22.5}h24v20.5h-24z`} fill={PATCH[x]} />; })}</g>
+    <g stroke="none">{N(60, i => { const y = Math.floor(i / 10); return y === 2 ? null : <path key={i} d={`M${43 + i % 10 * 26} ${40 + y * 22.5}h24v20.5h-24z`} fill={y < 2 ? '#fff' : '#120c26'} opacity={y < 2 ? (2 - y) * .3 : (y - 2) * .19} />; })}</g>
+    <path d="M28 180H318V190H28Z" fill="#b0703c" /><Li d="M32 182H280V184.5H32Z" />
+    <path d="M119 60h28v26h-28z" fill="none" stroke="#fff" strokeWidth="3" />
+    <Guy c={8} hair="กะลาครอบ" hc={0} x={133} y={84} s={29} mood="happy" /><Guy c={2} hair="ดังโงะ" hc={4} x={185} y={107} s={29} mood="shock" /><Guy c={6} hair="แสกกลาง" hc={1} x={237} y={152} s={29} mood="idle" />
+    <Guy c={4} hair="ยาวประบ่า" hc={1} hat="เบเร่ต์" fit="ผ้ากันเปื้อน" mouth="ยิ้มกว้าง" x={346} y={226} s={86} mood="talk" on={{ handL: <Ink w={2}><At x={-20} y={-18} r={-12}><path d="M-21 -30H21V30H-21Z" fill="#fff8e6" />{[['#ffe04a', -17, -26], ['#ff5ca0', 1, -26], ['#38d6d0', -17, 1], ['#9a5cf0', 1, 1]].map(([c, x, y]) => <path key={c} d={`M${x} ${y}h16v25h-16z`} fill={c} strokeWidth="1.4" />)}</At></Ink> }} />
+    <Guy c={11} hair="หัวโล้น" x={76} y={230} s={58} mood="shock" />
+    <Say x={318} y={78} w={108} h={27} t="เหลืองบับเบิ้ลบี!" fs={12.5} tail={2} /><Say x={88} y={136} w={58} h={24} t="สีไรวะ?" fs={12.5} tail={-2} />
+    <At x={216} y={230} s={.95}><Palette /></At>
   </S>,
   insider: () => <S id="insider" label="มาสเตอร์สวมมงกุฎตอบคำถาม มีคนวงในแอบจุ๊ปาก" sky={['#1f5a52', '#2f7a68', '#4f9a7c']}>
     <Curtain w={70} h={214} c="#2f8a6c" /><g transform="translate(400 0) scale(-1 1)"><Curtain w={70} h={214} c="#2f8a6c" /></g>

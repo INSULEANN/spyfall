@@ -81,7 +81,7 @@ export function Juice({ on, theme, name, emoji, start }) {
       if (document.hidden) return;
       const cs = getComputedStyle(document.documentElement); const a = cs.getPropertyValue('--accent').trim() || '#ffc965', b = cs.getPropertyValue('--accent-2').trim() || a;
       const pal = [a, b, '#fff']; const gl = GLYPHS[th.current] || ''; const W = innerWidth, H = innerHeight; const near = performance.now() - ptr.t < 500;
-      if (n === 'click' || n === 'select' || n === 'vote' || n === 'card' || n === 'draw') { if (near) { E.ring(ptr.x, ptr.y, a, n === 'click' ? 26 : 38, 0.38); if (n !== 'click') E.burst(ptr.x, ptr.y, 7, pal, { sp: 170, life: 0.5, size: 2.6, grav: 260 }); } }
+      if (n === 'click' || n === 'select' || n === 'vote' || n === 'place' || n === 'card' || n === 'draw') { if (near) { E.ring(ptr.x, ptr.y, a, n === 'click' ? 26 : 38, 0.38); if (n !== 'click') E.burst(ptr.x, ptr.y, 7, pal, { sp: 170, life: 0.5, size: 2.6, grav: 260 }); } }
       else if (n === 'confirm') { if (near) { E.ring(ptr.x, ptr.y, a, 90, 0.55); E.burst(ptr.x, ptr.y, 20, pal, { sp: 340, life: 0.75, size: 3.4, glyph: gl }); } }
       else if (n === 'yourTurn' || n === 'turn') {
         glow('turn');

@@ -1,0 +1,54 @@
+/* อนิเมชันเกมปิดดีล: เต๋า 3 มิติ + ใครทำอะไร (ลอยกลางกระดาน กดทะลุได้) */
+.dx{position:fixed;left:50%;top:44%;z-index:70;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:14px;pointer-events:none;color:#fff;font-family:'Kanit',sans-serif;animation:dxLife 1.9s ease both}
+.dx.big{animation-duration:2.5s}
+.dx.big::before{content:"";position:absolute;inset:-46px -70px;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#070b20e6 45%,#070b2000)}
+.dx.over{inset:0;left:0;top:0;transform:none;z-index:10001;align-content:center;background:#070b20f5}
+@keyframes dxLife{0%{opacity:0}6%,88%{opacity:1}100%{opacity:0}}
+.dx-say{display:inline-flex;align-items:center;gap:8px;padding:6px 18px 6px 8px;border-radius:40px;border:3px solid #2a2340;background:#fffaf0;color:#2a2340;font-size:19px;line-height:1.25;white-space:nowrap;box-shadow:0 5px 0 #0006;animation:dxPop .4s cubic-bezier(.2,1.7,.4,1) both}
+.dx-say b{font-weight:800}.dx-say em{display:inline-block;font-style:normal;min-width:1.5em;padding:0 7px;border-radius:10px;background:#f5c451;text-align:center;font-size:1.2em}
+.dx-say.late{animation-delay:1.35s}.dx-say.bad{padding:6px 18px;background:#d9434b;color:#fff}
+@keyframes dxPop{from{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.1)}to{opacity:1;transform:none}}
+/* เต๋า */
+.dx-throw{--s:92px;width:var(--s);height:var(--s);margin:18px;filter:drop-shadow(0 16px 12px #0009);animation:dxThrow 1.35s linear both}
+@keyframes dxThrow{0%{transform:translate(190px,-150px) scale(.7);animation-timing-function:ease-in}28%{transform:translate(105px,34px);animation-timing-function:ease-out}44%{transform:translate(55px,-62px);animation-timing-function:ease-in}60%{transform:translate(18px,16px);animation-timing-function:ease-out}72%{transform:translate(4px,-20px);animation-timing-function:ease-in}84%,100%{transform:none}}
+.dx-tilt{width:100%;height:100%;transform-style:preserve-3d;transform:perspective(700px) rotateX(-20deg) rotateY(-24deg)}
+.dx-tilt,.dx-cube{transform-style:preserve-3d}
+.dx-cube{position:relative;width:100%;height:100%;transform:rotateX(var(--rx)) rotateY(var(--ry));animation:dxSpin 1.35s cubic-bezier(.2,.55,.35,1) both}
+@keyframes dxSpin{from{transform:rotateX(calc(var(--rx) - 900deg)) rotateY(calc(var(--ry) - 720deg))}}
+.dx-face{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dx-face.f1{transform:translateZ(calc(var(--s)/2 - 1px))}.dx-face.f6{transform:rotateY(180deg) translateZ(calc(var(--s)/2 - 1px))}
+.dx-face.f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2 - 1px))}.dx-face.f4{transform:rotateY(-90deg) translateZ(calc(var(--s)/2 - 1px))}
+.dx-face.f2{transform:rotateX(90deg) translateZ(calc(var(--s)/2 - 1px))}.dx-face.f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2 - 1px))}
+/* จั่วการ์ด: ไพ่บินออกจากกองทีละใบ (ของเราเองพลิกให้เห็น) */
+.dx i{display:block;font-style:normal}
+.dx-deck{position:relative;width:62px;height:92px;animation:dxPop .3s ease both}.dx-deck i{position:absolute;inset:0}.dx-deck i:nth-child(2){transform:translate(3px,-4px)}.dx-deck i:nth-child(3){transform:translate(6px,-8px)}
+.dx-deck svg,.dx-cards .bk svg{display:block;width:100%;height:100%}
+.dx-cards{display:flex;gap:10px;perspective:900px}
+.dx-cards span{position:relative;width:62px;height:90px;transform-style:preserve-3d;animation:dxFly .55s cubic-bezier(.3,1.25,.5,1) both;animation-delay:calc(.2s + var(--i)*.24s)}
+.dx-cards.wait span{animation-delay:.9s}
+@keyframes dxFly{from{opacity:0;transform:translate(calc(var(--m)*-72px),-110px) rotate(-24deg) scale(.8)}25%{opacity:1}to{opacity:1;transform:rotate(calc(var(--m)*5deg))}}
+.dx-cards i{position:absolute;inset:0}
+.dx-cards.mine span{width:112px;height:168px;animation-name:dxFlyMe}
+@keyframes dxFlyMe{from{opacity:0;transform:translate(calc(var(--m)*-118px),-140px) rotate(-24deg) scale(.5)}25%{opacity:1}to{opacity:1;transform:none}}
+.dx-cards.mine .bk,.dx-cards.mine .fr{backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:dxBk .4s ease both;animation-delay:calc(.62s + var(--i)*.24s)}
+.dx-cards.mine .fr{animation-name:dxFr}.dx-cards.mine.wait .bk,.dx-cards.mine.wait .fr{animation-delay:1.35s}
+@keyframes dxBk{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}@keyframes dxFr{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+.dx .fr.dc-hand{display:block;margin:0;padding:0}.dx .fr .dc.dcard{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;aspect-ratio:auto;animation:none;overflow:hidden}.dx .fr .dc .dc-art{flex:1 1 0;min-height:0;height:auto;aspect-ratio:auto;width:100%}.dx .fr .dc small{display:none}.dx .fr .dc.dcard b{flex:none;font-size:13px;line-height:1.25;margin:7px 4px;text-align:center}
+/* ดีลล่ม: กระเป๋าฉีกเป็นสองซีก */
+.dx-case{width:150px;overflow:visible;animation:dxShake .5s ease both}.dx-half{transform-box:fill-box;transform-origin:50% 100%;animation:dxL .7s .5s cubic-bezier(.3,1.3,.5,1) both}.dx-half.r{animation-name:dxR}
+@keyframes dxShake{20%,60%{transform:translateX(-7px) rotate(-3deg)}40%,80%{transform:translateX(7px) rotate(3deg)}}
+@keyframes dxL{to{transform:translate(-20px,5px) rotate(-16deg)}}@keyframes dxR{to{transform:translate(20px,5px) rotate(16deg)}}
+.dx-paper rect{transform-box:fill-box;transform-origin:center;animation:dxPa 1.1s .5s ease-out both}.dx-paper rect:nth-child(1){--x:-46px;--r:-150deg}.dx-paper rect:nth-child(2){--x:46px;--r:170deg}.dx-paper rect:nth-child(3){--x:4px;--r:80deg}
+@keyframes dxPa{0%{opacity:0}10%{opacity:1}55%{transform:translate(calc(var(--x)*.7),-52px) rotate(calc(var(--r)*.6))}100%{opacity:0;transform:translate(var(--x),20px) rotate(var(--r))}}
+/* คำพูดระหว่างเจรจา */
+.dx-talk{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 12px;border-radius:22px;border:3px solid #2a2340;background:#fffaf0;color:#2a2340;box-shadow:0 6px 0 #0006,0 0 0 4px #f5c451;animation:dxPop .4s cubic-bezier(.2,1.7,.4,1) both}
+.dx-talk.good{box-shadow:0 6px 0 #0006,0 0 0 4px #3fbf7f}.dx-talk.bad{box-shadow:0 6px 0 #0006,0 0 0 4px #d9434b}
+.dx-talk div{display:grid;white-space:nowrap}.dx-talk small{font-size:14px;font-weight:600}.dx-talk div>b{font-size:23px;font-weight:900;line-height:1.2}
+.dx-ico{display:grid;place-items:center;font-size:36px;line-height:1;animation:dxIco .7s .25s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes dxIco{from{opacity:0;transform:scale(2.6) rotate(-25deg)}to{opacity:1;transform:none}}
+.k-no .avatar,.k-no .av{animation:dxNo .5s .2s ease both}.k-yes .av{animation:dxYes .6s .2s ease both}
+@keyframes dxNo{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}@keyframes dxYes{40%{transform:translateY(-9px)}70%{transform:translateY(0)}85%{transform:translateY(-4px)}}
+/* ปรับส่วนแบ่ง: ตัวเลขเด้ง */
+.ng-amt>b{animation:dxAmt .35s ease}@keyframes dxAmt{35%{transform:scale(1.45);color:#ffd76a}}
+@media(max-width:520px){.dx-say{font-size:16px}.dx-throw{--s:78px}.dx-cards.mine span{width:98px;height:148px}.dx-talk div>b{font-size:19px}}
+@media(prefers-reduced-motion:reduce){.dx-throw,.dx-cube,.dx-cards span,.dx-cards i,.dx-deck,.dx-say,.dx-talk,.dx-talk *,.dx-case,.dx-half,.ng-amt>b{animation:none!important}.dx-paper{display:none}.dx-cards.mine .bk{display:none}.dx-half.l{transform:translate(-20px,5px) rotate(-16deg)}.dx-half.r{transform:translate(20px,5px) rotate(16deg)}}

@@ -1,0 +1,112 @@
+/* ---------- 🎨 สีไรวะ ---------- */
+.hu-game{user-select:none;position:relative}
+.hu-top{display:flex;align-items:center;gap:16px;margin:0 0 8px;padding:8px 14px;border-radius:18px;background:var(--inset);border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);min-height:86px}
+.hu-top.me{border:2px solid var(--accent);background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 20%,var(--inset)),var(--inset))}
+.hu-g{display:flex;align-items:center;gap:10px;flex:none;max-width:210px}.hu-g div{display:grid;min-width:0}.hu-g small{color:var(--muted)}.hu-g b{font-family:var(--display);font-size:19px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hu-mid{flex:1;min-width:0;display:grid;gap:5px}.hu-mid h2{margin:0;font-size:clamp(19px,1.9vw,26px);line-height:1.3;color:var(--accent-hi)}
+.hu-clues{display:flex;flex-wrap:wrap;gap:8px}
+.hu-clue{display:flex;align-items:baseline;gap:8px;padding:3px 14px;border-radius:12px;background:var(--chip);color:var(--dim)}.hu-clue small{color:var(--muted);flex:none}.hu-clue b{font-size:17px;line-height:1.5;overflow-wrap:anywhere}
+.hu-clue.on{background:#fff8e6;color:#231a3a;animation:huIn .45s cubic-bezier(.3,1.5,.5,1)}.hu-clue.on small{color:#6b5f86}.hu-clue.on b{font-family:var(--display);font-size:20px}
+@keyframes huIn{from{transform:translateY(8px) scale(.9);opacity:0}}
+.hu-say{display:flex;gap:8px;align-items:center}.hu-say input{flex:1;min-width:0;margin:0}.hu-say button{flex:none;margin:0;width:auto;padding:0 18px;min-height:44px}.hu-say.sm{flex:1 1 260px}.hu-say.sm input{max-width:330px;min-height:36px;padding-block:4px}.hu-say.sm button{min-height:36px;padding:0 12px}
+.hu-hint{color:var(--muted);font-size:13px;margin:0}.hu-hint.goal{text-align:center}.hu-err{color:#ffb3b3;font-weight:600}
+.hu-sw{display:grid;place-items:center;flex:none;width:52px;height:44px;border-radius:10px;border:2.5px solid var(--ink);font-weight:800;font-size:14px}
+.hu-bar{position:relative;z-index:20;height:0;pointer-events:none}
+/* ลอยทับ ไม่ดันกระดาน (กระดานขยับตอนรีบ = คลิกผิดช่อง) */
+.hu-warn{position:absolute;left:0;right:0;top:-14px;width:fit-content;max-width:94%;margin:0 auto;border:2.5px solid var(--ink);box-shadow:0 8px 20px #0008;padding:8px 16px;border-radius:14px;background:#d9304f;color:#fff;font-weight:700;font-size:17px;text-align:center;animation:huShake .5s}.hu-warn.soft{background:var(--chip);color:var(--text);animation:huIn .4s}
+@keyframes huShake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+/* การ์ด 4 สี */
+.hu-card{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:14px;border-radius:20px;background:#fff8e6;border:3px solid var(--ink)}
+.hu-card button{height:clamp(130px,24vh,210px);display:grid;place-items:end center;padding:10px;border-radius:14px;border:3px solid var(--ink);cursor:pointer;transition:transform .15s;animation:huCard .45s backwards cubic-bezier(.3,1.4,.5,1)}
+.hu-card button:nth-child(2){animation-delay:.08s}.hu-card button:nth-child(3){animation-delay:.16s}.hu-card button:nth-child(4){animation-delay:.24s}
+.hu-card button:hover{transform:translateY(-6px)}.hu-card button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}.hu-card b{font-size:18px}
+@keyframes huCard{from{transform:translateY(40px) rotate(-6deg);opacity:0}}
+/* กระดาน */
+.hu-main{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:14px;align-items:start}
+.hu-scroll{min-width:0}
+.hu-frame{position:relative;padding:20px 8px 8px 22px;border-radius:14px;background:#17122b;border:3px solid var(--ink);box-shadow:0 0 0 3px #b98a5a,0 12px 26px #0006;max-width:calc((100vh - 262px)*2);min-width:640px;margin:3px auto}
+.hu-ax{position:absolute;display:flex;color:#b9b0d6;font-size:11.5px;font-weight:600;line-height:1}.hu-ax span{flex:1;display:grid;place-items:center}
+.hu-ax.x{left:22px;right:8px;top:0;height:20px}.hu-ax.y{left:0;top:20px;bottom:8px;width:22px;flex-direction:column}
+.hu-board{position:relative;display:grid;grid-template-columns:repeat(24,1fr);aspect-ratio:2/1;outline:none;touch-action:manipulation}
+.hu-board>i{border:1px solid #17122b;border-radius:3px;transition:opacity .5s}
+.hu-board.can{cursor:crosshair}.hu-board:focus-visible{box-shadow:0 0 0 3px var(--accent)}
+.hu-board.lit>i{opacity:.3}
+.hu-board>u{position:absolute;width:calc(100%/24);height:calc(100%/12);text-decoration:none;pointer-events:none;box-sizing:border-box}
+.hu-cur{border:2px solid #fff;box-shadow:0 0 0 2px #17122b;border-radius:5px;z-index:3}
+.hu-mine{display:grid;place-items:center;font-size:clamp(14px,1.8vw,26px);z-index:2;border:3px dashed currentColor;border-radius:6px;animation:huPulse 1.4s infinite}
+@keyframes huPulse{50%{transform:scale(1.12)}}
+.hu-sel{z-index:6;border:3px solid #fff;border-radius:8px;box-shadow:0 0 0 3px #17122b,0 6px 16px #000a;scale:1.45;animation:huSel .25s cubic-bezier(.3,1.7,.5,1)}.hu-sel svg{position:absolute;left:29%;bottom:3%;width:42%;height:auto;opacity:.72}
+@keyframes huSel{from{scale:.8}}
+/* ตัวละครบนช่อง: เท้าอยู่ขอบล่าง กินพื้นที่ราวครึ่งช่อง เห็นสีรอบตัว • กรอบ = สีตัวของเจ้าของ */
+.hu-tok{position:absolute;z-index:4;width:calc(100%/24);height:calc(100%/12);pointer-events:none;box-shadow:inset 0 0 0 2.5px var(--pc),inset 0 0 0 4px #17122b;border-radius:5px;transition:opacity .5s}
+.hu-tok.mine{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4.5px #17122b;z-index:5}
+.hu-tk{position:absolute;left:20%;bottom:6%;width:60%;animation:huDrop .55s cubic-bezier(.4,0,.6,1)}.hu-tk svg{display:block;width:100%;height:auto}
+@keyframes huDrop{0%{transform:translateY(-260%) scale(.9,1.15);opacity:0}30%{opacity:1}60%{transform:none}72%{transform:scale(1.28,.72);transform-origin:50% 100%}86%{transform:scale(.93,1.08);transform-origin:50% 100%}}
+.hu-tok em{position:absolute;left:0;right:0;bottom:-3px;text-align:center;padding:0 2px;border-radius:4px;background:#17122bdd;color:#fff;font-style:normal;font-size:10.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .2s}
+.hu-board.lit .hu-tok em,.hu-tok.mine em{opacity:1}.hu-tok.dim{opacity:.5}
+.hu-pop{position:absolute;z-index:9;right:-7px;top:-9px;padding:0 5px;border-radius:999px;background:#ffd23f;color:#231a3a;border:2px solid var(--ink);font-family:var(--display);font-size:15px;line-height:1.3;animation:huPop .6s cubic-bezier(.3,1.7,.5,1)}
+@keyframes huPop{from{transform:translateY(20px) scale(.2);opacity:0}60%{transform:translateY(-5px) scale(1.5)}}
+/* ช่องที่มีคนแล้ว: สั่นเบา ๆ เจ้าของส่ายหัว ป้ายเล็กหายเองใน 1 วิ */
+.hu-tok.no{animation:huNudge .45s;z-index:7}.hu-tok.no svg{animation:huNo .8s;transform-origin:50% 90%}
+@keyframes huNudge{25%,75%{transform:translateX(-7%)}50%{transform:translateX(7%)}}
+@keyframes huNo{15%,55%{transform:skewX(9deg) scaleX(.82) translateX(-9%)}35%,75%{transform:skewX(-9deg) scaleX(.82) translateX(9%)}}
+.hu-board>.hu-nope,.hu-board>.hu-dare{z-index:10}.hu-nope b,.hu-dare b{position:absolute;left:50%;bottom:calc(100% + 3px);translate:-50% 0;padding:1px 9px;border-radius:9px;background:#17122bf0;color:#fff;border:1.5px solid #fff8;font-size:12.5px;font-weight:600;line-height:1.65;white-space:nowrap}
+.hu-nope b.dn,.hu-dare b.dn{bottom:auto;top:calc(100% + 3px)}.hu-board b.l{left:0;translate:0 0}.hu-board b.r{left:auto;right:0;translate:0 0}.hu-nope b{animation:huNope 1.15s both}
+@keyframes huNope{0%{opacity:0;transform:translateY(6px) scale(.8)}14%,72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-5px)}}
+.hu-board>.hu-dare{border:3px solid #ff5a72;border-radius:6px;box-shadow:0 0 0 2.5px #17122b,0 0 14px 4px #ff5a7299;animation:huPulse .9s infinite}.hu-dare b{background:#d9304f}
+/* ดวลบนกระดาน: สองตัวหันหน้าใส่กันในช่องเดิม ไม่บังช่องข้าง ๆ */
+.hu-tok.vs{z-index:7;box-shadow:inset 0 0 0 3px #ff5a72,0 0 10px 2px #ff5a72aa}.hu-tok.vs .hu-tk{left:-3%;width:54%}.hu-foe{position:absolute;left:49%;bottom:6%;width:54%}.hu-tok.vs svg{display:block;width:100%;height:auto;animation:huBump .5s infinite alternate ease-in}.hu-foe svg{animation-name:huBump2!important}
+@keyframes huBump{to{transform:translateX(9%) rotate(7deg)}}@keyframes huBump2{to{transform:translateX(-9%) rotate(-7deg)}}
+.hu-x{position:absolute;left:50%;top:-8px;translate:-50% 0;font-size:14px;line-height:1}
+.hu-board>.hu-poof{border:3px dashed #fff;border-radius:50%;animation:huPoof .7s both}@keyframes huPoof{from{transform:scale(.4);opacity:1}to{transform:scale(1.8);opacity:0}}
+.hu-fight{padding:6px 11px;border-radius:12px;background:color-mix(in srgb,#ff5a72 26%,var(--inset));font-size:14px;line-height:1.55;animation:huIn .4s}.hu-fight.end{background:color-mix(in srgb,#ffd23f 26%,var(--inset))}
+/* หน้าต่างดวล */
+.asheet:has(.hd) .asheet-min{display:none}
+.hd{display:grid;gap:12px;text-align:center;user-select:none}.hd .hu-hint{min-height:20px}
+.hd-vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}.hd-side{display:grid;justify-items:center;gap:1px;min-width:0}.hd-side b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}.hd-side small{color:var(--muted)}
+.hd-side:last-child svg{transform:scaleX(-1)}.hd-side.win{animation:hdWin .5s 2 alternate}@keyframes hdWin{to{transform:translateY(-9px)}}
+.hd-mid{display:grid;justify-items:center;gap:3px}.hd-cell{display:grid;place-items:center;width:62px;height:62px;border-radius:14px;border:3px solid var(--ink);font-size:28px;animation:huHit .6s}
+.hd-time{height:9px;border-radius:9px;background:var(--inset);overflow:hidden}.hd-time s{display:block;height:100%;background:var(--accent);transition:width .1s linear}
+.hd-play{min-height:236px;display:grid;align-content:center;justify-items:center;gap:14px}
+.hd-intro{display:grid;gap:5px;animation:huIn .4s}.hd-intro b{font-family:var(--display);font-size:32px;line-height:1.35}.hd-intro span{font-size:17px}.hd-intro small{color:var(--muted)}
+.hd-hands{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}.hd-hands button{padding:12px 6px 8px;border-radius:18px;background:var(--inset);border:3px solid transparent;color:var(--text);display:grid;justify-items:center;gap:4px;font-weight:700;font-size:16px;cursor:pointer;transition:transform .15s,opacity .2s}.hd-hands svg{height:104px}.hd-hands button:not(:disabled):hover{transform:translateY(-5px);border-color:var(--accent)}.hd-hands .on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 24%,var(--inset))}.hd-hands .no{opacity:.35}
+.hd-odd{display:grid;grid-template-columns:repeat(3,72px);gap:7px;padding:9px;border-radius:14px;background:#17122b}.hd-odd button{height:66px;border-radius:9px;border:0;padding:0;cursor:pointer;touch-action:manipulation;font-weight:800;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}.hd-odd .miss{animation:huShake .35s}.hd-odd .hit{outline:4px solid #fff}
+.hd-rope{position:relative;width:100%;height:46px}.hd-rope:before{content:"";position:absolute;inset:-2px auto -2px 50%;border-left:3px dashed var(--muted)}.hd-rope u{position:absolute;left:0;right:0;top:17px;height:12px;border-radius:9px;background:repeating-linear-gradient(115deg,#c98f4e 0 9px,#8f5f2c 9px 14px);border:2px solid var(--ink)}.hd-rope i{position:absolute;top:4px;left:calc(50% + var(--x));width:20px;height:38px;margin-left:-10px;border-radius:5px;background:#ff5a72;border:3px solid var(--ink);transition:left .25s}
+.hd-tap{width:100%;min-height:110px;font-size:30px;touch-action:manipulation}.hd-tap:active{transform:scale(.97)}.hd-tap b{font-size:36px;margin-left:8px}
+.hd-res{display:grid;gap:8px;width:100%;animation:huIn .4s}.hd-vals{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:10px}.hd-vals span{display:grid;place-items:center;min-height:96px;border-radius:14px;background:var(--inset)}.hd-vals svg{height:92px}.hd-vals em{font-style:normal;font-family:var(--display);font-size:26px;line-height:1.5}.hd-res>b{font-size:23px;line-height:1.5}.hd-res>.win{color:#ffd23f}.hd-res>.lose{color:#ffb3b3}
+/* เฉลย */
+.hu-board>.hu-hit{z-index:3;display:grid;place-items:center;font-size:clamp(14px,2vw,30px);border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 3px #17122b,0 0 34px 10px #fff9;animation:huHit .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes huHit{0%{transform:scale(4.5) rotate(-40deg);opacity:0}60%{transform:scale(.85);opacity:1}}
+.hu-board>.hu-box{z-index:2;border:4px solid #ffd23f;border-radius:8px;box-shadow:0 0 0 2.5px #17122b,inset 0 0 0 2.5px #17122b;animation:huGrow .6s cubic-bezier(.3,1.5,.5,1)}.hu-board>.hu-box.b5{border-color:#7fe3ff}
+.hu-box s{position:absolute;right:-13px;top:-13px;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#ffd23f;color:#231a3a;border:2.5px solid var(--ink);font-weight:800;font-size:14px;text-decoration:none}.hu-box.b5 s{background:#7fe3ff}
+@keyframes huGrow{from{transform:scale(.2);opacity:0}}
+/* ข้างกระดาน */
+.hu-side{display:grid;gap:8px}.hu-go{margin:0;width:100%}
+.hu-zoom{height:clamp(84px,14vh,130px);display:grid;place-content:center;justify-items:center;border-radius:16px;border:3px solid var(--ink);box-shadow:0 0 0 2px #ffffff33}.hu-zoom b{font-family:var(--display);font-size:32px;line-height:1.3}.hu-zoom.none{background:var(--inset);color:var(--muted);text-align:center;padding:10px}
+.hu-list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hu-list li{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:7px;padding:2px 9px 2px 4px;border-radius:11px;background:var(--inset);min-height:34px}
+.hu-list li:before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:var(--w);background:color-mix(in srgb,var(--pc) 34%,transparent);transition:width .8s}
+.hu-list li.me{outline:2px solid var(--accent)}.hu-list li.wait{box-shadow:inset 0 0 0 1.5px var(--accent-2)}.hu-list li.off{opacity:.55}
+.hu-list span:nth-of-type(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.6}.hu-list em{font-style:normal;font-size:12px;color:var(--soft);flex:none}.hu-list li>b{min-width:20px;text-align:right;font-size:17px}
+.hu-list .dots{display:flex;gap:3px}.hu-list .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted)}.hu-list .dots i.on{background:var(--accent);border-color:var(--accent)}
+.hu-list strong{font-size:13px;color:var(--muted)}.hu-list strong.up{color:#231a3a;background:#ffd23f;border-radius:8px;padding:0 6px;animation:huIn .4s}
+/* จบเกม */
+.hu-rank{list-style:none;margin:12px 0;padding:0;display:grid;gap:6px}.hu-rank li{display:grid;grid-template-columns:38px 150px 1fr 44px;align-items:center;gap:10px;padding:4px 10px;border-radius:12px;background:var(--inset)}.hu-rank li.win{outline:2px solid #ffd23f}
+.hu-rank span:nth-of-type(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hu-rank i{height:16px;border-radius:9px;background:linear-gradient(90deg,var(--pc) var(--w),var(--chip) 0)}.hu-rank b{text-align:right;font-size:20px}
+.hu-hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}.hu-hist>div{display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:12px;background:var(--inset)}.hu-hist div>span:last-child{display:grid;min-width:0}.hu-hist b{overflow-wrap:anywhere}.hu-hist small{color:var(--muted)}
+@media (min-width:1100px){
+  .room-grid.playing:has(.hu-game){grid-template-columns:minmax(0,1fr)}
+  .room-grid.playing:has(.hu-game) .players-panel{order:3;position:static;max-height:none;overflow:visible}
+  .room-grid.playing .game-panel:has(.hu-game){padding:10px 14px}
+}
+@media (max-width:900px){
+  .hu-main{grid-template-columns:minmax(0,1fr)}.hu-list{grid-template-columns:1fr 1fr}
+  .hu-scroll{overflow-x:auto;overscroll-behavior-x:contain;margin:0 -6px;padding:0 6px}.hu-frame{width:800px;max-width:none}
+  .hu-pop{font-size:11px;padding:0 3px;right:-6px;top:-8px}.hu-zoom{height:64px}.hu-go.put{position:fixed;left:16px;right:16px;width:auto;bottom:76px;z-index:60}.hu-ax.y{position:absolute}
+}
+@media (max-width:620px){
+  .hu-top{flex-wrap:wrap;gap:8px 10px;padding:8px 10px}.hu-g{flex:1;max-width:none}.hu-mid{order:3;flex-basis:100%}
+  .hu-say{flex-wrap:wrap}.hu-say input{flex:1 1 60%}.hu-say button{flex:1}.hu-card{grid-template-columns:1fr 1fr;gap:9px;padding:10px}.hu-card button{height:112px}
+  .hu-rank li{grid-template-columns:36px 1fr 60px 32px}
+}
+@media (prefers-reduced-motion:reduce){.hu-game *:not(.hu-nope b),.hu-card button{animation-duration:.01s!important}}

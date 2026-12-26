@@ -1,9 +1,10 @@
 // เกม ไพ่เนียนซาลูน — วงไพ่โกหกในซาลูนคาวบอยของลุงบิล (id ภายในยังเป็น yadong) (แนวเดียวกับเกมไพ่บลัฟ/ไพ่โกหก)
-//   ทุกตาแจกไพ่ 5 ใบ แล้วลุงบิลประกาศ "ไพ่ประจำวง" (J / Q / K / A) • โจ๊กเกอร์ = ไพ่แทนอะไรก็ได้
-//   ตาเรา: ลงไพ่คว่ำ 1–3 ใบ แล้วบอกว่า "เป็นไพ่ประจำวงทั้งหมด" (โกหกได้)
-//   คนถัดไป: ลงต่อ หรือ ตะโกน "โกหก!" → เปิดไพ่ชุดล่าสุด โกหกจริง = คนลงดื่ม, ไม่โกหก = คนเรียกดื่ม
+//   แจกไพ่คนละ 5 ใบ • โจ๊กเกอร์ = ไพ่แทนอะไรก็ได้ • เป้าหมาย: ทิ้งไพ่ให้หมดมือก่อนเพื่อน และอย่าฟุบ
+//   ตาเรา: ลงไพ่คว่ำ 1–3 ใบ แล้วเลือกบอกเองว่าเป็น J / Q / K / A (โกหกได้)
+//   ทุกคนในวง (ยกเว้นคนลง) ตะโกน "โกหก!" ได้จนกว่าคนถัดไปจะลงทับ • คนถัดไปลงได้หลังผ่านช่วงจับ LOCK_MS
+//   โกหกจริง = คนลงดื่ม + ไพ่ชุดนั้นกลับเข้ามือ, ไม่โกหก = คนเรียกดื่ม • แล้วเล่นต่อด้วยไพ่เดิม
+//   ลงใบสุดท้าย → ช่วง 'last' ให้ทุกคนจับครั้งสุดท้าย LAST_MS • ไม่มีใครจับ = คนถือไพ่เยอะสุดดื่ม แล้วแจกใหม่ (จับผิด = คนจับดื่มแทน แล้วแจกใหม่)
 //   ดื่ม "วิสกี้ลุ้น": แก้วที่ 1 มีโอกาสฟุบ 1/6, แก้วที่ 2 = 1/5 … ฟุบแล้วออกจากวง • เหลือคนสุดท้าย = ชนะ
-//   ไม่มีไพ่ในมือตอนถึงตา = ต้องเรียก "โกหก!" (กันเกมค้าง) • เรียกแล้วแจกไพ่ใหม่ทั้งวง คนดื่ม (ถ้ายังรอด) เริ่มก่อน
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ref, runTransaction } from 'firebase/database';
@@ -19,21 +20,22 @@ const NR = RANKS.length;
 export const WILD = NR; // โจ๊กเกอร์ = แทนอะไรก็ได้
 export const CARD_N = [...RANKS.map(x => x.th), 'โจ๊กเกอร์'];
 const rk = k => `${RANKS[k].n} (${RANKS[k].th})`;
-export const PLAY_MS = 40000, SHOT_MS = 7500, REVEAL_AT = 3600;
+export const PLAY_MS = 40000, SHOT_MS = 7500, REVEAL_AT = 3600, LOCK_MS = 4000, LAST_MS = 10000;
 const say = (r, text) => { r.log = [...(r.log || []), { text, t: Date.now() }].slice(-30); };
 const arr = a => Array.isArray(a) ? a.filter(x => x != null).map(Number) : a ? Object.values(a).map(Number) : [];
 export const fix = r => {
   r.order = r.order || []; r.out = r.out || {}; r.gone = r.gone || {}; r.shots = r.shots || {}; r.log = r.log || []; r.hands = r.hands || {};
   r.order.forEach(id => { r.hands[id] = arr(r.hands[id]); r.shots[id] = +r.shots[id] || 0; });
-  if (r.lastPlay) r.lastPlay.cards = arr(r.lastPlay.cards);
-  if (r.shot) r.shot.cards = arr(r.shot.cards);
+  [r.lastPlay, r.shot].forEach(x => { if (x) { x.cards = arr(x.cards); x.claim = RANKS[x.claim] ? x.claim : 0; } });
   r.pile = +r.pile || 0;
   return r;
 };
 export const alive = r => r.order.filter(id => !r.out[id]);
 const nextAlive = (r, id) => { const n = r.order.length, i = r.order.indexOf(id); for (let k = 1; k <= n; k++) { const x = r.order[(i + k) % n]; if (!r.out[x]) return x; } return null; };
 export const odds = (r, id) => Math.max(1, r.glasses - (r.shots[id] || 0)); // โอกาสฟุบแก้วถัดไป = 1/odds
-export const isLie = (cards, table) => cards.some(c => c !== table && c !== WILD);
+export const isLie = (cards, claim) => cards.some(c => c !== claim && c !== WILD);
+// ใครเรียก “โกหก!” ได้ตอนนี้: ทุกคนที่ยังไม่ฟุบ ยกเว้นคนลงเอง
+export const canCall = (r, me) => (r.phase === 'play' || r.phase === 'last') && !!r.lastPlay && r.lastPlay.by !== me && r.order.includes(me) && !r.out[me];
 
 function makeDeck(n) {
   const T = Math.max(5, Math.ceil(n * HAND * 0.22)), W = Math.max(2, Math.ceil(n / 2));
@@ -43,9 +45,9 @@ function deal(r, starter, now) {
   const ids = alive(r); const deck = makeDeck(ids.length);
   r.order.forEach(id => { r.hands[id] = []; });
   ids.forEach((id, j) => { r.hands[id] = deck.slice(j * HAND, (j + 1) * HAND).sort((a, b) => a - b); });
-  r.deal = (r.deal || 0) + 1; r.table = rint(NR); r.pile = 0; r.lastPlay = null; r.shot = null;
+  r.deal = (r.deal || 0) + 1; r.pile = 0; r.lastPlay = null; r.shot = null;
   r.phase = 'play'; r.turn = starter; r.at = now; r.until = now + 2500 + (r.tmT || PLAY_MS);
-  say(r, `🤠 ลุงบิลแจกไพ่ใหม่ — ไพ่ประจำวงคือ “${rk(r.table)}”`);
+  say(r, `🤠 ลุงบิลแจกไพ่ใหม่ คนละ ${HAND} ใบ`);
 }
 
 export function makeYdRound(ids, set = {}, number = 1, t0 = Date.now()) {
@@ -62,51 +64,71 @@ function end(cur, winner, why, now) {
   cur.status = 'result'; cur.scores = sc; cur.result = { type: 'yd', winner, why, points: pts };
   return cur;
 }
-// หลังดื่มเสร็จ: ฟุบ → ออก • เหลือคนเดียว → จบ • ไม่งั้นแจกใหม่ คนดื่มเริ่ม (ฟุบแล้ว → คนถัดไป)
+// ให้ who ดื่ม 1 แก้ว (who = null → ข้าม) แล้วเปิดฉากดื่ม
+function drink(r, who, info, now) {
+  const w = who && !r.out[who] && !r.gone[who] ? who : null;
+  const o = w ? odds(r, w) : 0, ko = !!w && rint(o) === 0;
+  if (w) r.shots = { ...r.shots, [w]: (r.shots[w] || 0) + 1 };
+  r.shot = { ...info, who: w, ko, n: w ? r.shots[w] : 0, odds: o, at: now };
+  r.phase = 'shot'; r.at = now; r.until = now + SHOT_MS;
+  return w ? ` {${w}} ต้องดื่มวิสกี้ลุ้น → ${ko ? '😵 ฟุบ!' : '😮 รอด'}` : '';
+}
+// หลังดื่มเสร็จ: ฟุบ → ออก • โกหกแล้วรอด → ไพ่กลับเข้ามือ • เหลือคนเดียว → จบ • มีคนหมดมือ → แจกใหม่ • ไม่งั้นเล่นต่อ
 function afterShot(cur, now) {
   const r = cur.round; const s = r.shot;
   if (s?.ko && s.who) { r.out = { ...r.out, [s.who]: true }; r.hands[s.who] = []; }
+  if (s?.lie && !r.out[s.by]) { r.hands[s.by] = [...r.hands[s.by], ...s.cards].sort((a, b) => a - b); r.pile = Math.max(0, r.pile - s.cards.length); }
   const al = alive(r);
   if (al.length < 2) return end(cur, al[0] || null, 'last', now);
-  const who = s?.who && !r.out[s.who] ? s.who : nextAlive(r, s?.who || r.turn);
-  deal(r, who, now); return cur;
+  if (s?.redeal) { deal(r, s.who && !r.out[s.who] ? s.who : nextAlive(r, s.who || r.turn), now); return cur; }
+  r.lastPlay = null; r.shot = null; r.phase = 'play'; r.at = now; r.until = now + (r.tmT || PLAY_MS);
+  if (r.out[r.turn]) r.turn = nextAlive(r, r.turn);
+  return cur;
 }
-function nextTurn(r, from, now) { r.turn = nextAlive(r, from); r.phase = 'play'; r.at = now; r.until = now + (r.tmT || PLAY_MS); }
+// หมดมือแล้วไม่มีใครจับ: คนที่เหลือไพ่เยอะสุดดื่ม (เท่ากัน = สุ่ม)
+function emptied(cur, now) {
+  const r = cur.round, by = r.lastPlay.by, rest = alive(r).filter(id => id !== by), mx = Math.max(...rest.map(id => r.hands[id].length));
+  const who = shuffle(rest.filter(id => r.hands[id].length === mx))[0];
+  const t = drink(r, who, { win: by, by, claim: r.lastPlay.claim, cards: [], left: mx, redeal: true }, now);
+  say(r, `🙌 {${by}} หมดมือก่อนเพื่อน! {${who}} เหลือไพ่เยอะสุด ${mx} ใบ —${t}`);
+  return cur;
+}
+function nextTurn(r, from, now) { r.turn = nextAlive(r, from); r.phase = 'play'; r.at = now; r.until = now + LOCK_MS + (r.tmT || PLAY_MS); }
 
 // ---------- การกระทำ (เรียกใน transaction) ----------
-export function ydPlay(cur, me, idxs, now) {
-  const r = cur.round; if (cur.status !== 'playing' || r.phase !== 'play' || r.turn !== me) return;
+export function ydPlay(cur, me, idxs, claim, now) {
+  const r = cur.round; if (cur.status !== 'playing' || r.phase !== 'play' || r.turn !== me || !RANKS[claim]) return;
+  if (r.lastPlay && now < r.lastPlay.at + LOCK_MS) return; // ช่วงให้ทุกคนจับโกหกก่อน
   const h = r.hands[me]; const ix = [...new Set(idxs)];
   if (!ix.length || ix.length > 3 || ix.some(i => !Number.isInteger(i) || i < 0 || i >= h.length)) return;
   const cards = ix.map(i => h[i]); r.hands[me] = h.filter((_, i) => !ix.includes(i));
-  r.lastPlay = { by: me, cards, at: now }; r.pile += cards.length;
-  say(r, `🂠 {${me}} ลงไพ่คว่ำ ${cards.length} ใบ “${RANKS[r.table].n} ทั้งหมด!”`);
-  nextTurn(r, me, now); return cur;
+  r.lastPlay = { by: me, cards, claim, at: now }; r.pile += cards.length;
+  say(r, `🂠 {${me}} ลงไพ่คว่ำ ${cards.length} ใบ “${RANKS[claim].n} ${cards.length} ใบ!”`);
+  nextTurn(r, me, now);
+  if (!r.hands[me].length) { r.phase = 'last'; r.until = now + LAST_MS; }
+  return cur;
 }
-export function ydCall(cur, me, now) {
-  const r = cur.round; if (cur.status !== 'playing' || r.phase !== 'play' || r.turn !== me || !r.lastPlay) return;
-  const lp = r.lastPlay; const lie = isLie(lp.cards, r.table); const who = lie ? lp.by : me;
-  if (r.out[who] || r.gone[who]) { // คนที่ต้องดื่มออกไปแล้ว → ข้ามการดื่ม
-    r.shot = { caller: me, by: lp.by, cards: lp.cards, lie, who: null, ko: false, n: 0, odds: 0, at: now };
-  } else {
-    const o = odds(r, who); const ko = rint(o) === 0; r.shots = { ...r.shots, [who]: (r.shots[who] || 0) + 1 };
-    r.shot = { caller: me, by: lp.by, cards: lp.cards, lie, who, ko, n: r.shots[who], odds: o, at: now };
-  }
-  r.phase = 'shot'; r.at = now; r.until = now + SHOT_MS;
-  say(r, `📣 {${me}} ตะโกน “โกหก!” ใส่ {${lp.by}} — ${lie ? 'โกหกจริง!' : 'ไม่ได้โกหก!'}${r.shot.who ? ` {${who}} ต้องดื่มวิสกี้ลุ้น → ${r.shot.ko ? '😵 ฟุบ!' : '😮 รอด'}` : ''}`);
+// at = เวลาของชุดไพ่ที่คนกดเห็น (กันกดช้าแล้วไปจับชุดใหม่ของอีกคน)
+export function ydCall(cur, me, at, now) {
+  const r = cur.round; if (cur.status !== 'playing' || !canCall(r, me) || r.lastPlay.at !== at) return;
+  const lp = r.lastPlay, lie = isLie(lp.cards, lp.claim);
+  const t = drink(r, lie ? lp.by : me, { caller: me, by: lp.by, claim: lp.claim, cards: lp.cards, lie, redeal: r.phase === 'last' && !lie }, now);
+  say(r, `📣 {${me}} ตะโกน “โกหก!” ใส่ {${lp.by}} — ${lie ? 'โกหกจริง!' : 'ไม่ได้โกหก!'}${t}`);
   return cur;
 }
 // หมดเวลา / หัวหน้าห้องกดข้าม
 function auto(cur, now) {
   const r = cur.round;
   if (r.phase === 'shot') return afterShot(cur, now);
+  if (r.phase === 'last') return emptied(cur, now);
   if (r.phase === 'play') {
-    const me = r.turn; const h = r.hands[me] || [];
-    if (r.lastPlay && (!h.length || Math.random() < 0.3)) return ydCall(cur, me, now);
-    if (!h.length) { nextTurn(r, me, now); return cur; } // กันพลาด: ไม่มีไพ่และไม่มีอะไรให้เรียก
-    const want = h.map((c, i) => [c, i]).filter(([c]) => c === r.table || c === WILD).map(([, i]) => i);
-    const ix = want.length ? want.slice(0, 1 + rint(Math.min(3, want.length))) : [rint(h.length)];
-    return ydPlay(cur, me, ix, now);
+    // ระบบลงแทนแบบไม่โกหก: เลือกไพ่ที่มีเยอะสุด
+    const me = r.turn, h = r.hands[me] || [];
+    if (!h.length) { nextTurn(r, me, now); return cur; }
+    const cnt = RANKS.map((_, k) => h.filter(c => c === k).length), mx = Math.max(...cnt), claim = mx ? cnt.indexOf(mx) : rint(NR);
+    const ix = h.map((c, i) => [c, i]).filter(([c]) => c === (mx ? claim : WILD)).map(([, i]) => i).slice(0, 3);
+    if (r.lastPlay) r.lastPlay.at = Math.min(r.lastPlay.at, now - LOCK_MS);
+    return ydPlay(cur, me, ix, claim, now);
   }
 }
 export function ydTick(cur, now) {
@@ -121,10 +143,11 @@ export function kickYd(cur, id, now) {
   const r = cur.round; if (cur.status !== 'playing' || cur.players?.[id] || !r.order.includes(id) || r.out[id]) return;
   r.out = { ...r.out, [id]: true }; r.gone = { ...r.gone, [id]: true }; r.hands[id] = []; say(r, `🚪 {${id}} ออกจากวง`);
   const al = alive(r); if (al.length < 2) return end(cur, al[0] || null, 'left', now);
-  if (r.phase === 'play') {
+  if (r.phase === 'last' && r.lastPlay?.by === id) deal(r, nextAlive(r, id), now); // คนหมดมือออกไปแล้ว → แจกใหม่
+  else if (r.phase === 'last') { if (r.turn === id) r.turn = nextAlive(r, id); }
+  else if (r.phase === 'play') {
     if (r.lastPlay?.by === id) r.lastPlay = null; // คนลงไม่อยู่แล้ว → เรียกไม่ได้
     if (r.turn === id) nextTurn(r, id, now);
-    if (!r.lastPlay && !r.hands[r.turn].length) deal(r, r.turn, now);
   }
   return cur;
 }
@@ -155,7 +178,6 @@ export const YdCard = ({ k, back, small, sel, onClick, dim }) => {
     {back ? <Back /> : <><RankArt k={k} size={small ? 34 : 60} />{!small && <b>{CARD_N[k]}</b>}</>}
   </Tag>;
 };
-const Rank = ({ k }) => <span className="yd-snack">{RANKS[k].n}{RANKS[k].s} <small>({RANKS[k].th})</small></span>;
 // ลุงบิล บาร์เทนเดอร์ซาลูน (หมวกคาวบอย หนวดงาม เสื้อกั๊ก โบว์แดง)
 export const Bill = ({ size = 90, x, y }) => <svg x={x} y={y} width={size} height={size} viewBox="0 0 100 100" aria-label="ลุงบิล">
   <g {...O}><path d="M18 100 C18 74 32 66 50 66 C68 66 82 74 82 100Z" fill="#f3ead6" />
@@ -173,17 +195,21 @@ export const Bill = ({ size = 90, x, y }) => <svg x={x} y={y} width={size} heigh
 export function YdGame({ db, room, roomCode, myId, players, isHost, scores, sound, av, nameOf, onBack, srvNow }) {
   const r = fix(JSON.parse(JSON.stringify(room.round))); const res = room.status === 'result' && room.result;
   const tx = f => runTransaction(ref(db, `rooms/${roomCode}`), c => { if (!c?.round || c.round.kind !== 'yd') return; fix(c.round); return f(c); }).then(x => x.committed).catch(() => false);
-  const [sel, setSel] = useState([]); const secs = ms => Math.max(0, Math.ceil(ms / 1000));
+  const [sel, setSel] = useState([]); const [claim, setClaim] = useState(null); const secs = ms => Math.max(0, Math.ceil(ms / 1000));
   const inGame = r.order.includes(myId) && !r.out[myId];
+  const lp = r.lastPlay, s = r.shot, last = r.phase === 'last';
+  const iCall = !res && canCall(r, myId);
+  const lockLeft = lp && r.phase === 'play' ? Math.max(0, Math.ceil((lp.at + LOCK_MS - srvNow) / 1000)) : 0;
+  const call = () => { sfx(sound, 'confirm'); tx(cc => ydCall(cc, myId, lp.at, srvNow)); };
   const myTurn = !res && r.phase === 'play' && r.turn === myId;
   const stepKey = r.deal + r.phase + (r.turn || '') + r.pile;
-  useEffect(() => { setSel([]); }, [stepKey]);
+  useEffect(() => { setSel([]); setClaim(null); }, [stepKey]);
   useEffect(() => { if (myTurn) sfx(sound, 'yourTurn'); }, [myTurn, stepKey]);
   useEffect(() => { if (r.phase === 'play' && r.pile === 0) sfx(sound, 'shuffle'); }, [r.deal]);
-  useEffect(() => { if (r.lastPlay && r.phase === 'play') sfx(sound, 'card'); }, [r.lastPlay?.at]);
+  useEffect(() => { if (r.lastPlay && r.phase !== 'shot') sfx(sound, 'card'); }, [r.lastPlay?.at]);
   const shotAt = r.phase === 'shot' && r.shot ? r.shot.at : 0;
   const revealed = !!shotAt && srvNow - shotAt >= REVEAL_AT;
-  useEffect(() => { if (shotAt) { sfx(sound, 'liar'); if (r.shot.who) setTimeout(() => sfx(sound, 'tension'), 900); } }, [shotAt]);
+  useEffect(() => { if (shotAt) { sfx(sound, r.shot.win ? 'shuffle' : 'liar'); if (r.shot.who) setTimeout(() => sfx(sound, 'tension'), 900); } }, [shotAt]);
   useEffect(() => { if (revealed && r.shot?.who) sfx(sound, r.shot.ko ? 'knock' : 'survive'); }, [revealed]);
   const due = !res && r.until && srvNow >= r.until;
   useEffect(() => { if (due) tx(cc => ydTick(cc, srvNow)); }, [due, r.at, r.phase]);
@@ -214,46 +240,53 @@ export function YdGame({ db, room, roomCode, myId, players, isHost, scores, soun
     </div>;
   }
 
-  const lp = r.lastPlay; const s = r.shot;
   const toggle = i => { sfx(sound, 'select'); setSel(v => v.includes(i) ? v.filter(x => x !== i) : v.length < 3 ? [...v, i] : v); };
   return <div className="yd-game">
-    <div className="yd-banner"><Bill size={64} /><div><span className="eyebrow">ตาที่ {r.deal} • วงที่ {r.number}</span><h2>ไพ่ประจำวง: <Rank k={r.table} /></h2><small>ลงคว่ำ 1–3 ใบ แล้วบอกว่าเป็น {RANKS[r.table].n} ทั้งหมด • 🃏 โจ๊กเกอร์แทนอะไรก็ได้</small></div><YdCard k={r.table} small /></div>
+    <div className="yd-banner"><Bill size={64} /><div><span className="eyebrow">ตาที่ {r.deal} • วงที่ {r.number}</span><h2>ทิ้งไพ่ให้หมดมือก่อนเพื่อน</h2><small>ลงคว่ำ 1–3 ใบ แล้วเลือกบอกเองว่าเป็นอะไร • 🃏 โจ๊กเกอร์แทนอะไรก็ได้ • ใครก็จับโกหกได้</small></div></div>
 
     <section className={'yd-stage' + (myTurn ? ' me' : '')}>
       <div className="yd-pile">{Array.from({ length: Math.min(r.pile, 9) }, (_, i) => <span key={i} style={{ '--i': i }}><YdCard back small /></span>)}{!r.pile && <i className="hint">ยังไม่มีใครลงไพ่</i>}</div>
-      <div className="yd-flight"><Avatar id={r.turn} av={av} size={56} />
-        <div className="yd-ft"><span className="ct-kicker">{r.turn === myId ? '👉 ตาคุณ' : `⏳ ตาของ ${nameOf(r.turn)}`}</span>
-          {lp ? <b key={lp.at} className="yd-claim">{name(lp.by)} ลงคว่ำ {lp.cards.length} ใบ: “{RANKS[r.table].n} {lp.cards.length} ใบ!”</b> : <b>เริ่มลงไพ่ได้เลย</b>}
-          <small>{lp ? `${name(r.turn)} จะลงต่อ หรือตะโกน “โกหก!”` : ' '}</small></div>
-        <TimerRing secs={left} total={(r.tmT || PLAY_MS) / 1000} size={58} label="วิ" /></div>
+      <div className="yd-flight"><Avatar id={last && lp ? lp.by : r.turn} av={av} size={56} />
+        <div className="yd-ft"><span className="ct-kicker">{last && lp ? `🙌 ${name(lp.by)} หมดมือแล้ว!` : r.turn === myId ? '👉 ตาคุณ' : `⏳ ตาของ ${nameOf(r.turn)}`}</span>
+          {lp ? <b key={lp.at} className="yd-claim">{name(lp.by)} ลงคว่ำ {lp.cards.length} ใบ: “{RANKS[lp.claim].n} {lp.cards.length} ใบ!”</b> : <b>เริ่มลงไพ่ได้เลย</b>}
+          <small>{last ? 'จับโกหกได้ครั้งสุดท้าย ไม่มีใครจับ คนถือไพ่เยอะสุดต้องดื่ม' : lp ? 'ทุกคนตะโกน “โกหก!” ได้ จนกว่าคนถัดไปจะลงทับ' : ' '}</small></div>
+        <TimerRing secs={left} total={last ? LAST_MS / 1000 : (r.tmT || PLAY_MS) / 1000} size={58} label="วิ" /></div>
+      {iCall && <button className="primary wide yd-liar" onClick={call}>📣 โกหก! เปิดไพ่ {name(lp.by)}</button>}
     </section>
 
     <SecH icon="🪑">คนในวง</SecH>
     <div className="yd-seats">{r.order.map(id => <Seat key={id} id={id} />)}</div>
 
     {inGame && <><SecH icon="🃏">ไพ่ในมือคุณ ({myHand.length} ใบ)</SecH>
-      <div className="yd-hand">{myHand.map((k, i) => <YdCard key={i} k={k} dim={k !== r.table && k !== WILD} />)}{!myHand.length && <i className="hint">ไพ่หมดมือ — ถึงตาแล้วต้องเรียก “โกหก!”</i>}</div></>}
+      <div className="yd-hand">{myHand.map((k, i) => <YdCard key={i} k={k} />)}{!myHand.length && <i className="hint">หมดมือแล้ว ลุ้นว่าจะมีใครจับโกหกไหม</i>}</div></>}
     {!inGame && r.order.includes(myId) && <p className="hint">😵 คุณฟุบไปแล้ว นั่งดูเพื่อนลุ้นต่อได้เลย</p>}
 
-    <ActionSheet open={myTurn} k={'p' + stepKey} icon="🂠" title={myHand.length ? 'ตาคุณ! ลงไพ่ หรือ เรียกโกหก' : 'ไพ่หมดมือ — ต้องเรียก!'} sub={`บอกว่าเป็น “${rk(r.table)}” ทั้งหมด จะจริงหรือไม่ก็ได้`} secs={left} total={(r.tmT || PLAY_MS) / 1000}>
-      {lp && <div className="yd-recv"><div className="yd-fan">{lp.cards.map((_, i) => <YdCard key={i} back small />)}</div><span className="yd-bubble">{name(lp.by)}: “{RANKS[r.table].n} {lp.cards.length} ใบจ้า”</span></div>}
-      {lp && <button className="primary wide yd-liar" onClick={() => { sfx(sound, 'confirm'); tx(cc => ydCall(cc, myId, srvNow)); }}>📣 โกหก! เปิดไพ่ {name(lp.by)}</button>}
-      {myHand.length > 0 && <>
-        <small className="yd-step">เลือกไพ่ 1–3 ใบ (เลือกแล้ว {sel.length})</small>
-        <div className="yd-hand">{myHand.map((k, i) => <YdCard key={i} k={k} sel={sel.includes(i)} onClick={() => toggle(i)} />)}</div>
-        <button className="primary wide" disabled={!sel.length} onClick={() => { sfx(sound, 'card'); tx(cc => ydPlay(cc, myId, sel, srvNow)); }}>🤫 ลงคว่ำ {sel.length || ''} ใบ “{RANKS[r.table].n} ทั้งหมด!”</button>
-      </>}
+    <ActionSheet open={myTurn} k={'p' + stepKey} icon="🂠" title={lp ? 'ตาคุณ! ลงไพ่ หรือ จับโกหก' : 'ตาคุณ! ลงไพ่'} sub="เลือกไพ่ แล้วเลือกว่าจะบอกว่าเป็นอะไร จะจริงหรือไม่ก็ได้" secs={left} total={(r.tmT || PLAY_MS) / 1000}>
+      {lp && <div className="yd-recv"><div className="yd-fan">{lp.cards.map((_, i) => <YdCard key={i} back small />)}</div><span className="yd-bubble">{name(lp.by)}: “{RANKS[lp.claim].n} {lp.cards.length} ใบจ้า”</span></div>}
+      {lp && <button className="primary wide yd-liar" onClick={call}>📣 โกหก! เปิดไพ่ {name(lp.by)}</button>}
+      <small className="yd-step">1. เลือกไพ่ที่จะลงคว่ำ 1–3 ใบ (เลือกแล้ว {sel.length})</small>
+      <div className="yd-hand">{myHand.map((k, i) => <YdCard key={i} k={k} sel={sel.includes(i)} onClick={() => toggle(i)} />)}</div>
+      <small className="yd-step">2. จะบอกเพื่อนว่าเป็นไพ่อะไร</small>
+      <div className="yd-claims">{RANKS.map((x, k) => <button key={k} type="button" className={'yd-pick' + (claim === k ? ' on' : '')} aria-pressed={claim === k} style={{ '--c': x.c }} onClick={() => { sfx(sound, 'select'); setClaim(k); }}><b>{x.n}{x.s}</b><small>{x.th}</small></button>)}</div>
+      <button className="primary wide" disabled={!sel.length || claim == null || lockLeft > 0} onClick={() => { sfx(sound, 'card'); tx(cc => ydPlay(cc, myId, sel, claim, srvNow)); }}>{lockLeft > 0 ? `⏳ รอให้คนอื่นจับโกหกก่อน ${lockLeft} วิ` : !sel.length ? 'เลือกไพ่ก่อน' : claim == null ? 'เลือกว่าจะบอกว่าเป็นอะไร' : `🤫 ลงคว่ำ บอกว่า “${RANKS[claim].n} ${sel.length} ใบ!”`}</button>
+    </ActionSheet>
+
+    <ActionSheet open={iCall && last} k={'l' + stepKey} icon="🙌" title={lp ? `${name(lp.by)} หมดมือแล้ว! จะจับไหม?` : ''} sub="ไม่มีใครจับ คนถือไพ่เยอะสุดต้องดื่ม • จับผิด คุณดื่มเอง" secs={left} total={LAST_MS / 1000}>
+      {lp && <div className="yd-recv"><div className="yd-fan">{lp.cards.map((_, i) => <YdCard key={i} back small />)}</div><span className="yd-bubble">{name(lp.by)}: “{RANKS[lp.claim].n} {lp.cards.length} ใบจ้า”</span></div>}
+      {lp && <button className="primary wide yd-liar" onClick={call}>📣 โกหก! เปิดไพ่ {name(lp.by)}</button>}
+      <small className="yd-step">คุณเหลือไพ่ {myHand.length} ใบ • ถ้าเชื่อ รอให้หมดเวลาได้เลย</small>
     </ActionSheet>
 
     {s && r.phase === 'shot' && typeof document !== 'undefined' && createPortal(<div className="yd-shot-back"><div className={'yd-shot' + (revealed ? (s.who ? (s.ko ? ' ko' : ' safe') : ' safe') : '')}>
-      <b className="yd-shout">📣 {name(s.caller)}: “โกหก!”</b>
-      <div className="yd-fan big">{s.cards.map((k, i) => <span key={i} className="yd-flip" style={{ '--d': `${0.5 + i * 0.25}s` }}><YdCard k={k} dim={k !== r.table && k !== WILD} /></span>)}</div>
-      <p className={'yd-verdict ' + (s.lie ? 'lie' : 'true')}>{name(s.by)} {s.lie ? '🤥 โกหกจริง!' : '😇 ไม่ได้โกหก!'}</p>
+      {s.win ? <><b className="yd-shout">🙌 {name(s.win)} หมดมือก่อนเพื่อน!</b><p className="yd-verdict true">ไม่มีใครจับ • {name(s.who)} เหลือไพ่เยอะสุด {s.left} ใบ</p></> : <>
+      <b className="yd-shout">📣 {name(s.caller)}: “โกหก!”</b><span className="yd-bubble">{name(s.by)} บอกว่า “{RANKS[s.claim].n} {s.cards.length} ใบ”</span>
+      <div className="yd-fan big">{s.cards.map((k, i) => <span key={i} className="yd-flip" style={{ '--d': `${0.5 + i * 0.25}s` }}><YdCard k={k} dim={k !== s.claim && k !== WILD} /></span>)}</div>
+      <p className={'yd-verdict ' + (s.lie ? 'lie' : 'true')}>{name(s.by)} {s.lie ? '🤥 โกหกจริง!' : '😇 ไม่ได้โกหก!'}</p></>}
       {s.who ? <div className="yd-drink">
         <Avatar id={s.who} av={av} size={72} dead={revealed && s.ko} />
         <div className="yd-glass-wrap"><ShotGlass size={56} ko={revealed && s.ko} /></div>
         <div className="yd-dtx"><b>{name(s.who)} ต้องดื่มวิสกี้ลุ้น!</b><small>แก้วที่ {s.n} • โอกาสฟุบ 1/{s.odds}</small>
-          <strong>{revealed ? (s.ko ? '😵💫 ฟุบ! ออกจากวง' : '😮 รอด! ยังไหว') : 'อึก… อึก… อึก…'}</strong></div>
+          <strong>{revealed ? (s.ko ? '😵💫 ฟุบ! ออกจากวง' : s.lie ? '😮 รอด! แต่ไพ่กลับเข้ามือ' : '😮 รอด! ยังไหว') : 'อึก… อึก… อึก…'}</strong></div>
       </div> : <p className="hint">คนที่ต้องดื่มออกจากวงไปแล้ว — ข้าม</p>}
     </div></div>, document.body)}
 

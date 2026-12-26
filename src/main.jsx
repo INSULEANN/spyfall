@@ -46,6 +46,7 @@ import { PkGame, PkLobby, makePkRound, PK_MIN, PK_MAX } from './poker.jsx';
 import { DigGame, DigLobby, makeDigRound, DIG_MIN, DIG_MAX, DIG_SCORE } from './dig.jsx';
 import { QzGame, QzLobby, makeQzRound, QZ_MIN, QZ_MAX, QZ_SCORE } from './quiz.jsx';
 import { TkGame, TkLobby, makeTkRound, TK_MIN, TK_MAX, TK_SCORE } from './taak.jsx';
+import { HuGame, HuLobby, makeHuRound, HU_MIN, HU_MAX, HU_GOAL, HU_WIN } from './sirai.jsx';
 import { YdGame, YdLobby, makeYdRound, YD_MIN, YD_MAX, YD_SCORE } from './yadong.jsx';
 import { SnakeGame, SnakeLobby, makeSnakeRound, SN_MIN, SN_MAX, SN_SCORE } from './snake.jsx';
 import { PicGame, PicLobby, makePicRound, PIC_MIN, PIC_MAX, PIC_SCORE, HAND_MIN, HAND_MAX, picHand } from './pics.jsx';
@@ -56,7 +57,7 @@ import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.47';
+const APP_VERSION = '2.49';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -162,6 +163,11 @@ const GAMES = {
     lead:'โจทย์คือ “ตัวละครยอดนิยม” คุณได้เลข 99…จะพูดว่าใครดี? คุยกันให้ใจตรงกัน แล้วเรียงผ้าทั้งราวให้ถูก ก่อนพลิกดูเลขพร้อมกัน',
     pills:['🤝 ชนะแพ้ด้วยกัน','🔢 เลขลับ 1–100','🧵 ผ้าคนละลาย'],
     how:[['รับเลขลับ เลือกโจทย์','ทุกคนได้ผ้าหน้าตาเหมือนกันคนละผืน ข้างในมีเลข 1–100 ไม่ซ้ำกัน เห็นเฉพาะของตัวเอง • คนเลือกโจทย์ (เวียนกันทุกรอบ) เลือก 1 จาก 2 โจทย์'],['คิดคำให้แรงเท่าเลข','1 = อ่อนสุด 100 = แรงสุด เช่น ตัวละครยอดนิยม เลข 99 อาจพูดว่า “ไอรอนแมน” • คุยกันได้เต็มที่ แต่ห้ามบอกเลข'],['แขวนแล้วเรียง','แขวนผ้าคว่ำเลขบนราว ผ้าของแต่ละคนจะเป็นคนละลาย ทุกคนลากย้ายผ้าของใครก็ได้ • พร้อมครบทุกคนแล้วพลิกเลขทีละผืน เรียงถูกหมดได้ +2']] },
+  sirai: { id:'sirai', type:'hu', name:'สีไรวะ', emoji:'🖍️', packs:[], item:'สี', unit:'สี', roles:false, min:HU_MIN, max:HU_MAX, h1:['สีไรวะ','ตาใครเพี้ยน?'], art:'🖍️', float:'เหลืองบับเบิ้ลบี…ช่องไหนวะ?',
+    blurb:'กระดาน 288 สี คนใบ้เลือกมา 1 สีแล้วบอกว่าเป็นสีแบบไหน ทุกคนรีบส่งตัวละครไปยืนบนช่องที่คิดว่าใช่ ใกล้แค่ไหนก็ได้แต้มแค่นั้น!',
+    lead:'“ชมพูพีช” ของคุณกับของเพื่อนอาจอยู่คนละมุมกระดาน ใบ้ได้แค่สองครั้ง ช่องละคน ใครไวใครได้ แล้วมาดูกันว่าใครตาเพี้ยน',
+    pills:['🎨 กระดาน 288 สี','🥚 ช่องละหนึ่งคน','🎯 ใกล้ก็ได้แต้ม'],
+    how:[['คนใบ้เลือกสี','ผลัดกันเป็นคนใบ้ เปิดการ์ด 4 สี เลือก 1 สี แล้วพูดหรือพิมพ์บอกว่าเป็นสีแบบไหน เช่น “สีเหลืองบับเบิ้ลบี” • ห้ามบอกพิกัดช่อง'],['ส่งตัวละครไปยืน','ทุกคนวางตัวที่ 1 บนช่องที่คิดว่าใช่ ช่องละคน ใครไวใครได้ • คนใบ้พูดเพิ่มอีกหนึ่งคำ แล้ววางตัวที่ 2 ห้ามซ้อนกับใคร • ถ้าเปิด ⚔️ ท้าชิงช่อง กดช่องที่มีคนเพื่อดวลมินิเกมแย่งช่องได้ตาละครั้ง เสมอ = เจ้าของอยู่ต่อ'],['เฉลยแล้วนับแต้ม','ตรงช่อง +3 • ในกรอบ 3×3 +2 • ขอบของกรอบ 5×5 +1 (นับทั้งสองตัว) • คนใบ้ได้ +1 ต่อทุกตัวที่อยู่ใน 3×3 • มีคนถึงเป้าเมื่อไร จบตานั้น คะแนนสูงสุดชนะ']] },
   niti: { id:'niti', type:'nt', name:'นิติว่าไงนักสืบว่างั้น', emoji:'🔬', packs:[], item:'คดี', unit:'คดี', roles:true, min:NT_MIN, max:NT_MAX, h1:['นิติว่าไง','นักสืบว่างั้น'], art:'🔬', float:'ศพหน้ายิ้ม…แปลว่าอะไร?',
     blurb:'หมอนิติรู้ความจริงทั้งหมดแต่พูดไม่ได้ ใบ้ได้แค่บนผลตรวจ นักสืบต้องหาให้ครบว่าใครคือฆาตกร ใช้อาวุธอะไร และทิ้งหลักฐานชิ้นไหน',
     lead:'ไพ่ทุกใบเปิดอยู่ตรงหน้า หนึ่งคู่ในนั้นคือความจริง นิติชี้ให้ได้แค่คำใบ้บนกระดาน ที่เหลือคือการเถียงกันของนักสืบ…ที่มีฆาตกรนั่งเถียงอยู่ด้วย',
@@ -188,10 +194,10 @@ const GAMES = {
     pills:['🗡️ นักลอบฆ่า','🩸 ภาพสุดท้าย','🐍 ภาพปลอม'],
     how:[['กลางคืน','นักลอบฆ่าตกลงกันเลือกเหยื่อ 1 คน • บอดี้การ์ดคุ้มกันได้ 1 คน • กองกลางมีภาพ 9 ใบ'],['ภาพสุดท้าย','ผู้ตายเลือกภาพ 1 ใบที่ใบ้ว่าใครฆ่า (สี นิสัย ชื่อ คำพูด) แล้วนักลอบฆ่าเลือกภาพปลอมปนอีก 2 ใบ • นักสืบกับผู้บงการเห็นว่าใบไหนจริง'],['โหวตไล่','กลางวันคุยแล้วโหวต ต้องได้เสียงเกินครึ่งถึงไล่ออก • ไล่นักลอบฆ่าหมด = คนในบ้านชนะ • นักลอบฆ่าเท่ากับฝ่ายดี = งูพิษชนะ']] },
   yadong: { id:'yadong', type:'yd', name:'ไพ่เนียนซาลูน', emoji:'🤠', packs:[], item:'ไพ่', unit:'ใบ', roles:false, min:YD_MIN, max:YD_MAX, h1:['ไพ่เนียน','ซาลูน'], art:'🤠', float:'คิง 3 ใบจ้า…เนียน ๆ',
-    blurb:'วงไพ่ในซาลูนลุงบิล ลงไพ่คว่ำแล้วบอกว่าเป็นไพ่ประจำวง ใครจับโกหกได้ คนผิดต้องกระดกวิสกี้ลุ้น ยิ่งดื่มยิ่งเสี่ยงฟุบ!',
-    lead:'ทุกตาลุงบิลประกาศไพ่ประจำวง แจ๊ค แหม่ม คิง หรือเอซ ลงไพ่คว่ำ 1–3 ใบแล้วบอกหน้าเนียนว่า “ใช่ทั้งหมด” คนถัดไปจะเชื่อ หรือจะตะโกนว่าโกหก?',
+    blurb:'วงไพ่ในซาลูนลุงบิล ลงไพ่คว่ำแล้วบอกว่าเป็นอะไรก็ได้ ใครก็จับโกหกได้ คนผิดต้องกระดกวิสกี้ลุ้น ยิ่งดื่มยิ่งเสี่ยงฟุบ!',
+    lead:'แข่งกันทิ้งไพ่ให้หมดมือ ลงไพ่คว่ำ 1–3 ใบ แล้วเลือกบอกเองว่าเป็นแจ๊ค แหม่ม คิง หรือเอซ ใครในวงไม่เชื่อ ตะโกนโกหกได้ทุกคน',
     pills:['🂠 ลงไพ่คว่ำ','📣 โกหก!','🥃 วิสกี้ลุ้น'],
-    how:[['ลงไพ่เนียน ๆ','ทุกคนได้ไพ่ 5 ใบ ลุงบิลประกาศไพ่ประจำวง (J Q K หรือ A) • ตาคุณ ลงคว่ำ 1–3 ใบ แล้วบอกว่าเป็นไพ่ประจำวงทั้งหมด (โกหกได้) • 🃏 โจ๊กเกอร์แทนอะไรก็ได้'],['โกหก!','คนถัดไปลงต่อ หรือตะโกน “โกหก!” เปิดไพ่ชุดล่าสุด มีใบที่ไม่ใช่ = คนลงโกหก ต้องดื่ม • ถ้าจริงทั้งหมด คนเรียกดื่มเอง • ไพ่หมดมือแล้วถึงตา ต้องเรียกโกหก'],['วิสกี้ลุ้น','แก้วแรกมีโอกาสฟุบ 1/6 แก้วต่อไป 1/5, 1/4 … ฟุบแล้วออกจากวง • ดื่มแล้วแจกไพ่ใหม่ทั้งวง • คนสุดท้ายที่ยังนั่งตัวตรงชนะ +2 แต้ม']] },
+    how:[['ลงไพ่เนียน ๆ','ทุกคนได้ไพ่ 5 ใบ • ตาคุณ ลงคว่ำ 1–3 ใบ แล้วเลือกบอกเองว่าเป็น J Q K หรือ A (โกหกได้) • 🃏 โจ๊กเกอร์แทนอะไรก็ได้ • หมดมือก่อนเพื่อนโดยไม่มีใครจับได้ คนถือไพ่เยอะสุดต้องดื่ม แล้วแจกใหม่'],['โกหก!','ทุกคนในวงตะโกน “โกหก!” ได้ จนกว่าคนถัดไปจะลงทับ (มีเวลาจับอย่างน้อย 4 วิ) • โกหกจริง คนลงต้องดื่ม และไพ่ชุดนั้นกลับเข้ามือ • ถ้าพูดจริง คนเรียกดื่มเอง'],['วิสกี้ลุ้น','แก้วแรกมีโอกาสฟุบ 1/6 แก้วต่อไป 1/5, 1/4 … ฟุบแล้วออกจากวง • คนสุดท้ายที่ยังนั่งตัวตรงชนะ +2 แต้ม']] },
   quiz: { id:'quiz', type:'qz', name:'ศึกควิซไวไฟ', emoji:'⚡', packs:[], item:'คำถาม', unit:'ข้อ', roles:false, min:QZ_MIN, max:QZ_MAX, h1:['ศึกควิซ','ไวไฟ'], art:'⚡', float:'ก ข ค ง…กดเลย!',
     blurb:'เกมโชว์ตอบคำถามแข่งกันสด ๆ เลือกหมวดที่ชอบ ทุกคนกดตอบพร้อมกัน ถูกแล้วยิ่งไวยิ่งได้แต้มเยอะ!',
     lead:'ขึ้นเวทีศึกควิซไวไฟ คำถามโผล่ขึ้นจอพร้อมกันทุกเครื่อง มี 4 ตัวเลือก ก ข ค ง ใครตอบถูกเร็วที่สุดเก็บแต้มมากที่สุด จบเกมขึ้นโพเดียม',
@@ -233,6 +239,7 @@ const COPY = {
   kwai:{stamp:'ห้ามตัน!',floatSub:'พิมพ์คำในหมวดให้ทันเวลา',joinH:'รวมแก๊งมาแข่งพิมพ์',howH:'กติกาคำไว'},
   draw:{stamp:'วาดเลย!',floatSub:'วาดโครง AI แต่ง เพื่อนทาย',joinH:'รวมแก๊งนักวาด',howH:'กติกา วาดตามสั่ง'},
   taak:{stamp:'ห้ามบอกเลข!',floatSub:'พูดเป็นคำ ให้เพื่อนเดาระดับ',joinH:'ชวนแก๊งมาตากผ้า',howH:'กติกาตากผ้าเรียงใจ'},
+  sirai:{stamp:'ห้ามบอกพิกัด!',floatSub:'ฟังแล้วรีบไปยืนให้ถูกช่อง',joinH:'ชวนแก๊งมาเถียงเรื่องสี',howH:'กติกาสีไรวะ'},
   niti:{stamp:'ห้ามพูดใบ้!',floatSub:'ใบ้ได้แค่บนผลตรวจ',joinH:'เรียกทีมสืบสวนเข้าที่เกิดเหตุ',howH:'คู่มือไขคดี'},
   insider:{stamp:'อย่ารู้มากเกินไป!',floatSub:'ถามได้ ตอบแค่ ใช่ / ไม่ใช่',joinH:'รวมแก๊ง หาคนรู้มาก',howH:'กติกา Insider'},
   clue:{stamp:'ห้ามใบ้เกิน!',floatSub:'คำเดียว โยงให้ได้หลายใบ',joinH:'รวมแก๊ง แบ่งทีมแดง–ฟ้า',howH:'กติกาแก๊งใบ้คำ'},
@@ -456,6 +463,8 @@ function App() {
     if(G.type==='dr'){clearPics(db,roomCode);const rd=makeDrRound(ids,room.settings?.dr||{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='tk'){const rd=makeTkRound(ids,room.settings?.tk||{},(room.round?.number||0)+1,Date.now()+skew,room.tkMem);
+      await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
+    if(G.type==='hu'){const rd=makeHuRound(ids,room.settings?.hu||{},(room.round?.number||0)+1,Date.now()+skew,room.huMem);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,badHist:nextHist([]),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
     if(G.type==='nt'){const rd=makeNtRound(ids,room.settings?.nt||{},(room.round?.number||0)+1,Date.now()+skew,hist,room.ntMem);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:rd,ntMem:ntMem(rd),badHist:nextHist(ids.filter(id=>isBad(rd.roles[id]))),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
@@ -797,6 +806,14 @@ function App() {
         {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🧺 แจกผ้า ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='tk'&&room.status!=='lobby'&&room.round?.kind==='tk'&&<TkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
+      {G.type==='hu'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=HU_MIN&&n<=HU_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>มาดูกันว่าใครตาเพี้ยน!</h2>
+        <p className="hint">เล่นได้ {HU_MIN}–{HU_MAX} คน • เปิดห้องเสียงไว้พูดคำใบ้ หรือพิมพ์ให้ขึ้นจอก็ได้</p>
+        {n>HU_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {HU_MAX} คน — ตอนนี้มี {n} คน</div>}
+        <HuLobby db={db} roomCode={roomCode} room={room} isHost={isHost}/>
+        <div className="score-rules"><b>🏅 คะแนน (เล่นถึง {room.settings?.hu?.goal||HU_GOAL})</b><span>ตรงช่อง +3 • ในกรอบ 3×3 +2 • ขอบ 5×5 +1 • คนใบ้ +1 ต่อตัวที่อยู่ใน 3×3 • ผู้ชนะได้แต้มสะสมของห้อง +{HU_WIN}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>
+        {outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}
+        {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>🎨 กางกระดานสี ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
+      {G.type==='hu'&&room.status!=='lobby'&&room.round?.kind==='hu'&&<HuGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {G.type==='nt'&&room.status==='lobby'&&(()=>{const n=players.length,ok=n>=NT_MIN&&n<=NT_MAX;return <><span className="eyebrow">พร้อมยัง?</span><h2>มีคดีใหม่เข้ามา!</h2>
         <p className="hint">เล่นได้ {NT_MIN}–{NT_MAX} คน • เกมละประมาณ {Math.round(ntSet(room.settings?.nt).rounds*(ntSet(room.settings?.nt).talk+60)/60)+3} นาที • เปิดห้องเสียงไว้เถียงกัน (นิติห้ามพูด)</p>
         {n>NT_MAX&&<div className="warn">⚠️ เกมนี้เล่นได้สูงสุด {NT_MAX} คน — ตอนนี้มี {n} คน</div>}
@@ -903,8 +920,8 @@ function App() {
       {G.type==='pk'&&room.status!=='lobby'&&room.round?.kind==='pk'&&<PkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {room.status==='lobby'&&<TimingSet gid={G.id} db={db} roomCode={roomCode} room={room} isHost={isHost}/>}
       </section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
-      {room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
-      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
+      {room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','hu','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
+      {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','hu','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
     </main>}
     <footer><span>🎲 {BRAND} • เวอร์ชัน {APP_VERSION}</span><span>ทำมาให้แก๊งเพื่อนจับโป๊ะกัน 🐘</span></footer>
   </div>

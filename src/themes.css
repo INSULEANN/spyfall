@@ -373,6 +373,17 @@ body{min-height:100vh}
 }
 [data-theme="kwai"] .hero h1 em{color:#ffe14d;text-shadow:0 0 22px #ff4f8b66}
 
+/* 🖍️ สีไรวะ — ห้องศิลป์ตอนค่ำ ผนังม่วงเข้มให้กระดานสีเด่น เหลืองสีเทียน */
+[data-theme="sirai"]{
+  --display:'Mitr',sans-serif;--display-weight:700;--radius:18px;
+  --bg:#161129;--panel:#211a3b;--inset:#1a1430;--chip:#33295a;--glow:#5a3f98;
+  --text:#faf7ff;--soft:#ddd5f2;--muted:#a99fca;--dim:#756b98;
+  --accent:#ffd23f;--accent-hi:#ffe48a;--accent-2:#ff7eb0;--on-accent:#2a1c00;
+  --hero-1:#1a1236;--hero-2:#4a2f8c;--hero-3:#a83f78;
+  --pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M12 12h14v14h-14zM34 34h14v14h-14z' fill='%23ffd23f' fill-opacity='.035'/%3E%3C/svg%3E");
+}
+[data-theme="sirai"] .hero h1 em{color:#ffe48a;text-shadow:0 0 22px #ff7eb066}
+
 /* 🧺 ตากผ้าเรียงใจ — เช้าวันแดดจ้า ผ้าคราม ราวไม้ไผ่ ทุ่งนา */
 [data-theme="taak"]{
   --display:'Mitr',sans-serif;--display-weight:700;--radius:18px;

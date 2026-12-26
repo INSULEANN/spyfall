@@ -26,7 +26,7 @@ function out(c) {
   return sfxBus;
 }
 // [ความยาวก้อง (วิ), ความดังก้อง, ความทึบ 0-1]
-const ROOMS = { hub: [0.7, 0.16, 0.5], spyfall: [1.6, 0.26, 0.45], spy: [1.1, 0.24, 0.6], insider: [1.1, 0.24, 0.6], niti: [1.5, 0.26, 0.5], explore: [1.8, 0.26, 0.55], werewolf: [2.4, 0.34, 0.6], snake: [2.0, 0.32, 0.6], cake: [0.8, 0.2, 0.5], dig: [2.4, 0.36, 0.7], checkpoint: [1.2, 0.2, 0.4], yadong: [0.9, 0.22, 0.65], pokdeng: [0.8, 0.16, 0.6], poker: [0.9, 0.18, 0.65], quiz: [1.4, 0.24, 0.35], clue: [1.3, 0.22, 0.4], headword: [0.9, 0.18, 0.4], taak: [1.0, 0.12, 0.3] };
+const ROOMS = { hub: [0.7, 0.16, 0.5], spyfall: [1.6, 0.26, 0.45], spy: [1.1, 0.24, 0.6], insider: [1.1, 0.24, 0.6], niti: [1.5, 0.26, 0.5], explore: [1.8, 0.26, 0.55], werewolf: [2.4, 0.34, 0.6], snake: [2.0, 0.32, 0.6], cake: [0.8, 0.2, 0.5], dig: [2.4, 0.36, 0.7], checkpoint: [1.2, 0.2, 0.4], yadong: [0.9, 0.22, 0.65], pokdeng: [0.8, 0.16, 0.6], poker: [0.9, 0.18, 0.65], quiz: [1.4, 0.24, 0.35], clue: [1.3, 0.22, 0.4], headword: [0.9, 0.18, 0.4], taak: [1.0, 0.12, 0.3], sirai: [0.9, 0.16, 0.4] };
 function impulse(c, sec, damp) {
   const n = Math.floor(c.sampleRate * sec), b = c.createBuffer(2, n, c.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; const a = 1 - damp * (0.4 + 0.55 * k); y += a * ((Math.random() * 2 - 1) - y); d[i] = y * Math.pow(1 - k, 2.8); } }
@@ -374,6 +374,16 @@ THEMES.yadong = { ...(THEMES.deal || {}),
   knock: () => { tone(400, 1.4, { type: 'sawtooth', gain: 0.05, to: 60, lp: 1200, vib: 20, vibRate: 7 }); thump(1.1, 0.55); noise(0.4, { at: 1.1, gain: 0.12, freq: 500 }); arp([1568, 1319, 1568, 1319], 0.12, { gain: 0.03, at: 1.4 }); },
 };
 THEMES.taak = { ...(THEMES.deal || {}), win: () => { arp([523, 659, 784, 988, 1319], 0.09, { type: 'triangle', gain: 0.08 }); [0.5, 0.66].forEach(at => bell(2093, 0.6, { at, gain: 0.03 })); } }; // ตากผ้าเรียงใจ
+// สีไรวะ: ตัวละครกระโดดลงช่อง • กรอบเฉลยกางทีละขั้น • นับแต้ม
+THEMES.sirai = { ...(THEMES.draw || {}),
+  place: () => { tone(420, 0.12, { type: 'triangle', gain: 0.07, to: 760 }); thump(0.1, 0.16); },
+  ring: () => arp([659, 880], 0.08, { type: 'triangle', gain: 0.07 }), ring2: () => arp([523, 698], 0.08, { type: 'triangle', gain: 0.06 }),
+  tally: () => arp([784, 988, 1175, 1568], 0.07, { type: 'triangle', gain: 0.06 }),
+  // ท้าชิงช่อง: ช่องไม่ว่าง (เบา ๆ) • ท้าดวล • เริ่ม • กดรัว • แพ้ชนะ
+  sorry: () => { tone(330, 0.1, { type: 'triangle', gain: 0.06, to: 290 }); tone(262, 0.16, { type: 'triangle', gain: 0.06, at: 0.12, to: 220 }); },
+  duel: () => { noise(0.12, { gain: 0.07, freq: 2600, type: 'bandpass', q: 2 }); arp([392, 523], 0.1, { type: 'triangle', gain: 0.07, at: 0.08 }); }, duelgo: () => tone(1047, 0.18, { type: 'triangle', gain: 0.07 }),
+  tap: () => tone(300 + Math.random() * 60, 0.05, { type: 'triangle', gain: 0.05 }), duelwin: () => arp([523, 659, 784, 1047], 0.07, { type: 'triangle', gain: 0.07 }), duellose: () => arp([392, 330, 262], 0.12, { type: 'triangle', gain: 0.06 }),
+};
 THEMES.snake = THEMES.werewolf; // อีนังงูพิษ ใช้ชุดเสียงกลางคืน/โหวตเดียวกับแวร์วูฟ
 export const setSfxTheme = t => { theme = t || 'hub'; warmed = ''; if (ctx?.state === 'running') warm(); };
 let warmed = ''; const warm = () => { if (warmed === theme || !ctx) return; warmed = theme; preload(ctx, theme); };

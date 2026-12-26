@@ -32,6 +32,7 @@ export const MAP = {
   kwai: { start: 'zap;zap@.18;zap@.36', join: 'zap*.7', click: 'key*.8', select: 'key', confirm: 'zap*.8', wrong: 'buzzer;zap', yourTurn: '+zap*.6' },
   draw: { start: '+pencil;pencil@.45', join: 'pencil', select: 'pencil', confirm: '+flip' },
   taak: { start: '+cloth;birds@.3', join: 'cloth', click: 'click', select: 'cloth', confirm: 'cloth*1.3', card: 'cloth' },
+  sirai: { start: 'pencil;pencil@.35;pop@.7', join: 'pencil', click: 'click', select: 'pop*.6', confirm: 'pencil;pop@.25', place: 'pop*1.2;sack@.05*.7', wrong: 'whoosh;buzzer@.12*.8', tension: 'heartbeat*1.2', reveal: 'slam*.9;gasp@.25', ring: '+whoosh', ring2: '+whoosh', tally: '+applause*.7', win: '+cheer@.2;applause@.5' },
   dig: { start: 'shovel;shovel@.5;pickaxe@1', join: 'shovel', click: 'click', select: 'card', vote: 'knock', confirm: 'shovel', card: 'shovel', yourTurn: '+pickaxe*.7', win: '+coins@.3;applause@.6' },
   pics: { start: '+shutter;shutter@.3', join: 'shutter', confirm: 'shutter', card: 'card' },
   yadong: { start: 'pour;glasses@1.1', join: 'glasses*.7', click: 'chip', select: 'card', confirm: 'slam', yourTurn: 'glasses', liar: 'slam*1.4;gasp@.2', tension: 'gulp;heartbeat@.5*1.4', survive: '+glasses@.2', knock: 'bodyfall;glasses@.5' },

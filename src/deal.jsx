@@ -2,7 +2,7 @@
 // ระหว่างเจรจาใครก็เล่นการ์ดขัดขาได้: ข้าคุมเอง • ห้าม! • พักร้อน • คอนเนคชั่น • ซื้อหุ้น ×3
 // เล่นการ์ดแล้วทุกคนต้องรอ 2 วิ • กดปิดดีลแล้วนับถอยหลัง 5 วิ ระหว่างนั้นสวนได้
 // (กลไกแนวเกมเจรจาที่มีอยู่ทั่วไป แต่ชื่อ ดีล ภาพ ธีมเป็นของเราเองทั้งหมด)
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ref, runTransaction } from 'firebase/database';
 import { RotateCcw } from 'lucide-react';
 import { play as sfx } from './sfx.js';
@@ -10,6 +10,7 @@ import { shuffle, rint } from './rand.js';
 import { Avatar, HostBar, SecH, Outcome, Leaderboard, TimerRing } from './ui.jsx';
 import { CardImg } from './cards.jsx';
 import { FILM_MS } from './intro.jsx';
+import { DealFx, DICE_MS, FX_MS, FX_SMALL } from './dealfx.jsx';
 import './deal.css';
 
 export const DEAL_MIN = 3, DEAL_MAX = 6;
@@ -71,6 +72,8 @@ const hand = (r, id) => r.hands?.[id] || [];
 export const curOf = r => r.order[r.turn];
 const inGame = (r, id) => r.order.includes(id) && !r.out?.[id];
 function say(r, text, extra) { r.log = [...(r.log || []), { text, t: Date.now(), ...extra }].slice(-40); }
+// บอกทุกเครื่องว่าใครเพิ่งทำอะไร → เล่นอนิเมชันใน dealfx.jsx (k = roll/draw/fail/ask/cand/yes/no/add/del)
+function did(r, k, by, x) { r.did = { n: (r.did?.n || 0) + 1, k, by, ...x }; }
 function draw(r, id, n) {
   for (let i = 0; i < n; i++) {
     if (!(r.deck || []).length) { if (!(r.discard || []).length) break; r.deck = shuffle(r.discard); r.discard = []; }
@@ -153,9 +156,9 @@ function nextTurn(cur, now) {
 export const tileDeal = r => { const di = r.tiles?.[r.pos]; return di != null && di >= 0 ? di : null; };
 export function rollDeal(cur, me, now, die = 1 + rint(6)) {
   const r = cur.round; if (cur.status !== 'playing' || r.phase !== 'turn' || curOf(r) !== me || r.rolled) return;
-  r.lastRoll = { by: me, die, at: now };
+  r.lastRoll = { by: me, die, at: now }; did(r, 'roll', me, { die });
   if ((r.endNums || []).includes(die)) { say(r, `🎴 {${me}} ทอยได้ ${die} ตรงการ์ดจบเกม — เกมจบ!`, { by: me, act: `🎲 ${die} จบเกม!`, end: true }); return finish(cur, 'number'); }
-  r.pos = (r.pos + die) % TILES; r.rolled = true; r.at = now; const di = tileDeal(r);
+  r.pos = (r.pos + die) % TILES; r.rolled = true; r.at = now + DICE_MS; const di = tileDeal(r);
   say(r, di == null ? `🎲 {${me}} ทอยได้ ${die} — ช่องนี้ปิดดีลไปแล้ว ต้องจั่วการ์ด` : `🎲 {${me}} ทอยได้ ${die} มาหยุดที่ ${DEALS[di].e} ${DEALS[di].n} (${DEALS[di].v} M) — จะเปิดดีลหรือจั่วการ์ด?`, { by: me, act: `🎲 ${die}` });
   return cur;
 }
@@ -175,7 +178,7 @@ export function openDeal(cur, me, now) {
 // จั่วการ์ด 3 ใบแล้วจบตา
 export function drawTurn(cur, me, now) {
   const r = cur.round; if (cur.status !== 'playing' || r.phase !== 'turn' || curOf(r) !== me) return;
-  draw(r, me, DRAW_N); say(r, `🃏 {${me}} จั่วการ์ด ${DRAW_N} ใบ`, { by: me, act: `🃏 +${DRAW_N}` }); return nextTurn(cur, now);
+  const c = Math.min(DRAW_N, (r.deck || []).length + (r.discard || []).length); draw(r, me, DRAW_N); if (c) did(r, 'draw', me, { c }); say(r, `🃏 {${me}} จั่วการ์ด ${DRAW_N} ใบ`, { by: me, act: `🃏 +${DRAW_N}` }); return nextTurn(cur, now);
 }
 // เจ้าของดีลปรับข้อเสนอ: others = {id: จำนวนส่วน} ของทุกคนในดีลยกเว้นตัวเอง (ตัวเองได้ที่เหลือ)
 export function setOffer(cur, me, others, now) {
@@ -201,6 +204,7 @@ export function askShare(cur, me, want, now) {
   const D = DEALS[n.deal]; if (!slotsOf(D).some(p => n.seats?.[p] === me)) return;
   const w = Math.max(0, Math.min(D.v, Math.floor(+want || 0))); const inDeal = partsOf(n).includes(me);
   n.ask = { ...(n.ask || {}), [me]: w }; if (n.ok?.[me] === true) n.ok = { ...n.ok, [me]: false };
+  did(r, inDeal ? 'ask' : 'cand', me, { w });
   say(r, inDeal ? `🙏 {${me}} ขอ ${w} ส่วน` : `🙋 {${me}} เสนอตัว ขอแค่ ${w} ส่วน`, { by: me, act: inDeal ? `🙏 ขอ ${w} ส่วน` : `🙋 ขอแค่ ${w} ส่วน` });
   guard(r, now); return cur;
 }
@@ -208,15 +212,15 @@ export function askShare(cur, me, want, now) {
 export function answer(cur, me, yes, now) {
   const r = cur.round; const n = r.nego; if (cur.status !== 'playing' || r.phase !== 'nego' || me === n.boss || !partsOf(n).includes(me)) return;
   if (yes && n.ask?.[me] != null) { const a = { ...n.ask }; delete a[me]; n.ask = Object.keys(a).length ? a : null; }
-  n.ok = { ...(n.ok || {}), [me]: !!yes }; say(r, `${yes ? '✅' : '❌'} {${me}} ${yes ? 'ตกลง' : 'ไม่เอา'} (${n.offer?.[me] || 0} ส่วน)`, { by: me, act: yes ? '✅ ตกลง!' : '❌ ไม่เอา!' }); guard(r, now); return cur;
+  n.ok = { ...(n.ok || {}), [me]: !!yes }; did(r, yes ? 'yes' : 'no', me); say(r, `${yes ? '✅' : '❌'} {${me}} ${yes ? 'ตกลง' : 'ไม่เอา'} (${n.offer?.[me] || 0} ส่วน)`, { by: me, act: yes ? '✅ ตกลง!' : '❌ ไม่เอา!' }); guard(r, now); return cur;
 }
 export const canClose = n => { if (!n) return false; const D = DEALS[n.deal]; const ch = n.chosen || []; return D.need.every(p => n.seats?.[p]) && ch.length === pickOf(D) && ch.every(p => n.seats?.[p]) && partsOf(n).filter(id => id !== n.boss).every(id => n.ok?.[id] === true); };
 // เจ้าของดีลเลือก/เอาออก หุ้นส่วนตัวเลือก (ครบ pick ราย ถึงปิดดีลได้)
 export function chooseOpt(cur, me, p, now) {
   const r = cur.round; const n = r.nego; if (cur.status !== 'playing' || r.phase !== 'nego' || n.boss !== me) return;
   const D = DEALS[n.deal]; if (!optOf(D).includes(p)) return; const ch = n.chosen || [];
-  if (ch.includes(p)) { n.chosen = ch.filter(x => x !== p); say(r, `🧩 {${me}} เอา${PARTNERS[p].n}ออกจากดีล`, { by: me, act: `➖ ${PARTNERS[p].n}` }); }
-  else { if (!n.seats?.[p] || ch.length >= pickOf(D)) return; n.chosen = [...ch, p]; say(r, `🧩 {${me}} เลือก${PARTNERS[p].n} ({${n.seats[p]}}) เข้าดีล`, { by: me, act: `➕ ${PARTNERS[p].n}` }); }
+  if (ch.includes(p)) { n.chosen = ch.filter(x => x !== p); did(r, 'del', me, { p, pn: PARTNERS[p].n }); say(r, `🧩 {${me}} เอา${PARTNERS[p].n}ออกจากดีล`, { by: me, act: `➖ ${PARTNERS[p].n}` }); }
+  else { if (!n.seats?.[p] || ch.length >= pickOf(D)) return; n.chosen = [...ch, p]; did(r, 'add', me, { p, pn: PARTNERS[p].n }); say(r, `🧩 {${me}} เลือก${PARTNERS[p].n} ({${n.seats[p]}}) เข้าดีล`, { by: me, act: `➕ ${PARTNERS[p].n}` }); }
   touch(r, now); guard(r, now); return cur;
 }
 // เจ้าของดีลกดปิดดีล (ทุกที่นั่งครบ + ทุกคนตกลงแล้ว) → นับถอยหลัง 5 วิ ระหว่างนั้นคนอื่นยังสวนการ์ดได้
@@ -243,7 +247,7 @@ function failDeal(cur, now, why) {
   const r = cur.round; const n = r.nego; const D = DEALS[n.deal];
   returnClans(r);
   say(r, `💨 ดีล ${D.e} ${D.n} ล่ม${why ? ` — ${why}` : ''} • {${n.roller}} ได้การ์ดปลอบใจ 1 ใบ`, { by: n.boss, act: '💨 ดีลล่ม' });
-  if (inGame(r, n.roller)) draw(r, n.roller, 1);
+  const c = inGame(r, n.roller) && (r.deck || []).length + (r.discard || []).length ? 1 : 0; if (c) draw(r, n.roller, 1); did(r, 'fail', n.boss, { to: n.roller, c });
   return nextTurn(cur, now);
 }
 export function cancelDeal(cur, me, now) { const r = cur.round; if (cur.status !== 'playing' || r.phase !== 'nego' || r.nego.boss !== me) return; return failDeal(cur, now, 'เจ้าของดีลถอนตัว'); }
@@ -387,8 +391,8 @@ function Board({ r, res, myId, av, nameOf, center }) {
   const [shown, setShown] = useState(r.pos); const tm = useRef(null);
   useEffect(() => {
     clearInterval(tm.current); if (shown === r.pos) return;
-    tm.current = setInterval(() => setShown(s => { const nx = (s + 1) % TILES; if (nx === r.pos) clearInterval(tm.current); return nx; }), 170);
-    return () => clearInterval(tm.current);
+    const wait = setTimeout(() => { tm.current = setInterval(() => setShown(s => { if (s === r.pos) { clearInterval(tm.current); return s; } return (s + 1) % TILES; }), 170); }, DICE_MS); // รอเต๋าหยุดก่อน
+    return () => { clearTimeout(wait); clearInterval(tm.current); };
   }, [r.pos]);
   const n = r.nego; const [pr, pc] = RING[shown];
   return <div className="db">
@@ -416,9 +420,24 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
   const myTurn = !res && r.phase === 'turn' && cur === myId && meIn;
   const myHand = hand(r, myId); const parts = n ? partsOf(n) : []; const iBoss = n?.boss === myId; const iPart = parts.includes(myId) && !iBoss;
   const [pickCard, setPickCard] = useState(null);
+  // อนิเมชัน "ใครทำอะไร" + ทอยเต๋า (ระหว่างเต๋ากลิ้ง ซ่อนผลและปุ่มเลือกไว้ก่อน)
+  const [act, setAct] = useState(null); const actN = useRef(r.did?.n || 0); const box = useRef(null);
+  const [rolling, setRolling] = useState(false); const rollAt = useRef(r.lastRoll?.at || 0);
+  useLayoutEffect(() => {
+    const E = r.did; if (!E || E.n <= actN.current) return; actN.current = E.n;
+    const b = box.current?.querySelector('.db-mid')?.getBoundingClientRect(); const seen = b && b.top > -b.height * 0.3 && b.bottom < window.innerHeight + b.height * 0.3; // กลางกระดานอยู่บนจอไหม ไม่อยู่ = เด้งกลางจอ
+    const mine = E.c && (E.to || E.by) === myId ? hand(r, myId).slice(-E.c) : null;
+    setAct({ ev: E, mine, over: E.k === 'roll' && !!res, at: seen ? { x: Math.max(180, Math.min(window.innerWidth - 180, b.left + b.width / 2)), y: b.top + b.height / 2 } : null });
+    sfx(sound, E.k === 'roll' ? 'roll' : E.k === 'draw' ? 'draw' : E.k === 'fail' ? 'lose' : 'select');
+    const t = setTimeout(() => setAct(a => (a?.ev.n === E.n ? null : a)), FX_MS[E.k] || FX_SMALL); return () => clearTimeout(t);
+  }, [r.did?.n]);
+  useLayoutEffect(() => {
+    const at = r.lastRoll?.at || 0; if (at <= rollAt.current) return; rollAt.current = at; setRolling(true);
+    const t = setTimeout(() => { setRolling(false); sfx(sound, 'confirm'); }, DICE_MS); return () => { clearTimeout(t); setRolling(false); };
+  }, [r.lastRoll?.at]);
   // เปิดดีลใหม่ → เด้งการ์ดตัวคูณให้ทุกคนเห็นว่าดีลนี้คุ้มแค่ไหน
   const [multFx, setMultFx] = useState(null); const multAt = useRef(r.nego?.start || 0);
-  useEffect(() => { const N = r.nego; if (!N?.mult || N.start <= multAt.current) return; multAt.current = N.start; setMultFx({ deal: N.deal, mult: N.mult }); sfx(sound, 'reveal'); const t = setTimeout(() => setMultFx(null), 3800); return () => clearTimeout(t); }, [r.nego?.start]);
+  useEffect(() => { const N = r.nego; if (!N?.mult || N.start <= multAt.current) return; multAt.current = N.start; setMultFx({ deal: N.deal, mult: N.mult, by: N.roller }); sfx(sound, 'reveal'); const t = setTimeout(() => setMultFx(null), 3800); return () => clearTimeout(t); }, [r.nego?.start]);
   const [flip, setFlip] = useState(null); const flipAt = useRef(r.lastPay?.at || 0);
   useEffect(() => { const L = r.lastPay; if (!L || L.at <= flipAt.current) return; flipAt.current = L.at; setFlip(L); const t = setTimeout(() => setFlip(null), 5200); return () => clearTimeout(t); }, [r.lastPay?.at]);
   const tx = f => runTransaction(ref(db, `rooms/${roomCode}`), c => { if (!c || c.status !== 'playing' || c.round?.kind !== 'deal') return; const R = c.round; R.hands = R.hands || {}; R.money = R.money || {}; R.ctrl = R.ctrl || {}; R.deck = R.deck || []; R.discard = R.discard || []; R.log = R.log || []; if (R.nego) R.nego.seats = R.nego.seats || {}; return f(c); });
@@ -437,19 +456,18 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
   // เสียง
   const prev = useRef(null);
   useEffect(() => {
-    const s = { ph: r.phase, turn: r.turn, closed: r.closed || 0, log: (r.log || []).length, res: !!res, boss: n?.boss || '' }; const p = prev.current; prev.current = s; if (!p) return;
+    const s = { did: r.did?.n || 0, ph: r.phase, turn: r.turn, closed: r.closed || 0, log: (r.log || []).length, res: !!res, boss: n?.boss || '' }; const p = prev.current; prev.current = s; if (!p) return;
     if (s.res && !p.res) { setTimeout(() => sfx(sound, res.winner === myId ? 'win' : 'lose'), FILM_MS); return; }
     if (s.closed > p.closed) sfx(sound, 'cash');
-    else if (s.ph === 'nego' && p.ph !== 'nego') sfx(sound, 'roll');
-    else if (s.log > p.log) sfx(sound, 'card');
+    else if (s.log > p.log && s.did === p.did) sfx(sound, 'card');
     if ((s.turn !== p.turn || s.ph !== p.ph) && s.ph === 'turn' && cur === myId) setTimeout(() => sfx(sound, 'yourTurn'), 250);
   });
 
   useEffect(() => {
     const k = e => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.ctrlKey || e.metaKey || e.altKey) return; const key = e.key.toLowerCase();
-      if (myTurn && key === 'o') { e.preventDefault(); sfx(sound, 'confirm'); tx(c => openDeal(c, myId, srvNow)); }
-      else if (myTurn && key === 'r') { e.preventDefault(); sfx(sound, 'roll'); tx(c => rollDeal(c, myId, srvNow)); }
-      else if (myTurn && key === 'd') { e.preventDefault(); sfx(sound, 'draw'); tx(c => drawTurn(c, myId, srvNow)); } };
+      if (myTurn && !rolling && key === 'o') { e.preventDefault(); sfx(sound, 'confirm'); tx(c => openDeal(c, myId, srvNow)); }
+      else if (myTurn && !rolling && key === 'r') { e.preventDefault(); tx(c => rollDeal(c, myId, srvNow)); }
+      else if (myTurn && !rolling && key === 'd') { e.preventDefault(); tx(c => drawTurn(c, myId, srvNow)); } };
     window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
   });
   const money = id => r.money?.[id] || 0;
@@ -516,7 +534,8 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
     : r.phase === 'nego' ? <div className="mid-nego">{n.die ? <span className="mid-die">{DIE[n.die]}</span> : null}<span className="mid-e">{D.e}</span><b>{D.n}</b><small>{v} M × {mult} = {fmtM(v * mult)} • <Avatar id={n.boss} av={av} size={18} /> คุมดีล</small><TimerRing secs={secs} total={Math.round(NEGO_MS / 1000)} size={40} /></div>
       : <div className="mid-turn"><Avatar id={cur} av={av} size={38} /><b>{cur === myId ? 'ตาคุณ!' : `ตาของ ${nameOf(cur)}`}</b><small>ปิดดีลแล้ว {r.closed || 0}/{TILES}</small>{endNums.length > 0 && <small className="mid-end">🎴 ระวังเลข {endNums.join(' ')}</small>}<TimerRing secs={secs} total={(r.tmT || TURN_MS) / 1000} size={40} /></div>;
 
-  return <div className="deal-game">
+  return <div className="deal-game" ref={box}>
+    {act && <DealFx key={act.ev.n} ev={act.ev} mine={act.mine} at={act.at} over={act.over} av={av} name={you} Card={DealCard} icon={p => <PartnerIcon p={p} size={40} />} />}
     <div className="round-top"><span className="eyebrow">รอบที่ {r.number} • ตาที่ {(r.turns || 0) + 1}</span><span className="cat-tag">💼 ปิดแล้ว {r.closed || 0}/{TILES}</span></div>
     <div className="gcols"><div className="gmain"><Board r={r} res={res} myId={myId} av={av} nameOf={nameOf} center={center} />
       {!res && closeMs > 0 && <div className="close-cd" key={n.closeAt}><small>🤝 {you(n.boss)} กำลังปิดดีล {D.e} {D.n}</small><b key={closeSec}>{closeSec}</b><span>{iBoss ? 'รอให้นับครบ… ถ้าโดนสวน ดีลยังไม่ปิด' : 'ใครจะสวน เล่นการ์ดเลย!'}</span></div>}
@@ -530,12 +549,13 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
     </>}
 
     {/* ตาของคุณ */}
-    {myTurn && (() => { const di = tileDeal(r); const TD = di != null ? DEALS[di] : null; const warn = endNums.length ? `⚠️ ทอยได้ ${endNums.join(' / ')} = จบเกมทันที` : null;
+    {myTurn && rolling && <div className="waiting">🎲 เต๋ากำลังกลิ้ง…</div>}
+    {myTurn && !rolling && (() => { const di = tileDeal(r); const TD = di != null ? DEALS[di] : null; const warn = endNums.length ? `⚠️ ทอยได้ ${endNums.join(' / ')} = จบเกมทันที` : null;
       const openBtn = TD && <button className={r.rolled ? 'primary big-roll' : 'secondary'} onClick={() => { sfx(sound, 'confirm'); tx(c => openDeal(c, myId, srvNow)); }}>💼 เปิดดีล{r.rolled ? 'ช่องนี้' : 'ช่องที่ยืนอยู่'}<small>{TD.e} {TD.n} • {TD.v} M{r.rolled ? '' : ' (ไม่ทอย ไม่จั่ว)'}</small></button>;
-      const drawBtn = <button className="secondary" onClick={() => { sfx(sound, 'draw'); tx(c => drawTurn(c, myId, srvNow)); }}>🃏 จั่วการ์ด {DRAW_N} ใบ<small>แล้วจบตา</small></button>;
+      const drawBtn = <button className="secondary" onClick={() => { tx(c => drawTurn(c, myId, srvNow)); }}>🃏 จั่วการ์ด {DRAW_N} ใบ<small>แล้วจบตา</small></button>;
       return <div className="turn-acts">{r.rolled ? <>{openBtn}{drawBtn}{!TD && <p className="kbd-hint">ช่องนี้ปิดดีลไปแล้ว — จั่วการ์ดจบตา</p>}<p className="kbd-hint">⌨️ กด {TD && <><kbd>O</kbd> เปิดดีล • </>}<kbd>D</kbd> จั่ว</p></>
-        : <><button className="primary big-roll" onClick={() => { sfx(sound, 'roll'); tx(c => rollDeal(c, myId, srvNow)); }}>🎲 ทอยเต๋าเดิน<small>{warn || 'หยุดแล้วค่อยเลือก เปิดดีล หรือ จั่วการ์ด'}</small></button>{openBtn}{drawBtn}<p className="kbd-hint">⌨️ กด <kbd>R</kbd> ทอย{TD && <> • <kbd>O</kbd> เปิดดีลช่องนี้</>} • <kbd>D</kbd> จั่ว</p></>}</div>; })()}
-    {!res && r.phase === 'turn' && !myTurn && <div className="waiting">⏳ รอ {nameOf(cur)} {r.rolled ? 'เลือกเปิดดีลหรือจั่วการ์ด' : 'เลือก ทอยเต๋า / เปิดดีลช่องเดิม / จั่วการ์ด'}… ({secs} วิ)</div>}
+        : <><button className="primary big-roll" onClick={() => { tx(c => rollDeal(c, myId, srvNow)); }}>🎲 ทอยเต๋าเดิน<small>{warn || 'หยุดแล้วค่อยเลือก เปิดดีล หรือ จั่วการ์ด'}</small></button>{openBtn}{drawBtn}<p className="kbd-hint">⌨️ กด <kbd>R</kbd> ทอย{TD && <> • <kbd>O</kbd> เปิดดีลช่องนี้</>} • <kbd>D</kbd> จั่ว</p></>}</div>; })()}
+    {!res && r.phase === 'turn' && !myTurn && <div className="waiting">{rolling ? '🎲' : '⏳ รอ'} {nameOf(cur)} {rolling ? 'กำลังทอยเต๋า' : r.rolled ? 'เลือกเปิดดีลหรือจั่วการ์ด' : 'เลือก ทอยเต๋า / เปิดดีลช่องเดิม / จั่วการ์ด'}… ({secs} วิ)</div>}
 
     {/* เจรจา: บอกชัด ๆ ว่าตอนนี้ต้องทำอะไร แล้วค่อยเป็นรายชื่อคนในดีล */}
     {!res && r.phase === 'nego' && <div className={'nego2' + (iBoss ? ' boss' : iPart ? ' part' : myCand ? ' cand' : '')}>
@@ -552,7 +572,7 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
           : n.ok?.[id] === false ? <span className="ng-st no">❌ ยังไม่เอา</span> : <span className="ng-st">⏳ รอตอบ</span>;
         return <div key={id} className={'ng-p' + (id === myId ? ' me' : '')} style={{ '--uc': colOf(id) }}><Avatar id={id} av={av} size={30} />
           <span className="ng-n"><b>{you(id)}</b><span>{seatsOf(id).map(p => <Dot key={p} p={p} size={16} />)}{st}</span></span>
-          <span className="ng-amt">{iBoss && !isB && <button type="button" className="of-btn" disabled={amt <= 0} onClick={() => bump(id, -1)}>−</button>}<b>{amt}<small>ส่วน</small></b>{iBoss && !isB && <button type="button" className="of-btn" disabled={bossShare <= 0} onClick={() => bump(id, 1)}>+</button>}</span></div>; })}
+          <span className="ng-amt">{iBoss && !isB && <button type="button" className="of-btn" disabled={amt <= 0} onClick={() => bump(id, -1)}>−</button>}<b key={amt}>{amt}<small>ส่วน</small></b>{iBoss && !isB && <button type="button" className="of-btn" disabled={bossShare <= 0} onClick={() => bump(id, 1)}>+</button>}</span></div>; })}
         {missing.map(p => <div key={p} className="ng-miss" style={{ '--pc': PARTNERS[p].c }}><Dot p={p} size={20} off /> 🏖️ {PARTNERS[p].n} ถูก {you(n.away?.[p])} ส่งไปพักร้อน — แก้ได้ด้วย 🛑 ห้าม! หรือ 👥 คอนเนคชั่น{PARTNERS[p].n}</div>)}
       </div>
 
@@ -585,9 +605,10 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
       <button className="secondary" onClick={() => { if (confirm(r.phase === 'nego' ? 'จบการเจรจานี้เลย (ดีลล่ม)?' : `ให้ ${nameOf(cur)} จั่วการ์ดแล้วข้ามตา?`)) tx(c => forceDeal(c, srvNow)); }}>⏭️ {r.phase === 'nego' ? 'จบเจรจา' : `ข้ามตา ${nameOf(cur)}`}</button>
       {r.order.filter(id => inGame(r, id) && !room.players?.[id]).map(id => <button key={id} className="secondary" onClick={() => tx(c => kickDeal(c, id, srvNow))}>🚪 ตัด {nameOf(id)} ออก</button>)}</HostBar>}
     <SecH icon="📜">เกิดอะไรขึ้นบ้าง</SecH>
-    <ul className="head-log">{[...(r.log || [])].reverse().slice(0, 8).map((e, i) => <li key={i} className={e.win ? 'win-line' : ''}>{nm(e.text)}</li>)}</ul>
+    <ul className="head-log">{(rolling ? (r.log || []).slice(0, -1) : [...(r.log || [])]).reverse().slice(0, 8).map((e, i) => <li key={i} className={e.win ? 'win-line' : ''}>{nm(e.text)}</li>)}</ul>
     {endFx && !res && <div className="pay-fx end-fx" onClick={() => setEndFx(null)}><div className="pay-box"><span className="pay-deal">🎴 เปิดการ์ดจบเกมใบใหม่!</span><div className="money-card"><div className="mc-in"><div className="mc-back">🎴</div><div className="mc-front end"><small>การ์ดจบเกม</small><b>{endFx.n}</b><em>ทอยได้เลขนี้ = จบ</em></div></div></div><span className="end-now">ตอนนี้ทอยได้ {endNums.join(' / ')} เกมจบทันที</span><small className="pay-close">แตะเพื่อปิด</small></div></div>}
     {multFx && !flip && !res && <div className="pay-fx" onClick={() => setMultFx(null)}><div className="pay-box">
+      <span className="dx-say"><Avatar id={multFx.by} av={av} size={34} /><b>{you(multFx.by)} เปิดดีล!</b></span>
       <span className="pay-deal">{DEALS[multFx.deal].e} {DEALS[multFx.deal].n} — {DEALS[multFx.deal].v} M</span>
       <div className="money-card"><div className="mc-in"><div className="mc-back">🎴</div><div className="mc-front"><small>ตัวคูณดีลนี้</small><b>×{multFx.mult}</b><em>ส่วนละ {fmtM(multFx.mult)}</em></div></div></div>
       <span className="end-now">💰 ดีลนี้รวม {fmtM(DEALS[multFx.deal].v * multFx.mult)}{multFx.mult >= 4 ? ' — ดีลใหญ่! คุ้มทุ่มการ์ด 🔥' : multFx.mult <= 1 ? ' — ดีลเล็ก ไม่ต้องลงทุนเยอะ' : ''}</span>

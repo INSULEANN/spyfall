@@ -30,6 +30,11 @@ button.yd-card{cursor:pointer}button.yd-card:hover{transform:translateY(-3px)}
 .yd-glasses{display:flex;gap:1px;margin-top:2px}
 .yd-inhand{padding:3px 10px;border-radius:99px;background:var(--chip);font-weight:700;font-size:14px;white-space:nowrap}
 .yd-step{display:block;margin:10px 0 2px;color:var(--muted);font-weight:700}
+.yd-claims{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 12px}
+.yd-pick{display:grid;justify-items:center;gap:0;padding:8px 4px;border-radius:12px;border:3px solid #2b1608;background:#fffdf6;color:var(--c);font:inherit;cursor:pointer;box-shadow:0 4px 0 #0004}
+.yd-pick b{font-size:26px;line-height:1.15}.yd-pick small{color:#5a4636;font-weight:700;font-size:13px}
+.yd-pick.on{background:#ffd23f;outline:4px solid var(--accent);outline-offset:2px}
+.yd-stage .yd-liar{margin:0}
 .yd-recv{display:grid;justify-items:center;gap:8px;margin:4px 0 10px}
 .yd-fan{display:flex;gap:6px;justify-content:center}
 .yd-bubble{padding:5px 12px;border-radius:14px;background:#fffdf4;color:#2b1608;font-size:15px;box-shadow:0 2px 0 #0003}
