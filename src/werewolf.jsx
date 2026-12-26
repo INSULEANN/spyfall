@@ -9,8 +9,9 @@ import { WolfStage } from './stages.jsx';
 import { WolfFx } from './wolffx.jsx';
 import { Replay } from './replay.jsx';
 import { shuffle, pickBad } from './rand.js';
+import { WOLF_MIN } from './limits.js';
+export { WOLF_MIN };
 
-export const WOLF_MIN = 5;
 // เวลาจำกัดต่อช่วง (วินาที, 0 = ไม่จำกัด) — หัวหน้าห้องเลือกในห้องรอ
 export const WOLF_NIGHT_SECS = [30, 45, 60, 90, 120, 0];
 export const WOLF_DAY_SECS = [60, 120, 180, 300, 420, 0];

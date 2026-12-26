@@ -15,8 +15,10 @@ import { Avatar, Phase, PlayerGrid, WhoDone, Outcome, Leaderboard, HostBar, SecH
 import { RED, BLUE, MAIN, EXTRA, boardOf, Icon } from './niti/cards.jsx';
 import { NtScene } from './niti/scene.jsx';
 import './niti.css';
+import { NT_MIN, NT_MAX } from './limits.js';
+export { NT_MIN, NT_MAX };
 
-export const NT_MIN = 4, NT_MAX = 12, HAND = 4;
+export const HAND = 4;
 export const NT_SCORE = { team: 1, solve: 1, killer: 3, aid: 2 };
 export const PICK_MS = 60000, CLUE_MS = 120000, CLUE2_MS = 60000, VOTE_MS = 120000, HUNT_MS = 60000;
 export const NT_ROLES = { sci: { n: 'นิติ', e: '🔬' }, killer: { n: 'ฆาตกร', e: '🔪' }, wit: { n: 'พยาน', e: '👀' }, aid: { n: 'ผู้สมรู้ร่วมคิด', e: '🤝' }, inv: { n: 'นักสืบ', e: '🕵️' } };

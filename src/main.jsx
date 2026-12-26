@@ -3,16 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { initializeApp } from 'firebase/app';
 import { getDatabase, goOffline, goOnline, ref, set, get, update, onValue, remove, runTransaction, onDisconnect, serverTimestamp, query, orderByChild, endAt, startAt, limitToFirst, push, onChildAdded } from 'firebase/database';
 import { ArrowLeft, ChevronDown, Copy, Users, Plus, DoorOpen, MapPin, Clock3, Volume2, VolumeX, RotateCcw, Vote, Eye, EyeOff, Laugh, Sparkles, LogOut, Home, Gamepad2, Shirt, Crown, Shuffle, Dices, ArrowRight, Trophy, Coins } from 'lucide-react';
-import './style.css';
-import './themes.css';
-import './play.css';
-import './effects.css';
-import './desktop.css';
-import './hub.css';
-import './table.css';
-import './game.css';
-import './juice.css';
-import './toon.css';
+import './styles.js';
 import { Juice, StageLight } from './juice.jsx';
 import { Art } from './play-art.jsx';
 import { makeAv, Avatar, Voters, Phase, Steps, PlayerGrid, WhoDone, RoleCard, Outcome, RevealGrid, Leaderboard, Ballots, HostBar, SecH, Choice, Ambient, TimerRing, freeAv, AvFace, Backdrop } from './ui.jsx';
@@ -22,42 +13,52 @@ import { GangBoard, recordResult, readPin, isPin, savePinLocal, PinModal, RichBo
 import { netOf } from './playcards.jsx';
 import { play as sfx, setSfxTheme, setSfxVolume, setSfxOn } from './sfx.js';
 import { setMusic, setMusicVolume, trackName } from './music.js';
-import { ROLES, GENERIC_ROLES } from './roles.js';
 import { SPY_PACKS } from './spyWords.js';
 import { HEAD_PACKS } from './headWords.js';
 import VoicePanel from './voice.jsx';
-import { ExploreGame, makeExploreRound, teamSizes, traitorCount, needFails, EXPLORE_MIN, EXPLORE_SCORE, MAX_REJECT } from './explore.jsx';
-import { WolfGame, makeWolfRound, wolfPlan, W_ROLES, WOLF_MIN, WOLF_SCORE, WOLF_NIGHT_SECS, WOLF_DAY_SECS, secTxt, setWolfSkew } from './werewolf.jsx';
-import { CakeGame, makeCakeRound, hourAt, accCount, CAKE_MIN, CAKE_SCORE, HOURS } from './cake.jsx';
-import { BoomGame, BoomLobby, makeBoomRound, BOOM_MIN, BOOM_MAX, BOOM_SCORE } from './boom.jsx';
-import { TamGame, TamLobby, makeTamRound, TAM_MIN, TAM_MAX, TAM_SCORE, MERCY } from './tam.jsx';
-import { DealGame, DealLobby, makeDealRound, DEAL_MIN, DEAL_MAX, DEAL_SCORE } from './deal.jsx';
-import { ClueGame, ClueLobby, makeClueRound, CLUE_MIN, CLUE_MAX } from './clue.jsx';
-import { CheckpointGame, CheckpointLobby, makeCpRound, lapsFor, CP_MIN, CP_MAX, CP_SCORE } from './checkpoint.jsx';
 import { ClueTurns, CallVote } from './spyturns.jsx';
-import { UcGame, UcLobby, makeUcRound, UC_MIN, UC_MAX, UC_SCORE } from './undercover.jsx';
-import { InsGame, InsLobby, makeInsRound, INS_MIN, INS_MAX, INS_SCORE } from './insider.jsx';
-import { NtGame, NtLobby, makeNtRound, ntMem, ntSet, isBad, NT_MIN, NT_MAX, NT_SCORE } from './niti.jsx';
-import { DrGame, DrLobby, makeDrRound, DR_MIN, DR_MAX, DR_SCORE } from './draw.jsx';
 import { clearPics } from './ai/comfy.js';
-import { KwGame, KwLobby, makeKwRound, KW_MIN, KW_MAX, KW_SCORE } from './kwai.jsx';
-import { PdGame, PdLobby, makePdRound, PD_MIN, PD_MAX } from './pokdeng.jsx';
-import { PkGame, PkLobby, makePkRound, PK_MIN, PK_MAX } from './poker.jsx';
-import { DigGame, DigLobby, makeDigRound, DIG_MIN, DIG_MAX, DIG_SCORE } from './dig.jsx';
-import { QzGame, QzLobby, makeQzRound, QZ_MIN, QZ_MAX, QZ_SCORE } from './quiz.jsx';
-import { TkGame, TkLobby, makeTkRound, TK_MIN, TK_MAX, TK_SCORE } from './taak.jsx';
-import { HuGame, HuLobby, makeHuRound, HU_MIN, HU_MAX, HU_GOAL, HU_WIN } from './sirai.jsx';
-import { YdGame, YdLobby, makeYdRound, YD_MIN, YD_MAX, YD_SCORE } from './yadong.jsx';
-import { SnakeGame, SnakeLobby, makeSnakeRound, SN_MIN, SN_MAX, SN_SCORE } from './snake.jsx';
-import { PicGame, PicLobby, makePicRound, PIC_MIN, PIC_MAX, PIC_SCORE, HAND_MIN, HAND_MAX, picHand } from './pics.jsx';
 import { SpyStage, HeadStage, LobbyStage } from './stages.jsx';
 import { CakeStage } from './cakestage.jsx';
 import { preloadCards } from './cards.jsx';
 import IntroFilm, { INTROS, ENDINGS, INTRO_LEAD } from './intro.jsx';
 import { pick, shuffle, pickBad, readHist } from './rand.js';
+import { EXPLORE_MIN, WOLF_MIN, CAKE_MIN, BOOM_MIN, BOOM_MAX, TAM_MIN, TAM_MAX, DEAL_MIN, DEAL_MAX, CLUE_MIN, CLUE_MAX, CP_MIN, CP_MAX, UC_MIN, UC_MAX, INS_MIN, INS_MAX, NT_MIN, NT_MAX, DR_MIN, DR_MAX, KW_MIN, KW_MAX, PD_MIN, PD_MAX, PK_MIN, PK_MAX, DIG_MIN, DIG_MAX, QZ_MIN, QZ_MAX, TK_MIN, TK_MAX, HU_MIN, HU_MAX, YD_MIN, YD_MAX, SN_MIN, SN_MAX, PIC_MIN, PIC_MAX } from './limits.js';
+import { Guard, GameLoading, hardReload, reloading } from './guard.jsx';
+
+// โหลดไฟล์ของแต่ละเกมตอนเลือกเกมนั้นเท่านั้น (ตัวแปรข้างล่างว่างจนกว่า loadGame เสร็จ ทุกที่ที่ใช้ต้องอยู่หลังเช็ก ready)
+let ExploreGame, makeExploreRound, teamSizes, traitorCount, needFails, EXPLORE_SCORE, MAX_REJECT, WolfGame, makeWolfRound, wolfPlan, W_ROLES, WOLF_SCORE, WOLF_NIGHT_SECS, WOLF_DAY_SECS, secTxt, setWolfSkew, CakeGame, makeCakeRound, hourAt, accCount, CAKE_SCORE, HOURS, BoomGame, BoomLobby, makeBoomRound, BOOM_SCORE, TamGame, TamLobby, makeTamRound, TAM_SCORE, MERCY, DealGame, DealLobby, makeDealRound, DEAL_SCORE, ClueGame, ClueLobby, makeClueRound, CheckpointGame, CheckpointLobby, makeCpRound, lapsFor, CP_SCORE, UcGame, UcLobby, makeUcRound, UC_SCORE, InsGame, InsLobby, makeInsRound, INS_SCORE, NtGame, NtLobby, makeNtRound, ntMem, ntSet, isBad, NT_SCORE, DrGame, DrLobby, makeDrRound, DR_SCORE, KwGame, KwLobby, makeKwRound, KW_SCORE, PdGame, PdLobby, makePdRound, PkGame, PkLobby, makePkRound, DigGame, DigLobby, makeDigRound, DIG_SCORE, QzGame, QzLobby, makeQzRound, QZ_SCORE, TkGame, TkLobby, makeTkRound, TK_SCORE, HuGame, HuLobby, makeHuRound, HU_GOAL, HU_WIN, YdGame, YdLobby, makeYdRound, YD_SCORE, SnakeGame, SnakeLobby, makeSnakeRound, SN_SCORE, PicGame, PicLobby, makePicRound, PIC_SCORE, HAND_MIN, HAND_MAX, picHand, ROLES, GENERIC_ROLES;
+const LOADERS = {
+  explore: () => import('./explore.jsx').then(m => { ({ ExploreGame, makeExploreRound, teamSizes, traitorCount, needFails, EXPLORE_SCORE, MAX_REJECT } = m); }),
+  wolf: () => import('./werewolf.jsx').then(m => { ({ WolfGame, makeWolfRound, wolfPlan, W_ROLES, WOLF_SCORE, WOLF_NIGHT_SECS, WOLF_DAY_SECS, secTxt, setWolfSkew } = m); }),
+  cake: () => import('./cake.jsx').then(m => { ({ CakeGame, makeCakeRound, hourAt, accCount, CAKE_SCORE, HOURS } = m); }),
+  boom: () => import('./boom.jsx').then(m => { ({ BoomGame, BoomLobby, makeBoomRound, BOOM_SCORE } = m); }),
+  tam: () => import('./tam.jsx').then(m => { ({ TamGame, TamLobby, makeTamRound, TAM_SCORE, MERCY } = m); }),
+  deal: () => import('./deal.jsx').then(m => { ({ DealGame, DealLobby, makeDealRound, DEAL_SCORE } = m); }),
+  clue: () => import('./clue.jsx').then(m => { ({ ClueGame, ClueLobby, makeClueRound } = m); }),
+  checkpoint: () => import('./checkpoint.jsx').then(m => { ({ CheckpointGame, CheckpointLobby, makeCpRound, lapsFor, CP_SCORE } = m); }),
+  uc: () => import('./undercover.jsx').then(m => { ({ UcGame, UcLobby, makeUcRound, UC_SCORE } = m); }),
+  ins: () => import('./insider.jsx').then(m => { ({ InsGame, InsLobby, makeInsRound, INS_SCORE } = m); }),
+  nt: () => import('./niti.jsx').then(m => { ({ NtGame, NtLobby, makeNtRound, ntMem, ntSet, isBad, NT_SCORE } = m); }),
+  dr: () => import('./draw.jsx').then(m => { ({ DrGame, DrLobby, makeDrRound, DR_SCORE } = m); }),
+  kw: () => import('./kwai.jsx').then(m => { ({ KwGame, KwLobby, makeKwRound, KW_SCORE } = m); }),
+  pd: () => import('./pokdeng.jsx').then(m => { ({ PdGame, PdLobby, makePdRound } = m); }),
+  pk: () => import('./poker.jsx').then(m => { ({ PkGame, PkLobby, makePkRound } = m); }),
+  dig: () => import('./dig.jsx').then(m => { ({ DigGame, DigLobby, makeDigRound, DIG_SCORE } = m); }),
+  qz: () => import('./quiz.jsx').then(m => { ({ QzGame, QzLobby, makeQzRound, QZ_SCORE } = m); }),
+  tk: () => import('./taak.jsx').then(m => { ({ TkGame, TkLobby, makeTkRound, TK_SCORE } = m); }),
+  hu: () => import('./sirai.jsx').then(m => { ({ HuGame, HuLobby, makeHuRound, HU_GOAL, HU_WIN } = m); }),
+  yd: () => import('./yadong.jsx').then(m => { ({ YdGame, YdLobby, makeYdRound, YD_SCORE } = m); }),
+  snake: () => import('./snake.jsx').then(m => { ({ SnakeGame, SnakeLobby, makeSnakeRound, SN_SCORE } = m); }),
+  pic: () => import('./pics.jsx').then(m => { ({ PicGame, PicLobby, makePicRound, PIC_SCORE, HAND_MIN, HAND_MAX, picHand } = m); }),
+  spyfall: () => import('./roles.js').then(m => { ({ ROLES, GENERIC_ROLES } = m); }),
+};
+const loadedGames = new Set(), loadingGames = {}, gameKey = G => G.type || G.id;
+const isLoaded = k => !LOADERS[k] || loadedGames.has(k);
+const loadGame = k => isLoaded(k) ? Promise.resolve() : (loadingGames[k] ||= LOADERS[k]().then(() => { loadedGames.add(k); }).finally(() => { delete loadingGames[k]; }));
 
 // เลขเวอร์ชันที่โชว์บนหน้าเว็บ — เปลี่ยนทุกครั้งที่อัปเดต (1.0 → 1.1 → 1.2 …)
-const APP_VERSION = '2.49';
+const APP_VERSION='2.50';
 
 // ค่าเริ่มต้นของโปรเจกต์ spyfall-3a10a (ค่า config ของ Firebase Web เป็นข้อมูลสาธารณะ ใส่ในโค้ดได้)
 // ถ้ามีไฟล์ .env ค่าใน .env จะถูกใช้แทน
@@ -329,7 +330,11 @@ function App() {
   useEffect(()=>{if(!db)return;return onValue(ref(db,'.info/serverTimeOffset'),s=>setSkew(s.val()||0))},[]);
   useEffect(()=>{if(!db||!roomCode)return; const code=roomCode;liveCode.current=code; const unsub=onValue(ref(db,`rooms/${code}`),s=>{if(liveCode.current!==code)return;const v=s.val();if(v&&v.players?.[myId]){if(v.game&&!GAMES[v.game]){if(v.hostId===myId)update(ref(db,`rooms/${code}`),goneGame()).catch(()=>{});msg('เกมของห้องนี้ถูกเอาออกจากเว็บแล้ว — เปลี่ยนเป็น Spyfall ให้ก่อน');setRoom({...v,...goneGame()});setScreen('room');return}setRoom(v);setScreen('room')}else{if(v)msg('คุณไม่ได้อยู่ในห้องนี้แล้ว');else if(roomCode)msg('ห้องนี้ถูกปิดแล้ว');setRoom(null);setRoomCode('');setScreen('home')}});return()=>unsub();},[roomCode]);
   const players=room?.players ? Object.values(room.players).filter(p=>p&&p.id&&p.name) : [];
-  const gid=room?(room.game||'spyfall'):(game||'spyfall');const G=GAMES[gid]||GAMES.spyfall;const I=G.item,U=G.unit;
+  const gid=room?(room.game||'spyfall'):(game||'spyfall');const G=GAMES[gid]||GAMES.spyfall;
+  // ไฟล์เกมโหลดตอนเลือกเกมหรือเข้าห้อง (ก่อนเริ่มเล่นเสมอ)
+  const gKey=gameKey(G),ready=isLoaded(gKey),[loadTry,setLoadTry]=useState({n:0,bad:''});
+  useEffect(()=>{if((!game&&!room)||isLoaded(gKey))return;let on=true;loadGame(gKey).then(()=>on&&setLoadTry(x=>({n:x.n+1,bad:''}))).catch(e=>{console.error('[load]',gKey,e);if(on)setLoadTry(x=>({...x,bad:gKey}))});return()=>{on=false}},[gKey,!!game,!!room,loadTry.retry]);
+  const I=G.item,U=G.unit;
   // อันดับแก๊ง: แต้มของเราในห้องเพิ่มขึ้นตอนจบรอบ = ชนะ (แต่ละเครื่องบันทึกเฉพาะตัวเอง)
   const lbBase=useRef(null);const [pin,setPin]=useState(readPin);const pinRef=useRef(pin);pinRef.current=pin;
   // เลขแก๊งบังคับ: ไม่มีเลข → ถามก่อนสร้าง/เข้าห้อง แล้วทำต่อให้อัตโนมัติ (เลขซ้ำกันได้)
@@ -406,7 +411,7 @@ function App() {
     window.addEventListener('popstate',onPop);return()=>window.removeEventListener('popstate',onPop)},[]);
   // ระหว่างเล่นเกม: ปิดแท็บ/รีเฟรช/พิมพ์ URL อื่น → เบราว์เซอร์ถามยืนยันก่อน
   const midGame=screen==='room'&&!!room&&room.status!=='lobby';
-  useEffect(()=>{if(!midGame)return;const f=e=>{e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',f);return()=>window.removeEventListener('beforeunload',f)},[midGame]);
+  useEffect(()=>{if(!midGame)return;const f=e=>{if(reloading)return;e.preventDefault();e.returnValue=''};window.addEventListener('beforeunload',f);return()=>window.removeEventListener('beforeunload',f)},[midGame]);
   // เปิดจากลิงก์ชวนเพื่อน (?join=รหัส) → บอกให้ใส่ชื่อแล้วกดเข้าห้อง
   useEffect(()=>{if(joinCode&&screen==='home')setTimeout(()=>msg(`ได้รับคำชวนเข้าห้อง ${joinCode} — ใส่ชื่อแล้วกด “เข้าห้อง” ได้เลย`),600)},[]);
   // ปุ่มชวนเพื่อน: มือถือเปิดเมนูแชร์ของเครื่อง / คอมคัดลอกลิงก์
@@ -441,6 +446,7 @@ function App() {
     const hist=readHist(room.badHist),ids=players.map(p=>p.id);const nextHist=bad=>({0:bad,1:hist[0]});
     const tmS=TIMING[G.id]?room.settings?.timing?.[G.id]||{}:{},tmT=TIMING[G.id]?.turn&&tmS.turn>0?tmS.turn*1000:0,tmV=TIMING[G.id]?.vote&&tmS.vote>0?tmS.vote*1000:0,tmK=TIMING[G.id]?.talk&&tmS.talk>0?tmS.talk*1000:0;
     const tm=rd=>{if(tmT)rd.tmT=tmT;if(tmV)rd.tmV=tmV;if(tmK)rd.tmK=tmK;return rd};   // เวลาเทิร์น/โหวตที่หัวหน้าห้องตั้ง (ไม่ตั้ง = ค่าปกติของเกม)
+    try{await loadGame(gKey)}catch{msg('โหลดไฟล์เกมไม่สำเร็จ ลองกดอีกครั้ง');return}
     if(G.max&&players.length>G.max){msg(`เกมนี้เล่นได้สูงสุด ${G.max} คน`);return}
     if(G.type==='deal'){const rd=makeDealRound(ids,{},(room.round?.number||0)+1,Date.now()+skew);
       await update(ref(db,`rooms/${roomCode}`),{status:'playing',round:tm(rd),votes:null,ready:null,spyGuess:null,result:null});sfx(sound,'start');return}
@@ -581,7 +587,7 @@ function App() {
   const iAmWolf=wolfNight&&['wolf','dwolf','twolf','swolf'].includes(wr.roles?.[myId])&&!!wr.alive?.[myId];
   const snakeNight=wr?.kind==='snake'&&room?.status==='playing'&&['night','fake'].includes(wr.phase);const iAmSnake=snakeNight&&wr.roles?.[myId]==='killer'&&!!wr.alive?.[myId];
   // เค้กหายไปไหน กลางคืน: คุยได้เฉพาะคนที่ตื่นตีเดียวกัน
-  const cakeNight=wr?.kind==='cake'&&room?.status==='playing'&&wr.phase==='night';const ch=cakeNight?hourAt(wr,srvNow):0;const myWake=cakeNight&&ch>=1&&ch<=HOURS&&wr.dice?.[myId]===ch;
+  const cakeNight=ready&&wr?.kind==='cake'&&room?.status==='playing'&&wr.phase==='night';const ch=cakeNight?hourAt(wr,srvNow):0;const myWake=cakeNight&&ch>=1&&ch<=HOURS&&wr.dice?.[myId]===ch;
   const wolfMuted=wr?.kind==='wolf'&&room?.status==='playing'&&wr.phase==='day'&&(wr.mute===myId||wr.coffeeMute===myId)&&!!wr.alive?.[myId];
   // เกมจับคนร้าย: คนที่ตาย/ถูกโหวตออกแล้วพูดไม่ได้ (ไมค์ปิด) แต่ยังได้ยินทุกคน — กันใบ้คนที่ยังเล่นอยู่
   const deadMuted=!!wr&&['wolf','snake','uc'].includes(wr.kind)&&room?.status==='playing'&&!!wr.alive&&!!room?.players?.[myId]&&!wr.alive[myId];
@@ -670,7 +676,7 @@ function App() {
     {screen==='room'&&room&&<main className={'room-page'+(room.status!=='lobby'?' in-game':' in-lobby')}>
       <div className="room-heading"><div className="room-art"><SceneArt id={G.id}/></div><div><span className="eyebrow">{G.emoji} {G.name}<span className="rh-priv"> • ห้องเล่นส่วนตัว</span></span><h1>ห้อง <span className="room-code">{roomCode}</span> <button className="icon-btn" onClick={copy}><Copy size={17}/></button></h1><p>ส่งรหัสนี้ให้เพื่อน หรือกดส่งลิงก์ชวนได้เลย</p><button className="invite" onClick={invite}>📤 ชวนเพื่อน</button></div><button className="secondary" onClick={leaveRoom} aria-label="ออกจากห้อง" title="ออกจากห้อง"><LogOut size={16}/><span className="leave-text">ออกจากห้อง</span></button></div>
       <div className={'room-grid'+(room.status!=='lobby'?' playing':'')+(!G.type&&(room.status==='playing'||room.status==='voting')&&room.round?' has-board':'')}><section className="panel players-panel"><div className="panel-title"><h2><Users size={20}/> แก๊งนี้มีใครบ้าง</h2><span>{players.length}/{G.max||12}</span></div>{players.map((p,i)=><div className="player-row" key={p.id}>{p.id===myId?<button type="button" className="av-edit" onClick={openDress} title="แต่งตัวละคร" aria-label="แต่งตัวละคร"><Avatar id={p.id} av={av} size={40} dead={['wolf','boom'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]}/><i>✏️</i></button>:<Avatar id={p.id} av={av} size={40} dead={['wolf','boom'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]}/>}<div><b>{p.name} {p.id===myId&&'(คุณ)'}</b><small>{p.id===room.hostId?'👑 หัวหน้าห้อง':'ผู้เล่น'}{p.id===myId?' • แตะตัวละครเพื่อแต่งตัว':''}{['wolf','boom'].includes(room.round?.kind)&&room.round.alive&&!room.round.alive[p.id]?(room.round.kind==='boom'?' • 💥 ตกรอบ':' • 💀 ตายแล้ว'):''}{p.online===false?<span className="off-tag"> • 📴 หลุด</span>:''}</small></div><span className="score-chip">{scores[p.id]||0} แต้ม</span>{p.v!==APP_VERSION&&<span className="old-tag">เวอร์ชันเก่า</span>}{p.id===room.hostId&&<span className="host-tag">HOST</span>}{isHost&&p.id!==myId&&<button type="button" className="kick-btn" onClick={()=>kickPlayer(p)} title={"เตะ "+p.name+" ออก"} aria-label={"เตะ "+p.name+" ออก"}>✕</button>}</div>)}{room.status==='lobby'&&Array.from({length:Math.max(0,Math.min(G.max||12,Math.ceil(Math.max(G.min,players.length+1)/4)*4)-players.length)},(_,i)=><div className="seat-empty" key={'e'+i} aria-hidden="true"><i>+</i><small>ที่ว่าง</small></div>)}{players.length<G.min&&<p className="hint">รอเพื่อนอีก {G.min-players.length} คน… เกมเริ่มได้เมื่อครบ {G.min} คน</p>}<VoicePanel key={roomCode} db={db} roomCode={roomCode} myId={myId} nameOf={nameOf} msg={msg} gate={voiceGate}/></section>
-      <section className="panel game-panel">{room.status==='lobby'&&<LobbyStage gid={G.id} ids={players.map(p=>p.id)} av={av} Cake={CakeStage}/>}{room.status==='lobby'&&G.type==='head'&&<><span className="eyebrow">พร้อมยัง?</span><h2>ตั้งวงก่อน แล้วค่อยเดาคำบนหัว</h2><label>⏱️ เวลาต่อตา {isHost?'(หัวหน้าห้องตั้ง)':'(หัวหน้าห้องเป็นคนตั้ง)'}</label><select value={room.settings?.headSec??60} disabled={!isHost} onChange={e=>update(ref(db,`rooms/${roomCode}/settings`),{headSec:+e.target.value})}><option value={30}>30 วินาที</option><option value={45}>45 วินาที</option><option value={60}>1 นาที</option><option value={90}>1 นาที 30 วินาที</option><option value={120}>2 นาที</option><option value={0}>ไม่จับเวลา</option></select><p className="hint">ตอนเริ่ม ระบบจะสุ่ม 1 หมวดจากที่ติ๊กไว้ แล้วแจกคำให้ทุกคนคนละคำ (เล่นได้ 2–12 คน){(room.settings?.headSec??60)>0?' • หมดเวลาแล้วข้ามตาให้อัตโนมัติ':''}</p><div className="score-rules"><b>🏅 คะแนน</b><span>ทายถูกอันดับ 1 ได้ (จำนวนคน − 1) แต้ม อันดับถัดไปลดลงทีละ 1</span><span>ยังทายไม่ได้ตอนจบเกม = 0 แต้ม</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>{outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}{isHost?<button className="primary wide" disabled={players.length<G.min||outdated.length>0} onClick={startGame}>🎲 เริ่มเกมเลย ({players.length} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่เด้อ</div>}</>}
+      <section className="panel game-panel">{!ready?<GameLoading name={G.name} failed={loadTry.bad===gKey} onRetry={()=>setLoadTry(x=>({...x,bad:'',retry:(x.retry||0)+1}))}/>:<Guard where={G.id+' '+(room.round?.phase||room.status)} version={APP_VERSION} stamp={[G.id,room.status,room.round?.number,room.round?.phase].join()} onLobby={isHost&&room.status!=='lobby'?backToLobby:null} onLeave={leaveRoom}>{room.status==='lobby'&&<LobbyStage gid={G.id} ids={players.map(p=>p.id)} av={av} Cake={CakeStage}/>}{room.status==='lobby'&&G.type==='head'&&<><span className="eyebrow">พร้อมยัง?</span><h2>ตั้งวงก่อน แล้วค่อยเดาคำบนหัว</h2><label>⏱️ เวลาต่อตา {isHost?'(หัวหน้าห้องตั้ง)':'(หัวหน้าห้องเป็นคนตั้ง)'}</label><select value={room.settings?.headSec??60} disabled={!isHost} onChange={e=>update(ref(db,`rooms/${roomCode}/settings`),{headSec:+e.target.value})}><option value={30}>30 วินาที</option><option value={45}>45 วินาที</option><option value={60}>1 นาที</option><option value={90}>1 นาที 30 วินาที</option><option value={120}>2 นาที</option><option value={0}>ไม่จับเวลา</option></select><p className="hint">ตอนเริ่ม ระบบจะสุ่ม 1 หมวดจากที่ติ๊กไว้ แล้วแจกคำให้ทุกคนคนละคำ (เล่นได้ 2–12 คน){(room.settings?.headSec??60)>0?' • หมดเวลาแล้วข้ามตาให้อัตโนมัติ':''}</p><div className="score-rules"><b>🏅 คะแนน</b><span>ทายถูกอันดับ 1 ได้ (จำนวนคน − 1) แต้ม อันดับถัดไปลดลงทีละ 1</span><span>ยังทายไม่ได้ตอนจบเกม = 0 แต้ม</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>{outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}{isHost?<button className="primary wide" disabled={players.length<G.min||outdated.length>0} onClick={startGame}>🎲 เริ่มเกมเลย ({players.length} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่เด้อ</div>}</>}
       {room.status==='lobby'&&!G.type&&<><span className="eyebrow">พร้อมยัง?</span><h2>ตั้งวงก่อน เดี๋ยวค่อยโป๊ะ</h2>{G.id==='spy'&&<><label>🎙️ เวลาใบ้คำต่อคน {isHost?'(หัวหน้าห้องตั้ง)':'(หัวหน้าห้องเป็นคนตั้ง)'}</label><select value={room.settings?.clueSec??0} disabled={!isHost} onChange={e=>update(ref(db,`rooms/${roomCode}/settings`),{clueSec:+e.target.value})}><option value={0}>ไม่จับเวลา (กดข้ามเอง)</option><option value={15}>15 วินาที</option><option value={20}>20 วินาที</option><option value={30}>30 วินาที</option><option value={45}>45 วินาที</option><option value={60}>1 นาที</option></select></>}<label>เวลาต่อรอบ</label><select value={duration} onChange={e=>setDuration(+e.target.value)}><option value={3}>3 นาที</option><option value={5}>5 นาที</option><option value={8}>8 นาที</option><option value={10}>10 นาที</option></select><p className="hint">หัวหน้าห้องเป็นคนเริ่มเกมและเพิ่มชุด{I} • หมดเวลาแล้วจะเข้าหน้าโหวตอัตโนมัติ</p><div className="score-rules"><b>🏅 กติกาคะแนน</b><span>จับสายลับได้: ชาวบ้านทุกคน +{SCORE.teamWin}</span><span>โหวตถูกตัวสายลับ: +{SCORE.rightVote}</span><span>สายลับรอด: +{SCORE.spyEscape} • เดา{I}ถูก: +{SCORE.spyGuess}</span>{isHost&&Object.keys(scores).length>0&&<button className="link-btn" onClick={resetScores}>ล้างคะแนนสะสม</button>}</div>{!G.roles&&<label className="cat-toggle"><input type="checkbox" className="tick" checked={showCat} disabled={!isHost} onChange={e=>setShowCat(e.target.checked)}/> บอกหมวดหมู่ให้ทุกคนรู้ (สายลับเดาง่ายขึ้น)</label>}{outdated.length>0&&<div className="warn">⚠️ {outdated.map(p=>p.name).join(', ')} ใช้เวอร์ชันเก่า ให้รีเฟรชหน้าเว็บแล้วเข้าห้องใหม่ก่อนเริ่มเกม</div>}{isHost?<button className="primary wide" disabled={players.length<3||outdated.length>0} onClick={startGame}>🎲 เริ่มเกมเลย ({players.length} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่เด้อ</div>}</>}
       {active&&!G.type&&room.round&&(()=>{const spy=role?.type==='spy';const low=secondsLeft<=30;return <>
         <div className="round-top"><span className="eyebrow">รอบที่ {room.round.number}</span>{room.round.cat&&<span className="cat-tag">หมวด: {room.round.cat}</span>}</div>
@@ -919,7 +925,7 @@ function App() {
         {isHost?<button className="primary wide" disabled={!ok||outdated.length>0} onClick={startGame}>♠️ เริ่มแจกไพ่ ({n} คน)</button>:<div className="waiting">⏳ รอหัวหน้าห้องเริ่มเกมอยู่</div>}</>})()}
       {G.type==='pk'&&room.status!=='lobby'&&room.round?.kind==='pk'&&<PkGame db={db} room={room} roomCode={roomCode} myId={myId} players={players} isHost={isHost} scores={scores} sound={sound} av={av} nameOf={nameOf} onBack={backToLobby} srvNow={srvNow}/>}
       {room.status==='lobby'&&<TimingSet gid={G.id} db={db} roomCode={roomCode} room={room} isHost={isHost}/>}
-      </section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
+      </Guard>}</section>{!G.type&&(room.status==='playing'||room.status==='voting')&&room.round&&<PlaceBoard key={roomCode+'-'+room.round.number} places={room.round.pool||[]} I={I} U={U}/>}</div>
       {room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','hu','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<PlacePicker I={I} U={U} packs={packs} isOn={isOn} packOnCount={packOnCount} total={placePool.length} canEdit={canEdit} onTogglePlace={togglePlace} onTogglePack={togglePack} onSetAll={setAll} onAddPlace={addPlace}/>}
       {isHost&&room.status==='lobby'&&!['explore','wolf','cake','boom','tam','deal','checkpoint','clue','uc','ins','nt','dr','tk','hu','kw','pic','dig','snake','yd','qz','pd','pk'].includes(G.type)&&<section className="panel pack-panel"><h2><MapPin size={20}/> สร้างชุด{I}ใหม่</h2><p>สร้างชุด{I}เฉพาะแก๊งได้ เช่น มุกในกลุ่ม เพื่อนในห้อง หรือร้านประจำ</p><div className="pack-form"><div><label>ชื่อชุด</label><input value={packName} onChange={e=>setPackName(e.target.value)} placeholder="เช่น มุกในแก๊งเรา"/></div><div><label>{I} (หนึ่งบรรทัดต่อหนึ่ง{U})</label><textarea rows="4" value={packPlaces} onChange={e=>setPackPlaces(e.target.value)} placeholder={'บ้านไอ้บอส\nร้านหมูกระทะร้านเดิม\nห้องเรียนคาบเช้า'}/></div><button className="secondary" onClick={addPack}><Plus size={16}/> สร้างชุดนี้</button></div></section>}
     </main>}
@@ -1056,4 +1062,4 @@ function PlacePicker({I,U,packs,isOn,packOnCount,total,canEdit,onTogglePlace,onT
       </div>})}</div>
   </section>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
+createRoot(document.getElementById('root')).render(<Guard root where="app" version={APP_VERSION}><App/></Guard>);

@@ -9,8 +9,9 @@ import { CakeStage } from './cakestage.jsx';
 import { Replay } from './replay.jsx';
 import { shuffle, rint, pickBad } from './rand.js';
 import { FILM_MS } from './intro.jsx';
+import { CAKE_MIN } from './limits.js';
+export { CAKE_MIN };
 
-export const CAKE_MIN = 4;
 export const HOURS = 6;
 export const CAKE_SCORE = { hungry: 1, thief: 2, acc: 1 };
 export const accCount = n => Math.max(0, Math.floor((n - 2) / 3)); // 4:0 5–7:1 8–10:2 11–12:3

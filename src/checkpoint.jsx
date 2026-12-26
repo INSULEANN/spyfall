@@ -11,8 +11,9 @@ import { shuffle } from './rand.js';
 import { Avatar, HostBar, SecH, Outcome, Leaderboard, TimerRing } from './ui.jsx';
 import { CardImg } from './cards.jsx';
 import './checkpoint.css';
+import { CP_MIN, CP_MAX } from './limits.js';
+export { CP_MIN, CP_MAX };
 
-export const CP_MIN = 3, CP_MAX = 6;
 export const CP_SCORE = { win: 3, second: 1 };
 export const HAND = 6, BAG_MAX = 5, MONEY0 = 40, MARKET_MAX = 8, MARKET0 = 4, SWAP_MAX = 5;
 export const LOAD_MS = 90000, INSPECT_MS = 180000, SUM_MS = 12000;

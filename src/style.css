@@ -117,3 +117,7 @@ button.brand{background:none;border:0;color:inherit;padding:0}button.brand:hover
 /* SPY: ตาใบ้คำแบบไม่จับเวลา */
 .ct-free{display:grid;justify-items:center;gap:2px;font-size:26px;flex:none;min-width:58px}
 .ct-free small{font-size:11px;color:var(--muted);white-space:nowrap}
+/* กันจอขาว + รอโหลดเกม */
+.guard{display:grid;justify-items:center;gap:10px;padding:34px 18px;text-align:center}.guard.root{min-height:100dvh;align-content:center}.guard h2{margin:0}.guard p{margin:0;color:var(--soft);max-width:46ch}.guard small{color:var(--muted);max-width:60ch;overflow-wrap:anywhere;margin-top:8px}
+.guard-ico{font-size:54px;line-height:1.2}.guard-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}.guard-btns button{width:auto;margin:0;padding-inline:20px}
+.guard-spin{width:46px;height:46px;border-radius:50%;border:5px solid color-mix(in srgb,var(--accent) 25%,transparent);border-top-color:var(--accent);animation:guardSpin .8s linear infinite}@keyframes guardSpin{to{transform:rotate(1turn)}}

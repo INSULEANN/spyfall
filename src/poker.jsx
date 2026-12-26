@@ -7,8 +7,10 @@ import { RotateCcw } from 'lucide-react';
 import { play as sfx } from './sfx.js';
 import { Avatar, SecH, TimerRing, HostBar, Confetti } from './ui.jsx';
 import { fullDeck, shuffleDeck, PCard, Chips, ChipBuilder, seatPos, seatChips, netOf, ChipSetup, SwitchBtn, toLobby } from './playcards.jsx';
+import { PK_MIN, PK_MAX } from './limits.js';
+export { PK_MIN, PK_MAX };
 
-export const PK_MIN = 2, PK_MAX = 9, PK_START = 1000;
+export const PK_START = 1000;
 export const TURN_MS = 30000, SHOW_MS = 12000;
 const say = (r, text) => { r.log = [...(r.log || []), { text, t: Date.now() }].slice(-30); };
 export const fix = r => { for (const k of ['base', 'chips', 'buys', 'holes', 'bet', 'tot', 'folded', 'allin', 'acted']) r[k] = r[k] || {}; r.seats = r.seats || []; r.board = r.board || []; r.deck = r.deck || []; r.log = r.log || []; return r; };

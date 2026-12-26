@@ -10,8 +10,9 @@ import { play as sfx } from './sfx.js';
 import { shuffle, rint, pickBad } from './rand.js';
 import { Avatar, Phase, PlayerGrid, WhoDone, Outcome, Leaderboard, HostBar, SecH, TimerRing, ActionSheet, Voters } from './ui.jsx';
 import { HEAD_PACKS } from './headWords.js';
+import { INS_MIN, INS_MAX } from './limits.js';
+export { INS_MIN, INS_MAX };
 
-export const INS_MIN = 4, INS_MAX = 12;
 export const INS_SCORE = { common: 1, insider: 3 };
 export const GUESS_MS = 60000, VOTE_MS = 90000;
 export const INS_ROLES = { master: { n: 'Master', e: '👑' }, common: { n: 'Commons', e: '🙂' }, insider: { n: 'Insider', e: '🤫' } };

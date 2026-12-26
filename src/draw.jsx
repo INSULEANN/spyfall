@@ -15,8 +15,9 @@ import { DrawPad } from './draw/pad.jsx';
 import { comfyOk, genFromSketch, savePic, loadPic, seedOf } from './ai/comfy.js';
 import { chat } from './ai/llm.js';
 import './draw.css';
+import { DR_MIN, DR_MAX } from './limits.js';
+export { DR_MIN, DR_MAX };
 
-export const DR_MIN = 2, DR_MAX = 10;
 export const DR_SCORE = { guess: 2, early: 1, draw: 1 };
 const GRACE = 6000, AI_MS = 150000, REVEAL_MS = 8000, WRITE_MS = 40000;
 export const DR_OWN_MIN = 3; // คิดโจทย์เองต้องมีอย่างน้อย 3 คน (2 คนจะไม่มีใครทายได้)

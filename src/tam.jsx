@@ -9,8 +9,10 @@ import { shuffle, rint } from './rand.js';
 import { Avatar, PlayerGrid, HostBar, SecH, Outcome, Leaderboard, TimerRing, ActionSheet, Figure } from './ui.jsx';
 import './cardgames.css';
 import './tam.css';
+import { TAM_MIN, TAM_MAX } from './limits.js';
+export { TAM_MIN, TAM_MAX };
 
-export const TAM_MIN = 2, TAM_MAX = 10, MERCY = 25, HAND0 = 7;
+export const MERCY = 25, HAND0 = 7;
 export const TAM_SCORE = { win: 3 };
 export const TURN_MS = 30000, PICK_MS = 15000;
 export const FLAVORS = { r: { n: 'แดง', e: '🔴' }, g: { n: 'เขียว', e: '🟢' }, y: { n: 'เหลือง', e: '🟡' }, b: { n: 'ฟ้า', e: '🔵' } };

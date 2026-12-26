@@ -9,8 +9,9 @@ import { play as sfx } from './sfx.js';
 import { shuffle, pickBad } from './rand.js';
 import { EV_IDS, EV, EvArt } from './snakeart.jsx';
 import './snake.css';
+import { SN_MIN, SN_MAX } from './limits.js';
+export { SN_MIN, SN_MAX };
 
-export const SN_MIN = 5, SN_MAX = 12;
 export const SN_SCORE = { good: 1, evil: 2 };
 export const POOL = 9, FAKES = 2;
 const NIGHT_MS = 45000, CLUE_MS = 60000, FAKE_MS = 45000;

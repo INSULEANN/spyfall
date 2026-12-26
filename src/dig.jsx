@@ -12,8 +12,9 @@ import { shuffle, rint, pickBad } from './rand.js';
 import { Avatar, PlayerGrid, Leaderboard, HostBar, SecH, TimerRing, ActionSheet } from './ui.jsx';
 import { ArtSvg } from './cards.jsx';
 import './dig.css';
+import { DIG_MIN, DIG_MAX } from './limits.js';
+export { DIG_MIN, DIG_MAX };
 
-export const DIG_MIN = 3, DIG_MAX = 10;
 export const DIG_SCORE = { dig: 2, finisher: 1, sab: 3, soloSab: 4 };
 export const BW = 11, BH = 7;                       // กระดาน 11 × 7 ช่อง
 export const START = [1, 3], GOALS = [[9, 1], [9, 3], [9, 5]];

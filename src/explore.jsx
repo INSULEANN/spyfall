@@ -10,6 +10,8 @@ import { Char } from './char.jsx';
 import { TrailBack } from './stageback.jsx';
 import { Ink, At, Tree } from './scenery.jsx';
 import { shuffle, pickBad } from './rand.js';
+import { EXPLORE_MIN } from './limits.js';
+export { EXPLORE_MIN };
 
 export const STAGES = [
   { name: 'ป่าทึบ', icon: '🌲' },
@@ -20,7 +22,6 @@ export const STAGES = [
 ];
 export const MAX_REJECT = 5;   // คณะถูกค้านติดกันครบเท่านี้ = คณะแตก ฝ่ายโจรชนะ
 export const WIN_AT = 3;       // ผ่าน/พัง ครบกี่ด่านถึงจบเกม
-export const EXPLORE_MIN = 5;
 export const EXPLORE_SCORE = { good: 1, bad: 2 }; // แต้มต่อคนของฝ่ายที่ชนะ
 const FRAC = [0.4, 0.5, 0.5, 0.6, 0.6];
 export const teamSizes = n => FRAC.map(f => Math.min(n - 1, Math.max(2, Math.round(n * f))));

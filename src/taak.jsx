@@ -11,8 +11,9 @@ import { shuffle, rint } from './rand.js';
 import { Avatar, Phase, WhoDone, Outcome, Leaderboard, HostBar, SecH, TimerRing, ActionSheet } from './ui.jsx';
 import { PAIRS, parse } from './taak/topics.js';
 import { ClothArt, LineBackdrop, PATTERNS } from './taak/cloth.jsx';
+import { TK_MIN, TK_MAX } from './limits.js';
+export { TK_MIN, TK_MAX };
 
-export const TK_MIN = 3, TK_MAX = 12;
 export const TK_SCORE = { perfect: 2, near: 1 };   // near = ผิดแค่ผืนเดียว (ต้องมีผ้า 5 ผืนขึ้นไป)
 export const TK_ROUNDS = 3, TK_SECS = 300;
 export const PICK_MS = 45000, FLIP_MS = 1100, FLIP_LEAD = 1500, REVEAL_REST = 40000;

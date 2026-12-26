@@ -13,8 +13,10 @@ import { play as sfx } from './sfx.js';
 import { shuffle, rint } from './rand.js';
 import { Avatar, Outcome, Leaderboard, HostBar, SecH, TimerRing, ActionSheet } from './ui.jsx';
 import './yadong.css';
+import { YD_MIN, YD_MAX } from './limits.js';
+export { YD_MIN, YD_MAX };
 
-export const YD_MIN = 2, YD_MAX = 6, YD_SCORE = 2, HAND = 5;
+export const YD_SCORE = 2, HAND = 5;
 export const RANKS = [{ n: 'J', th: 'แจ๊ค', s: '♣', c: '#1a1a2a' }, { n: 'Q', th: 'แหม่ม', s: '♥', c: '#d8283a' }, { n: 'K', th: 'คิง', s: '♠', c: '#1a1a2a' }, { n: 'A', th: 'เอซ', s: '♦', c: '#d8283a' }];
 const NR = RANKS.length;
 export const WILD = NR; // โจ๊กเกอร์ = แทนอะไรก็ได้

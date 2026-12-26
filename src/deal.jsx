@@ -12,8 +12,9 @@ import { CardImg } from './cards.jsx';
 import { FILM_MS } from './intro.jsx';
 import { DealFx, DICE_MS, FX_MS, FX_SMALL } from './dealfx.jsx';
 import './deal.css';
+import { DEAL_MIN, DEAL_MAX } from './limits.js';
+export { DEAL_MIN, DEAL_MAX };
 
-export const DEAL_MIN = 3, DEAL_MAX = 6;
 export const DEAL_SCORE = { win: 3, second: 1 };
 export const TURN_MS = 30000, NEGO_MS = 90000, NEGO_CAP = 180000, TILES = 16, GOAL = TILES, END_EVERY = 12, END_START = 6, HAND0 = 5, DRAW_N = 3, HAND_MAX = 12, CARD_CD = 2000, CLOSE_MS = 5000, BUY_N = 3;
 export const PARTNERS = {
@@ -395,10 +396,12 @@ function Board({ r, res, myId, av, nameOf, center }) {
     return () => { clearTimeout(wait); clearInterval(tm.current); };
   }, [r.pos]);
   const n = r.nego; const [pr, pc] = RING[shown];
-  return <div className="db">
+  // มือถือ: แตะช่องดูรายละเอียดใต้กระดาน (ช่องเล็ก ใส่หุ้นส่วนตัวเลือกไม่พอ)
+  const [info, setInfo] = useState(null); const iD = info != null && r.tiles?.[info] >= 0 ? DEALS[r.tiles[info]] : null;
+  return <><div className="db">
     {RING.map(([row, col], i) => {
       const di = r.tiles?.[i]; const D = di != null && di >= 0 ? DEALS[di] : null; const here = i === shown; const live = n && n.tile === i;
-      return <div key={i} className={'dt' + (here ? ' here' : '') + (live ? ' live' : '') + (!D ? ' gone' : '') + (r.flash?.tile === i ? ' flash' : '')} style={{ gridRow: row + 1, gridColumn: col + 1 }}>
+      return <div key={i} className={'dt' + (here ? ' here' : '') + (live ? ' live' : '') + (!D ? ' gone' : '') + (r.flash?.tile === i ? ' flash' : '')} style={{ gridRow: row + 1, gridColumn: col + 1 }} onClick={() => setInfo(info === i ? null : i)}>
         {D ? <>
           <div className="dt-top"><span className="dt-e">{D.e}</span><b className="dt-v">{D.v}<small>M</small></b></div>
           <span className="dt-n">{D.n}</span>
@@ -410,7 +413,10 @@ function Board({ r, res, myId, av, nameOf, center }) {
     })}
     <div className="db-mid"><Sky />{center}</div>
     {!res && <div className="db-pawn" style={{ left: `${2 + pc * (96 / GRID) + (96 / GRID) * 0.99}%`, top: `${2 + pr * (96 / GRID) + (96 / GRID) * 0.99}%` }}>🎩</div>}
-  </div>;
+  </div>
+    {iD ? <div className="dt-info"><b>{iD.e} {iD.n} • {iD.v} M</b>{iD.need.length > 0 && <span>ต้องมี {iD.need.map(p => <Dot key={p} p={p} size={18} />)}</span>}{optOf(iD).length > 0 && <span>เลือก {pickOf(iD)} จาก {optOf(iD).map(p => <Dot key={p} p={p} size={18} />)}</span>}</div>
+      : !res && <div className="dt-info tip">แตะช่องบนกระดานเพื่อดูว่าดีลนั้นต้องใช้ใคร</div>}
+  </>;
 }
 
 // ---------- หน้าจอ ----------
@@ -566,7 +572,7 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
       <div className="ng-h">👥 คนในดีล — แบ่ง {v} ส่วน <small>(ส่วนละ {fmtM(mult)})</small></div>
       <div className="ng-bar" aria-hidden="true">{parts.flatMap(id => Array.from({ length: Math.max(0, id === n.boss ? bossShare : offer[id] || 0) }, (_, i) => <i key={id + i} style={{ background: colOf(id) }} />))}</div>
       <div className="ng-people">{parts.map(id => { const isB = id === n.boss; const amt = isB ? bossShare : offer[id] || 0; const a = ask[id];
-        const st = isB ? <span className="ng-st boss">🎩 เจ้าของดีล • ได้ส่วนที่เหลือ</span>
+        const st = isB ? <span className="ng-st boss">🎩 เจ้าของดีล<i className="ng-rest"> • ได้ส่วนที่เหลือ</i></span>
           : n.ok?.[id] === true ? <span className="ng-st ok">✅ ตกลงแล้ว</span>
           : a != null ? <span className="ng-st ask">🙏 ขอ {a} ส่วน{iBoss && <button type="button" onClick={() => bump(id, 'ask')}>ให้</button>}</span>
           : n.ok?.[id] === false ? <span className="ng-st no">❌ ยังไม่เอา</span> : <span className="ng-st">⏳ รอตอบ</span>;
@@ -595,11 +601,11 @@ export function DealGame({ db, room, roomCode, myId, players, isHost, scores, so
       {pk === 'buy' && <div className="act-box"><b>🧾 ใช้ซื้อหุ้น ×{BUY_N} ยึดหุ้นส่วนรายไหน?</b><div className="pick-p">{PK.filter(p => r.ctrl[p] !== myId).map(p => <button type="button" key={p} style={{ '--pc': PARTNERS[p].c }} onClick={() => { if (confirm(`ใช้ซื้อหุ้น ${BUY_N} ใบ ยึด${PARTNERS[p].n}ต่อจาก ${nameOf(r.ctrl[p])}?`)) play(pickCard, p); }}><Dot p={p} size={24} />{PARTNERS[p].n}<small>{nameOf(r.ctrl[p])}</small></button>)}</div></div>}
     </>}
 
+    {!res && <div className="money-row live">{[...r.order].sort((a, b) => money(b) - money(a)).map((id, i, L) => { const top = money(id) > 0 && money(id) === money(L[0]); return <span key={id} className={(id === cur ? 'cur ' : '') + (r.out?.[id] ? 'out ' : '') + (top ? 'top' : '')}><em>{top ? '👑' : i + 1}</em><Avatar id={id} av={av} size={30} /><span className="mr-n">{you(id)}<small>🃏{hand(r, id).length}</small></span><b>💰{fmtM(money(id))}</b></span>; })}</div>}
     {/* หุ้นส่วน: ใครคุมใคร + เงิน + การ์ดจบเกม */}
     {!res && <div className="end-row"><span className="er-h">🎴 การ์ดจบเกม</span><span className="er-cards">{endNums.length ? endNums.map(x => <b key={x} className="end-card">{x}</b>) : <em>ยังไม่เปิด</em>}</span><small>{!endOn ? `เริ่มเปิดเมื่อปิดดีลครบ ${END_START} ดีล (ตอนนี้ ${Math.min(r.closed || 0, END_START)}/${END_START}) แล้วเปิดทุก ${END_EVERY} ตา` : <>{endNums.length ? `ทอยได้ ${endNums.join(' / ')} = จบเกม` : 'ทอยได้เลขบนการ์ด = จบเกม'} • {endLeft ? `ใบใหม่ในอีก ${nextEnd} ตา` : 'เปิดครบแล้ว'}</>}</small></div>}
     <SecH icon="💼">ใครคุมหุ้นส่วนไหน</SecH>
     <div className="ctrl-row">{PK.map(p => <span key={p} className={'ctrl-chip' + (r.ctrl[p] === myId ? ' mine' : '')} style={{ '--pc': PARTNERS[p].c }}><Dot p={p} size={22} /><span><b>{PARTNERS[p].n}</b><small><Avatar id={r.ctrl[p]} av={av} size={16} /> {you(r.ctrl[p])}</small></span></span>)}</div>
-    {!res && <div className="money-row live">{[...r.order].sort((a, b) => money(b) - money(a)).map((id, i, L) => { const top = money(id) > 0 && money(id) === money(L[0]); return <span key={id} className={(id === cur ? 'cur ' : '') + (r.out?.[id] ? 'out ' : '') + (top ? 'top' : '')}><em>{top ? '👑' : i + 1}</em><Avatar id={id} av={av} size={30} /><span className="mr-n">{you(id)}<small>🃏{hand(r, id).length}</small></span><b>💰{fmtM(money(id))}</b></span>; })}</div>}
 
     {isHost && !res && (cur !== myId || r.phase === 'nego' || r.order.some(id => inGame(r, id) && !room.players?.[id])) && <HostBar>
       <button className="secondary" onClick={() => { if (confirm(r.phase === 'nego' ? 'จบการเจรจานี้เลย (ดีลล่ม)?' : `ให้ ${nameOf(cur)} จั่วการ์ดแล้วข้ามตา?`)) tx(c => forceDeal(c, srvNow)); }}>⏭️ {r.phase === 'nego' ? 'จบเจรจา' : `ข้ามตา ${nameOf(cur)}`}</button>

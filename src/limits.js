@@ -1,0 +1,23 @@
+// จำนวนคนของทุกเกม แยกออกมาเพื่อให้หน้ารวมเกมใช้ได้โดยไม่ต้องโหลดไฟล์เกมทั้งก้อน
+export const EXPLORE_MIN = 5;
+export const WOLF_MIN = 5;
+export const CAKE_MIN = 4;
+export const BOOM_MIN = 2, BOOM_MAX = 10;
+export const TAM_MIN = 2, TAM_MAX = 10;
+export const DEAL_MIN = 3, DEAL_MAX = 6;
+export const CLUE_MIN = 4, CLUE_MAX = 12;
+export const CP_MIN = 3, CP_MAX = 6;
+export const UC_MIN = 3, UC_MAX = 12;
+export const INS_MIN = 4, INS_MAX = 12;
+export const NT_MIN = 4, NT_MAX = 12;
+export const DR_MIN = 2, DR_MAX = 10;
+export const KW_MIN = 2, KW_MAX = 12;
+export const PD_MIN = 2, PD_MAX = 10;
+export const PK_MIN = 2, PK_MAX = 9;
+export const DIG_MIN = 3, DIG_MAX = 10;
+export const QZ_MIN = 2, QZ_MAX = 12;
+export const TK_MIN = 3, TK_MAX = 12;
+export const HU_MIN = 3, HU_MAX = 10;
+export const YD_MIN = 2, YD_MAX = 6;
+export const SN_MIN = 5, SN_MAX = 12;
+export const PIC_MIN = 4, PIC_MAX = 8;

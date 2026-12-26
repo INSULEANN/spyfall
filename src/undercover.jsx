@@ -10,8 +10,9 @@ import { play as sfx } from './sfx.js';
 import { shuffle, rint, pickBad } from './rand.js';
 import { Avatar, Phase, PlayerGrid, WhoDone, Outcome, Leaderboard, HostBar, SecH, TimerRing, ActionSheet, Voters } from './ui.jsx';
 import { UC_PACKS, ucPair } from './ucWords.js';
+import { UC_MIN, UC_MAX } from './limits.js';
+export { UC_MIN, UC_MAX };
 
-export const UC_MIN = 3, UC_MAX = 12;
 export const UC_SCORE = { civ: 1, uc: 2, white: 3 };
 export const VOTE_MS = 90000, WHITE_MS = 45000;
 export const UC_ROLES = { civ: { n: 'นักสืบ', e: '🕵️', art: 'magnifier' }, uc: { n: 'Undercover', e: '🦹', art: 'spy' }, white: { n: 'Mr. White', e: '👻', art: 'think' } };

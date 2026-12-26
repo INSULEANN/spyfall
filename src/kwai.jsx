@@ -8,8 +8,9 @@ import { play as sfx } from './sfx.js';
 import { shuffle, rint } from './rand.js';
 import { Avatar, Phase, Outcome, Leaderboard, HostBar, SecH, TimerRing, ActionSheet } from './ui.jsx';
 import { KW_CATS, KW_GROUPS } from './kwWords.js';
+import { KW_MIN, KW_MAX } from './limits.js';
+export { KW_MIN, KW_MAX };
 
-export const KW_MIN = 2, KW_MAX = 12;
 export const KW_SCORE = { win: 3, second: 1 };
 export const KW_VOTE_MS = 12000;
 export const KW_SECS = [5, 60];

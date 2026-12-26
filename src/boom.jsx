@@ -7,8 +7,9 @@ import { play as sfx } from './sfx.js';
 import { shuffle, rint } from './rand.js';
 import { Avatar, Phase, PlayerGrid, HostBar, SecH, Outcome, Leaderboard, Figure } from './ui.jsx';
 import { CardFace } from './cards.jsx';
+import { BOOM_MIN, BOOM_MAX } from './limits.js';
+export { BOOM_MIN, BOOM_MAX };
 
-export const BOOM_MIN = 2, BOOM_MAX = 10;
 export const BOOM_SCORE = { win: 3, second: 1 };
 const WINDOW = 4000, FAVOR_MS = 20000, DEFUSE_MS = 25000;
 export const BOOM_CARDS = {

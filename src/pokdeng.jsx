@@ -12,8 +12,10 @@ import { RotateCcw } from 'lucide-react';
 import { play as sfx } from './sfx.js';
 import { Avatar, SecH, TimerRing, HostBar, Confetti } from './ui.jsx';
 import { fullDeck, shuffleDeck, PCard, Chips, ChipBuilder, seatPos, seatChips, netOf, ChipSetup, SwitchBtn, toLobby } from './playcards.jsx';
+import { PD_MIN, PD_MAX } from './limits.js';
+export { PD_MIN, PD_MAX };
 
-export const PD_MIN = 2, PD_MAX = 10, PD_START = 1000;
+export const PD_START = 1000;
 export const PD_BETS = [10, 20, 50, 100, 200, 500];
 export const BET_MS = 20000, DRAW_MS = 15000, SHOW_MS = 15000, DEAL_ANIM = 2000, PEEK_MS = 12000;
 const say = (r, text) => { r.log = [...(r.log || []), { text, t: Date.now() }].slice(-30); };

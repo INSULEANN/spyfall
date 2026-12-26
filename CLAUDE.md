@@ -21,6 +21,11 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
   - rooms, lobby and `startGame`
   - render blocks for each game type
   - `APP_VERSION`
+- Loading and safety (v2.50):
+  - Each game is its own chunk. `LOADERS` in `src/main.jsx` (keyed by `G.type || G.id`) imports the module and assigns the module-level `let` names; `loadGame(key)` loads it when a game page or room opens. **Never use a game's names in `main.jsx` before `ready`** (home page, `GAMES`), and never import a game module statically there.
+  - `src/limits.js`: every `X_MIN/X_MAX`, needed before a game is loaded. Game modules re-export them.
+  - `src/guard.jsx`: `Guard` (error boundary round the game panel and the whole app: back to the room / host ends the round / leave) and `GameLoading` (spinner, retry).
+  - `src/styles.js`: all CSS imports in cascade order, one bundle. Add new CSS here, not in the game module. `src/fit.css` is last (ปิดดีล and ด่านตรวจ sizing).
 - Game modules, one file each:
   - pure logic functions plus a React screen and an optional `...Lobby`
   - `quiz.jsx` (type `qz`, ศึกควิซไวไฟ): question banks live in `src/quiz/<cat>.js` (300 each, lazy-loaded; first choice = correct answer); validate with `node scripts/checkquiz.mjs`
@@ -55,7 +60,7 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
    - the screen component, wrapping every action in `runTransaction(ref(db, 'rooms/'+code), …)`
    - template: `src/insider.jsx`
 2. **Wire it into `src/main.jsx`:**
-   - import the module
+   - put its min/max in `src/limits.js`, its CSS in `src/styles.js`, a `let` line for its names and a `LOADERS` entry (no static import)
    - add a `GAMES` entry (`id`, `type`, `min`, `max`, `blurb`, `lead`, `pills`, `how`) and a `COPY` entry
    - add a `startGame` branch with `badHist: nextHist([...bad ids])`; `pickBad` in `src/rand.js` lowers the chance of the same villain twice in a row
    - add a lobby block and a game block (copy the `G.type==='ins'` blocks)

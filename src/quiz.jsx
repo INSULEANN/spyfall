@@ -10,8 +10,9 @@ import { play as sfx } from './sfx.js';
 import { shuffle } from './rand.js';
 import { Avatar, Figure, Outcome, Leaderboard, HostBar, SecH, TimerRing } from './ui.jsx';
 import './quiz.css';
+import { QZ_MIN, QZ_MAX } from './limits.js';
+export { QZ_MIN, QZ_MAX };
 
-export const QZ_MIN = 2, QZ_MAX = 12;
 export const QZ_SCORE = [3, 2, 1];          // คะแนนสะสมของห้อง: อันดับ 1–3
 export const QZ_PER = 300;                  // ทุกหมวดมี 300 ข้อ
 export const QZ_COUNTS = [5, 10, 15, 20, 30];

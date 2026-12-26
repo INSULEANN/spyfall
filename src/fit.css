@@ -1,0 +1,141 @@
+/* จัดจอ ปิดดีล + ด่านตรวจ (v2.50): ตัวหนังสือใหญ่ขึ้น ของที่ต้องใช้ในตานั้นอยู่ในจอเดียว
+   โหลดท้ายสุด จึงทับค่าใน deal.css / checkpoint.css / desktop.css / game.css */
+
+/* ---------- ปิดดีล ---------- */
+.deal-game .db{container-type:inline-size}
+.deal-game .dt{cursor:pointer}
+.dt-info{display:none}
+.deal-game .money-row.live{max-width:none}
+.deal-game .money-row.live .mr-n small,.deal-game .ctrl-chip small,.deal-game .ng-c small,.deal-game .ng-c em{font-size:12.5px}
+.deal-game .ctrl-chip b{font-size:13.5px}
+.deal-game .turn-acts small,.deal-game .ng-amt>b small,.deal-game .end-row small,.deal-game .ng-h small{font-size:12.5px}
+.deal-game .ng-top small,.deal-game .ng-steps li,.deal-game .ng-n>span{font-size:13px}
+.deal-game .dcard small{font-size:12px;line-height:1.35}
+.deal-game .kbd-hint kbd{font-size:13px}
+
+@media (min-width:1100px){
+  .in-game .deal-game .gmain .dt{padding:1cqw .7cqw 1.1cqw}
+  .in-game .deal-game .gmain .dt-n{font-size:max(13px,2.3cqw)}
+  .in-game .deal-game .gmain .dt-v{font-size:max(15px,2.8cqw)}
+  .in-game .deal-game .gmain .dt-v small{font-size:.75em}
+  .in-game .deal-game .gmain .dt-opt em{font-size:max(12px,1.9cqw)}
+  .in-game .deal-game .gcols .gmain .dt-need .pd{width:3.7cqw;height:3.7cqw}
+  .in-game .deal-game .gcols .gmain .dt-opt .pd{width:2.7cqw;height:2.7cqw}
+  .in-game .deal-game .gcols .gmain .dt-opt.n4 .pd{width:2.4cqw;height:2.4cqw}
+  .in-game .deal-game .gmain :is(.mid-turn,.mid-nego)>b{font-size:max(20px,3.6cqw)}
+  .in-game .deal-game .gmain :is(.mid-turn,.mid-nego) small{font-size:max(15px,2.5cqw)}
+  .in-game .deal-game .dt-done small{font-size:13px}
+
+  .deal-game .gside{gap:10px}
+  .deal-game .turn-acts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .deal-game .turn-acts .kbd-hint{grid-column:1/-1}
+  /* แผงเจรจา: ชื่อดีลกับขั้นตอนบรรทัดเดียวกัน ปุ่มเรียงข้างกัน คนในดีล 2 คอลัมน์ */
+  .deal-game .nego2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px 12px;padding:12px 14px}
+  .deal-game .nego2>*{grid-column:1/-1}
+  .deal-game .nego2>.ng-top{grid-column:1}.deal-game .nego2>.ng-steps{grid-column:2;align-self:center}
+  .deal-game .ng-top .nego-e{font-size:32px}
+  .deal-game .ng-top small{white-space:normal}
+  .deal-game .ng-do{grid-template-columns:1fr 1fr;gap:6px 10px;padding:10px 12px}
+  .deal-game .ng-do>*{grid-column:1/-1;margin:0}
+  .deal-game .ng-do>.ng-close{grid-column:1;min-height:44px}
+  .deal-game .ng-do>.ng-close+.ng-mini{grid-column:2;flex-wrap:nowrap}
+  .deal-game .ng-do>span{font-size:14px;line-height:1.4}
+  .deal-game .ng-people{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .deal-game .ng-miss{grid-column:1/-1}
+  .deal-game .ng-p{padding:6px 10px}
+  .deal-game .ng-cgrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .deal-game .ng-h{margin:0}
+  /* การ์ดในมือ: ใบเตี้ยลง ตัวหนังสือใหญ่ขึ้น */
+  .in-game .deal-game .gside .dc-hand{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+  .deal-game .gside .dcard .dc-art{aspect-ratio:100/54;overflow:hidden}
+  .deal-game .gside .dcard b{font-size:14.5px;margin:5px 5px 2px}
+  .deal-game .gside .dcard small{font-size:12px;line-height:1.3;margin:0 5px 6px}
+  .deal-game .money-row.live{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .deal-game .money-row.live>span{grid-template-columns:18px 28px minmax(0,1fr) auto;gap:6px;padding:4px 8px 4px 4px}
+  .deal-game .money-row.live .mr-n{display:grid;gap:0}
+  .deal-game .money-row.live>span>b{font-size:15.5px}
+  .deal-game .gside .ctrl-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media (max-width:699px){
+  /* กระดานสูงขึ้น กว้างขึ้น ชื่อดีลอ่านออก • รายละเอียดหุ้นส่วนตัวเลือก: แตะช่องแล้วดูใต้กระดาน */
+  .deal-game .db{width:auto;max-width:none;margin-inline:-14px;aspect-ratio:1/1.36;gap:3px;padding:5px}
+  .deal-game .dt{grid-template-rows:auto 1fr auto auto;padding:3px 1px 4px}
+  .deal-game .dt-e{font-size:15px}.deal-game .dt-v{font-size:13px}
+  .deal-game .dt-n{font-size:11.5px;line-height:1.12;-webkit-line-clamp:2}
+  .deal-game .dt-need .pd,.deal-game .dt-need.n3 .pd{width:15px;height:15px}
+  .deal-game .dt-opt{margin-top:2px;padding:0 5px;border-style:solid}
+  .deal-game .dt-opt .pd{display:none}
+  .deal-game .dt-opt em{position:static;padding:0;background:none}
+  .deal-game .dt-opt em::after{font-size:11px;line-height:1.35;color:#5a4a8a}
+  .deal-game .mid-turn small,.deal-game .mid-nego small{font-size:13px;flex-wrap:wrap;justify-content:center}
+  .deal-game .mid-turn b,.deal-game .mid-nego b{font-size:17px}
+  .dt-info{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:-4px 0 12px;padding:8px 10px;border-radius:12px;background:var(--inset);font-size:14px;line-height:1.5}
+  .dt-info span{display:inline-flex;align-items:center;gap:4px}
+  .dt-info.tip{padding:0;background:none;font-size:13px;color:var(--muted);justify-content:center}
+}
+
+/* ---------- ด่านตรวจ ---------- */
+.cp-game .cpc .cpc-p{font-size:12px}.cp-game .cpc .cpc-v{font-size:14px}.cp-game .cpc .cpc-v small{font-size:.8em}
+.cp-game .cpc b{font-size:14px}.cp-game .cpc .cpc-rib{font-size:11.5px}
+.cp-game .cpc.sm .cpc-p{font-size:11.5px}.cp-game .cpc.sm .cpc-v{font-size:13px}
+.cp-game .cpc.sm b{font-size:12.5px}.cp-game .cpc.sm .cpc-rib{font-size:11px}
+.cp-game :is(.cp-nobag small,.cp-stall.empty,.cp-off-txt small,.cp-mh small,.cp-decl small,.cp-steps li,.cp-cash){font-size:13px}
+.cp-game .cp-stall i b{font-size:12.5px}
+.cp-game .cp-declpick button b{font-size:14px}.cp-game .cp-declpick button small{font-size:12px}
+.cp-game .cp-do>span{font-size:14px}
+.cp-game .cp-price :is(th,td){font-size:13px}
+@media (min-width:1100px){
+  .cp-game .cp-sign small{font-size:10.5px}
+  .cp-game .cp-off-txt em{font-size:15px}
+  .cp-game .cp-do{padding:10px 14px;margin-bottom:8px}
+  .cp-game .cp-panel{padding:8px 12px 10px;margin-bottom:8px}
+  .cp-game .gside .cp-cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+  .cp-game .gside .cp-cards.mk{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+}
+@media (max-width:760px){
+  .cp-game .cp-board{margin-inline:-12px}
+  .cp-game .cp-road{padding:12px 2px 20px}
+  .cp-game .cp-rider{padding:7px 5px;gap:3px}
+  .cp-game .cp-r-mid{min-height:44px}
+  .cp-game .cp-r-mid .cp-bagsvg{width:50px;height:40px}
+  .cp-game .cp-bike{font-size:28px}
+  .cp-game .cp-nobag{grid-auto-flow:column;align-items:center;gap:4px}
+  .cp-game .cp-r-top b{font-size:14px}
+  .cp-game .cp-decl{font-size:13px}
+  .cp-game .cp-steps li{font-size:12px}
+  .cp-game:has(.cp-cards.mk) .cp-market{display:none}
+}
+.cp-game .cpc .cpc-v small{display:none}
+.cp-game :is(.cp-dec-o,.cp-dec-ask,.cp-dec-o .muted){font-size:13.5px}
+.cp-game .cp-dec-btns small{font-size:12.5px}
+@media (min-width:1100px){
+  /* จ่าตัดสิน: กล่องละครึ่ง เห็นทุกคนพร้อมกัน */
+  .cp-game .cp-panel.decide{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px}
+  .cp-game .cp-dec{padding:8px 10px}
+  .cp-game .cp-dec-btns button{padding-inline:4px}
+  .cp-game .cp-decl{grid-auto-flow:column;align-items:baseline;gap:6px}
+}
+@media (min-width:1100px) and (max-height:900px){
+  .cp-game .cp-road{padding:14px 4px 22px}
+  .cp-game .cp-lane{gap:10px}
+  .cp-game .cp-rider{padding:8px 10px;gap:4px}
+  .cp-game .cp-r-top .av{width:36px!important;height:36px!important}
+  .cp-game .cp-r-mid{min-height:66px}
+  .cp-game .cp-bike{font-size:46px}
+  .cp-game .cp-r-mid .cp-bagsvg{width:80px;height:64px}
+  .cp-game .cp-nobag{font-size:32px}
+}
+.ng-rest{font-style:normal}
+.cp-game .cp-dec-o .muted{font-size:13.5px!important}
+@media (max-width:699px){.deal-game .dt-v small{font-size:10px}}
+@media (min-width:1100px){
+  /* ยอดรวม/เวลา/คนคุมดีล อยู่กลางกระดานแล้ว ไม่ต้องซ้ำในแผง */
+  .deal-game .ng-top small,.deal-game .ng-top .tring,.deal-game .ng-rest{display:none}
+  .deal-game .ng-top b{font-size:18px}
+  .deal-game .gside .sec-h{margin-block:4px 0}
+}
+@media (min-width:1600px){.app:has(.deal-game){max-width:1780px}}
+/* 3 คอลัมน์บนจอเล็ก: ของที่บอกจ่าขึ้นบรรทัดใหม่ จำนวนชิ้นไม่โดนตัด */
+@media (min-width:1100px) and (max-width:1599px){.cp-game .cp-lane:is(.n3,.n5) .cp-decl{grid-auto-flow:row;gap:0}.cp-game .cp-lane:is(.n3,.n5) .cp-stall.empty{line-height:1.2}}
+@media (min-width:1600px){.in-game .deal-game .gside .dc-hand{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.deal-game .gside .dcard small{font-size:13px}.deal-game .gside .dcard b{font-size:16px}}

@@ -10,8 +10,9 @@ import { shuffle, pick } from './rand.js';
 import { CODE_WORDS, vlen } from './codeWords.js';
 import { Avatar, HostBar, SecH, Outcome, Leaderboard, TimerRing } from './ui.jsx';
 import './clue.css';
+import { CLUE_MIN, CLUE_MAX } from './limits.js';
+export { CLUE_MIN, CLUE_MAX };
 
-export const CLUE_MIN = 4, CLUE_MAX = 12;
 export const CLUE_SCORE = { win: 2 };
 export const SIZE = 25, N_FIRST = 9, N_SECOND = 8, N_NEUTRAL = 7;
 export const CLUE_SECS = [0, 60, 90, 120, 180];

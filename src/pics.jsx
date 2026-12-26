@@ -11,8 +11,10 @@ import { Avatar, Phase, PlayerGrid, WhoDone, Outcome, Leaderboard, HostBar, SecH
 import { PIC_N } from './picsMeta.js';
 import { PicSvg } from './picart.jsx';
 import { CODE_WORDS } from './codeWords.js';
+import { PIC_MIN, PIC_MAX } from './limits.js';
+export { PIC_MIN, PIC_MAX };
 
-export const PIC_MIN = 4, PIC_MAX = 8, HAND = 10, HAND_MIN = 4, HAND_MAX = 20; // จำนวนภาพในมือ หัวหน้าห้องปรับได้ (8 คน × 20 = 160 ≤ 200 ใบ)
+export const HAND = 10, HAND_MIN = 4, HAND_MAX = 20; // จำนวนภาพในมือ หัวหน้าห้องปรับได้ (8 คน × 20 = 160 ≤ 200 ใบ)
 export const picHand = v => Math.min(HAND_MAX, Math.max(HAND_MIN, Math.round(+v || HAND)));
 export const PIC_SCORE = { caught: 2, informant: 2, escape: 4, near: 1 };
 const WORD_MS = 90000, PLAY_MS = 45000, TALK_MS = 40000, VOTE_MS = 75000;

@@ -10,8 +10,9 @@ import { Char } from './char.jsx';
 import { Avatar, Outcome, Leaderboard, HostBar, SecH, TimerRing, ActionSheet } from './ui.jsx';
 import { COLS, ROWS, CELLS, COLORS, LAB, dist, rowOf, colOf, cellAt, coord, inkOn } from './sirai/colors.js';
 import { DuelBox, GAME_NAME } from './sirai/duel.jsx';
+import { HU_MIN, HU_MAX } from './limits.js';
+export { HU_MIN, HU_MAX };
 
-export const HU_MIN = 3, HU_MAX = 10;
 export const HU_GOALS = [15, 25, 35, 50], HU_GOAL = 25, HU_WIN = 3;   // HU_WIN = แต้มสะสมของห้องที่ผู้ชนะได้
 export const WORD_MAX = 40, MAX_ROUNDS = 80;                          // กันเกมไม่จบถ้าไม่มีใครได้แต้มเลย
 // วินาทีของแต่ละช่วง [ไว, ปกติ, ชิล] • place = ใครไวใครได้ (ทุกคนพร้อมกัน) • turn = วางทีละคน (ต่อคน)
