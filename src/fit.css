@@ -139,3 +139,14 @@
 /* 3 คอลัมน์บนจอเล็ก: ของที่บอกจ่าขึ้นบรรทัดใหม่ จำนวนชิ้นไม่โดนตัด */
 @media (min-width:1100px) and (max-width:1599px){.cp-game .cp-lane:is(.n3,.n5) .cp-decl{grid-auto-flow:row;gap:0}.cp-game .cp-lane:is(.n3,.n5) .cp-stall.empty{line-height:1.2}}
 @media (min-width:1600px){.in-game .deal-game .gside .dc-hand{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.deal-game .gside .dcard small{font-size:13px}.deal-game .gside .dcard b{font-size:16px}}
+
+/* ห้องรอ: แถบอีโมจิอยู่บนหัวเว็บ (เดิมลอยมุมล่างซ้าย ทับปุ่ม "เข้าห้องเสียง" ที่จอ 1366 และ 1024) */
+@media(min-width:960px){
+  .app:has(.in-lobby) .rx-bar{position:absolute;top:4px;bottom:auto;left:calc(50% + 24px);transform:translateX(-50%);height:44px;padding:0 4px;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center}
+  .app:has(.in-lobby) .rx-bar button{width:36px;height:36px;font-size:21px}
+}
+/* จอ 960-1099: หัวเว็บสูงกว่าและที่แคบ เลื่อนแถบไปอยู่กลางช่องว่างระหว่างโลโก้กับชื่อเกม */
+@media(min-width:960px) and (max-width:1099px){
+  .app:has(.in-lobby) .rx-bar{top:19px;left:calc(50% + 70px)}
+  .app:has(.in-lobby) .rx-bar button{width:32px;font-size:20px}
+}

@@ -47,9 +47,14 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
   - `src/music.js`: background music
   - `src/intro.jsx`: SVG intro/ending scenes (no video)
 - Visual files:
+  - **Read `กฎทำบอร์ดเกม.md` before adding a game or touching any art, button or animation** (sizes, character slots, light direction, pre-ship checks).
   - `src/themes.css`: per-game theme `[data-theme="<id>"]`
-  - `src/art.jsx`: the `SCENES` hub card art
-  - `src/stages.jsx`, `src/wolffx.jsx`: in-game scenes and animations
+  - `src/scenery.jsx`: shared scene parts; build every cover and background from these first
+  - `src/covers.jsx`: game covers, 400x260 (`src/art.jsx` serves them); `src/backdrops.jsx`: full-screen backgrounds, 1600x760; `src/stageback.jsx`: backs for the small in-game scenes
+  - `src/beasts.jsx`: wolf, mouse, villagers and other cast; `src/outfits.jsx`: clothes for `char.jsx`; `src/play-art.jsx`: `<Art name>` role/result pictures
+  - `src/stages.jsx`, `src/cakestage.jsx`, `src/wolffx.jsx`: in-game scenes and animations; `src/juice.jsx`: effects played along with `sfx.js` names
+  - `src/toon.css`: every button style; `src/fit.css`: last in the cascade, screen-size fixes (also puts the lobby emoji bar in the page header from 960px up)
+  - Demo pages (dev only): `/art-demo.html?v=cover|bg|ui`, `/fxdemo.html`, `/sound-test.html`
 - `src/voice.jsx`: WebRTC voice room, using Firebase only for signaling.
 
 ## Adding a new typed game (checklist)
@@ -65,7 +70,7 @@ Thai party board-game website (formerly "Spyfall Thai"). Many online multiplayer
    - add a `startGame` branch with `badHist: nextHist([...bad ids])`; `pickBad` in `src/rand.js` lowers the chance of the same villain twice in a row
    - add a lobby block and a game block (copy the `G.type==='ins'` blocks)
    - add the type to **both** `[...].includes(G.type)` exclusion lists
-3. **Visuals:** add a theme in `src/themes.css` and a hub scene in `src/art.jsx` (`SCENES`).
+3. **Visuals:** add a theme in `src/themes.css`, a cover in `src/covers.jsx` and a background in `src/backdrops.jsx`.
 4. **Game flow:**
    - Required player actions go in an `ActionSheet` with a timer.
    - Timeouts must auto-advance so the game never stalls; every client calls the tick inside a transaction.
